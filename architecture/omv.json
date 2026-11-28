@@ -3015,6 +3015,14 @@
     }
    },
    {
+    "id": "requirement:CN-16",
+    "type": "requirement",
+    "title": "CN-16 Planned work entry points",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
     "id": "spec:tooling.md",
     "type": "spec",
     "title": "TypeScript tooling",
@@ -11995,6 +12003,11 @@
    },
    {
     "from": "product:taff",
+    "to": "requirement:CN-16",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "product:taff",
     "to": "spec:tooling.md",
     "type": "specified_by"
    },
@@ -12460,6 +12473,11 @@
    },
    {
     "from": "requirement:CN-15",
+    "to": "spec:client-navigation.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:CN-16",
     "to": "spec:client-navigation.md",
     "type": "stated_in"
    },
