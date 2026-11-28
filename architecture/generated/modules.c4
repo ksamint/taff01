@@ -323,8 +323,11 @@ POST /api/oauth/token'
 GET /api/workspaces/:id/access-matrix'
           link ../../apps/api/src/app.ts
         }
-        mcp = routes '/mcp (1)' {
-          description 'ALL /mcp'
+        mcp = routes '/mcp (4)' {
+          description 'ALL /mcp
+ALL /mcp
+ALL /mcp/
+ALL /mcp/{*path}'
           link ../../apps/api/src/app.ts
         }
       }

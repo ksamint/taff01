@@ -2515,7 +2515,7 @@
     "type": "requirement",
     "title": "AA-1 Tokens",
     "attrs": {
-     "statements": 4
+     "statements": 5
     }
    },
    {
@@ -4168,6 +4168,30 @@
     "title": "ALL /mcp",
     "attrs": {
      "file": "apps/api/src/app.ts"
+    }
+   },
+   {
+    "id": "route:ALL /mcp (backend/crates/taff-api/src/lib.rs)",
+    "type": "route",
+    "title": "ALL /mcp",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:ALL /mcp/",
+    "type": "route",
+    "title": "ALL /mcp/",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:ALL /mcp/{*path}",
+    "type": "route",
+    "title": "ALL /mcp/{*path}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
     }
    },
    {
@@ -13809,6 +13833,21 @@
    },
    {
     "from": "route:ALL /mcp",
+    "to": "module:access",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:ALL /mcp (backend/crates/taff-api/src/lib.rs)",
+    "to": "module:access",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:ALL /mcp/",
+    "to": "module:access",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:ALL /mcp/{*path}",
     "to": "module:access",
     "type": "belongs_to"
    },

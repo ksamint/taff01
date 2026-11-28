@@ -1,3 +1,4 @@
+mod mcp_upstream;
 mod project_actual;
 mod project_health;
 mod project_phases;
@@ -12,7 +13,7 @@ use axum::{
     extract::{FromRequestParts, Path, State, rejection::PathRejection},
     http::{StatusCode, header, request::Parts},
     response::{IntoResponse, Response},
-    routing::{delete, get, patch, post},
+    routing::{any, delete, get, patch, post},
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use hmac::{Hmac, Mac};
@@ -32,6 +33,7 @@ pub struct AppState {
     cookie_name: &'static str,
     auth_origin: String,
     redis: Option<redis::Client>,
+    mcp_upstream: Option<mcp_upstream::McpUpstream>,
 }
 
 impl AppState {
@@ -51,12 +53,18 @@ impl AppState {
             cookie_name,
             auth_origin: auth_url.origin().ascii_serialization(),
             redis: None,
+            mcp_upstream: None,
         })
     }
 
     pub fn with_redis(mut self, url: &str) -> anyhow::Result<Self> {
         self.redis =
             Some(redis::Client::open(url).map_err(|_| anyhow::anyhow!("invalid REDIS_URL"))?);
+        Ok(self)
+    }
+
+    pub fn with_mcp_upstream(mut self, url: &str) -> anyhow::Result<Self> {
+        self.mcp_upstream = Some(mcp_upstream::McpUpstream::new(url)?);
         Ok(self)
     }
 }
@@ -170,6 +178,9 @@ fn cost_response(cost: AgentCost) -> impl IntoResponse {
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/health", get(health))
+        .route("/mcp", any(mcp_upstream::forward))
+        .route("/mcp/", any(mcp_upstream::forward))
+        .route("/mcp/{*path}", any(mcp_upstream::forward))
         .route("/api/costs/tasks/{id}", get(task_cost))
         .route("/api/costs/projects/{id}", get(project_cost))
         .route("/api/projects/{id}/timeline", get(timeline::timeline))

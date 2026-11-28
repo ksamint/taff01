@@ -7,6 +7,10 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+	@mcp path /mcp /mcp/*
+	handle @mcp {
+		reverse_proxy api-rs:3003
+	}
 	@backend path /api/* /mcp /mcp/*
 	handle /api/costs/* {
 		reverse_proxy api-rs:3003

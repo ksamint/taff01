@@ -141,11 +141,13 @@ if (
     return value;
   };
   let failures = 0;
+  const mcpOrigin = process.env.MCP_INTERNAL_URL;
   await runMcpSmoke(
     {
       apiOrigin: new URL(
         process.env.API_INTERNAL_URL ?? "http://127.0.0.1:3001",
       ),
+      ...(mcpOrigin ? { mcpOrigin: new URL(mcpOrigin) } : {}),
       rateLimit: Number(process.env.MCP_RATE_LIMIT ?? 60),
       databaseUrl: env("DATABASE_URL"),
       authUrl: env("AUTH_URL"),
