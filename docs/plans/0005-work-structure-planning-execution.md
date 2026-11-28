@@ -3,8 +3,8 @@
 - **Status:** approved for execution with no gate (owner, 2026-11-28:
   "workstructure, Planning and time, and Execution and workflow we should plan
   all into plan, prepare archi upgrade first", then "upgrade plan for agent
-  with no gate"). Nothing here has started. See "Execution mode" for the two
-  prompts.
+  with no gate"). Wave A is complete. See "Execution mode" for the Wave B–D
+  prompt and its starting conditions.
 - **Who executes:** the local dev agent on the operator machine. The planner
   (Claude) updates this file on a branch, and the agent adopts it in its own PRs.
 - **Reads first:** `AGENTS.md`, [plan 0001](0001-rust-backend-port.md),

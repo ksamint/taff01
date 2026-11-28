@@ -18,8 +18,7 @@ is implemented for v0.2.26, not yet deployed.
 
 - CN-1.1 While desktop Me or a lazy Me panel loads, the browser shall show
   the existing localized loading text with status semantics in en, zh-CN and zh-HK.
-- CN-1.2 Loading feedback shall retain the existing route, permission and
-  design token behavior.
+- CN-1.2 Loading feedback shall retain the existing route, permission and design token behavior.
 
 ### Concurrent optimistic edits (CN-2)
 
@@ -31,14 +30,12 @@ is implemented for v0.2.26, not yet deployed.
 - CN-2.3 When starting a run returns its authoritative ID, the browser shall
   retain its running status while the corresponding detail read is pending.
   Provisional detail shall grant neither control nor submission authority,
-  preserve existing authoritative detail and ignore acknowledgements from a
-  previous session identity.
+  preserve existing authoritative detail and ignore acknowledgements from a previous session identity.
 
 ### Project management after phone filters (CN-3)
 
 - CN-3.1 When an administrator opens the phone project filters and changes a
-  task filter, the project creation control shall remain available and open
-  the existing project form in en, zh-CN and zh-HK.
+  task filter, the project creation control shall remain available and open the existing project form in en, zh-CN and zh-HK.
 - CN-3.2 Project management controls shall continue to use the current
   canManageProjects read; this regression does not grant new authority.
 - CN-3.3 The phone project header shall show one view selector. On a project
@@ -47,20 +44,17 @@ is implemented for v0.2.26, not yet deployed.
   The Projects index shall keep its section links directly visible.
 - CN-3.4 When a phone project board has a task in its first column, the first
   card shall start above 240 CSS px on the 412 × 915 phone profile.
-
 - CN-3.5 The Projects selector shall offer one Graph entry. The Graph view
   shall allow readers to switch between Relations and Mind map, and links
   with `?view=relations` and `?view=mind` shall retain their destinations.
   Editing and export shall retain each mode's existing authority.
-
 - CN-3.6 When a reader with CRM read access opens a project's title menu,
   the menu shall link to Stakeholders. The view selector shall omit that link,
   and `?view=stakeholders` shall retain its existing access checks.
 
 ### Board task access (CN-4)
 
-- CN-4.1 When a board card loads, the browser shall defer its task-access
-  request until the card menu opens or a pointer drag starts.
+- CN-4.1 When a board card loads, the browser shall defer its task-access request until the card menu opens or a pointer drag starts.
 - CN-4.2 When a person chooses or drops a new status, the browser shall
   send the change only after the task-access response permits that status.
   A denied or cancelled drag shall leave the task in its current column.
@@ -70,17 +64,13 @@ is implemented for v0.2.26, not yet deployed.
 - CN-5.1 When a person opens Notifications, MCP, Organizations, Access,
   Audit, summary administration, summary history, digest history, or an
   agent profile, the standalone page shall show one bordered back header
-  with its existing destination and localized label. Organizations shall
-  retain its validated return to OAuth consent when present.
-- CN-5.2 On phones, those routes shall inset their body content and shall
-  fit the viewport without page-level horizontal scrolling.
-- CN-5.3 Notifications and agent profiles embedded in desktop Me shall
-  omit the standalone back header.
+  with its existing destination and localized label. Organizations shall retain its validated return to OAuth consent when present.
+- CN-5.2 On phones, those routes shall inset their body content and shall fit the viewport without page-level horizontal scrolling.
+- CN-5.3 Notifications and agent profiles embedded in desktop Me shall omit the standalone back header.
 
 ### Me settings navigation (CN-6)
 
-- CN-6.1 On phones, Me shall show Inbox, AI Brief and agents before one
-  Settings group, followed by Preferences.
+- CN-6.1 On phones, Me shall show Inbox, AI Brief and agents before one Settings group, followed by Preferences.
 - CN-6.2 Me shall provide direct settings links for Organizations, MCP,
   notifications, digest history and shareholder summaries. Workspace admins
   shall also have direct links to access, audit and summary administration.
@@ -90,37 +80,31 @@ is implemented for v0.2.26, not yet deployed.
 - CN-7.1 When Organizations opens, the agent row shall show the name, profile
   link, and latest run status when available. Opening Details shall load that
   agent's supervisor and capabilities through the existing profile read.
-- CN-7.2 The Details row shall use the same workspace read authority as the
-  existing agent profile.
+- CN-7.2 The Details row shall use the same workspace read authority as the existing agent profile.
 
 ### Cold route reads (CN-8)
 
 - CN-8.1 A cold Today, project board or Organizations load shall fetch each
   workspace data URL at most once while no realtime changes arrive. Today
-  shall issue at most six data GETs in addition to session confirmation and
-  the role check at the first realtime connection.
+  shall issue at most six data GETs in addition to session confirmation and the role check at the first realtime connection.
 
 ### Calendar day start (CN-9)
 
 - CN-9.1 When the day calendar opens, carried-over events shall stay in the
   sticky date band above the time grid and the 08:00 label shall be visible
-  below that band on phone and desktop. Existing calendar gestures and the
-  schedule editor shall remain available.
+  below that band on phone and desktop. Existing calendar gestures and the schedule editor shall remain available.
 
 ### Standalone phone review (CN-10)
 
 - CN-10.1 At phone widths, the standalone review's deliverable heading and
   cards shall keep the title's page gutter without horizontal overflow.
-- CN-10.2 The embedded task review and desktop review grid shall retain
-  their existing layout.
+- CN-10.2 The embedded task review and desktop review grid shall retain their existing layout.
 
 ### Tasks on Today (CN-11)
 
-- CN-11.1 Today shall list unfinished tasks whose due date falls on the
-  viewer's current calendar day under Due today.
+- CN-11.1 Today shall list unfinished tasks whose due date falls on the viewer's current calendar day under Due today.
 - CN-11.2 When unfinished tasks without a due date are present, Today shall
-  show them in a separate disclosure with their count, closed by default.
-  Undated tasks marked `meeting` remain excluded.
+  show them in a separate disclosure with their count, closed by default. Undated tasks marked `meeting` remain excluded.
 - CN-11.3 At a viewport of 1280 CSS pixels or wider, Today shall place its
   due and undated lists beside agent activity and items needing attention.
   When neither activity section has content, the task column shall span
@@ -133,8 +117,7 @@ is implemented for v0.2.26, not yet deployed.
   worker and due date, in that order. For a one-line title, the start of
   the description shall be visible on a 412 × 915 viewport before scrolling.
 - CN-12.2 The sheet shall collapse schedule, priority, project and labels
-  beneath a More disclosure and show their set values in its closed
-  summary. The existing permissions apply to all task editors.
+  beneath a More disclosure and show their set values in its closed summary. The existing permissions apply to all task editors.
 
 ### Search keyboard hint (CN-13)
 
@@ -150,11 +133,26 @@ is implemented for v0.2.26, not yet deployed.
 ### Task links (CN-15)
 
 - CN-15.1 An editor of both tasks shall be able to add or remove a related
-  or duplicate link within one workspace. Each unordered pair shall have
-  at most one link of each kind.
+  or duplicate link within one workspace. Each unordered pair shall have at most one link of each kind.
 - CN-15.2 Task detail shall show links from either side when the viewer can
-  edit both tasks. A link with an archived or deleted endpoint shall be
-  omitted.
+  edit both tasks. A link with an archived or deleted endpoint shall be omitted.
+
+### Planned work entry points (CN-16)
+
+- CN-16.1 (AU6) On phone and desktop, readers who can open the destination shall find each entry below. Each destination shall be a separate lazy route. Today, Calendar, Projects and Me remain the top-level navigation.
+- CN-16.2 (AU6) The client shall use the existing project title menu and Projects index section links. The first phone board card shall retain CN-3.4's position. Me Settings links shall have plain labels. A pushed page shall use the existing back header.
+
+| Destination | Phone entry | Desktop entry | Lazy route |
+| --- | --- | --- | --- |
+| Teams (W1) | Organizations section link | Organizations section link | `/orgs/teams` |
+| Collections (W2) | Projects index section link | Projects index section link | `/projects/collections` |
+| Goals (W3) | Projects index section link | Projects index section link | `/projects/goals` |
+| Cycles (T3) | Team detail action menu | Team detail section link | `/orgs/teams/{team_id}/cycles` |
+| Documents (E1) | Project title menu or Organizations section link | Project header menu or Organizations section link | `/documents`, scoped by `project` when opened from a project |
+| Request queue (E6) | Inbox header menu | Desktop Me Inbox header menu | `/inbox/requests` |
+| Automations (E5) | Direct Me Settings row for admins | Direct Me Settings row for admins | `/orgs/automations` |
+
+- CN-16.3 (AU6) The links shall use en, zh-CN and zh-HK. Both the link and direct route shall enforce destination authority. The routes shall add zero initial JavaScript or fetches to Today and keep its 204,800-byte gzip cap.
 
 ## Non-functional
 
@@ -187,6 +185,7 @@ is implemented for v0.2.26, not yet deployed.
 | CN-13 | `e2e/search-hint.spec.ts`, touch and desktop in three locales |
 | CN-14 | `e2e/mind.spec.ts`, centre label bounds on the phone |
 | CN-15 | `backend/crates/taff-api/tests/task_links.rs` and `e2e/task-links.spec.ts` |
+| CN-16 | Planned `e2e/planned-work-navigation.spec.ts` (phone and desktop, three locales, lowest permitted role and direct-route denial) and `scripts/bundle-budget.mts` |
 
 ## Open decisions
 
@@ -196,3 +195,5 @@ is implemented for v0.2.26, not yet deployed.
 
 - [Completion task cards](../agent-goal-access-and-completion.md)
 - [Agent access](agent-access.md)
+- [Plan 0003 screen findings](../plans/0003-ui-simplification.md)
+- [ADR 0035](../adr/0035-work-model.md)

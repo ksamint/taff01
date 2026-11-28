@@ -1,6 +1,7 @@
 # Plan 0005 Wave A — Architecture upgrade for the work model
 
-Status: open. Plan: [0005](plans/0005-work-structure-planning-execution.md),
+Status: complete ([AU6 milestone](milestones/205-plan-0005-au6.md)).
+Plan: [0005](plans/0005-work-structure-planning-execution.md),
 which holds the four mechanisms, the five rules and the task table. This file
 is the prompt and the design for each Wave A task.
 
