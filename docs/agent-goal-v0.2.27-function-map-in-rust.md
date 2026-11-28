@@ -1,6 +1,8 @@
 # v0.2.27 — Function-map gaps, new backend in Rust
 
-Status: open. Production is v0.2.26 `f4492d4` ([milestone 156](milestones/156-v0.2.26.md)).
+Status: complete through N8. v0.2.27, v0.2.28 and v0.2.29 shipped
+([milestone 184](milestones/184-v0.2.29.md)). The queue continues in
+[the v0.2.30–v0.2.33 goal](agent-goal-v0.2.30-agent-reads-and-export.md).
 Plan: [0004](plans/0004-function-map-gaps-in-rust.md), which holds the
 tasks, the language table and rule N0. This file is the prompt and the
 design for each task.

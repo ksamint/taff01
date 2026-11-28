@@ -1,7 +1,10 @@
 # 0001 · Port the backend to Rust
 
-- **Status:** in force (owner, 2026-11-15: "yes for all"). Nothing below has
-  started. Decisions: [ADR 0026](../adr/0026-backend-migration-to-rust.md),
+- **Status:** in progress (owner, 2026-11-15: "yes for all"). The Rust API
+  foundation is live. Production v0.2.29 serves the first Wave 1 timeline
+  reads alongside the new Rust routes of [plan 0004](0004-function-map-gaps-in-rust.md).
+  See [milestone 184](../milestones/184-v0.2.29.md). Decisions:
+  [ADR 0026](../adr/0026-backend-migration-to-rust.md),
   [ADR 0032](../adr/0032-rust-port-freeze-and-wire-parity.md).
 - **Replaces** the per-module order of
   [the Rust migration guide](../rust-migration-guide.md) §4–5. Its target

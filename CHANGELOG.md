@@ -8,6 +8,22 @@
 - Docs only: `docs/benchmark/` keeps research on other project-management products as reading material, and a generated table of 86 functions by group and category with whether Taff has each today (48 yes, 8 partly, 30 no).
 - Decided (owner, 2026-11-15; ADR 0032): from v0.2.27 new backend behaviour is written in Rust and the TypeScript backend takes fixes only. The plan is `docs/plans/0001-rust-backend-port.md`.
 
+## v0.2.29 — Rust timeline reads and project phases
+
+- Timeline, milestone and payment reads now use the Rust API. Existing milestone and payment writes continue through Node.
+- Project editors can add and edit phases in the Gantt.
+- The release matched all 72 Node-to-Rust comparisons across three profiles. See [milestone 184](docs/milestones/184-v0.2.29.md).
+
+## v0.2.28 — time tracking and project finance
+
+- People can log time and see their own rates. Workspace administrators can set dated rates.
+- Finance readers can see budgets, actual costs, margins and time without an applicable rate. See [milestone 180](docs/milestones/180-v0.2.28.md).
+
+## v0.2.27 — first production Rust API routes
+
+- The Rust API serves agent costs, project health updates, task links and acceptance criteria.
+- The release verified authorization through the public routes. See [milestone 176](docs/milestones/176-v0.2.27.md).
+
 ## v0.2.26 — UI simplification (candidate)
 
 - Phone projects, board cards, task details and timeline finance use less
