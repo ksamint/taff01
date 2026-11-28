@@ -87,6 +87,9 @@ the deploy. The hard limits under "Stop and report" still apply.
 From 2026-11-28 the queue continues in
 `docs/agent-goal-v0.2.30-agent-reads-and-export.md` (owner: "dev with no
 gate") under the same mode and the same hard limits.
+Plan 0005 (`docs/plans/0005-work-structure-planning-execution.md`; owner,
+2026-11-28: "no gate") runs under the same mode and the same hard limits;
+its Wave A goal is `docs/agent-goal-plan-0005-wave-a-architecture.md`.
 
 Architecture model (owner, 2026-11-20; ADR 0033, spec `architecture-tooling.md` TT-9):
 - `pnpm arch:map` builds the OMV map (O defines, M holds, V views; method in
