@@ -222,14 +222,18 @@ export function render(assignment: Assignment): string {
     "",
     "views {",
   );
-  for (const { module } of assignment.modules)
+  for (const { module, core } of assignment.modules) {
+    // Keep the existing hand-written structure view's link.
+    const viewId = module.id === "structure" ? "module_structure" : module.id;
     out.push(
-      `  view ${module.id} of fn.${module.id} {`,
+      `  view ${viewId} of fn.${module.id} {`,
       `    title ${text(`Module · ${module.title}`)}`,
       `    include *, fn.${module.id}.**`,
-      `    include fn.${module.id}.rules.* -> fn.**`,
-      "  }",
     );
+    if (core.length || module.sources?.length)
+      out.push(`    include fn.${module.id}.rules.* -> fn.**`);
+    out.push("  }");
+  }
   out.push("}", "");
   return out.join("\n");
 }

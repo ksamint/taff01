@@ -7,7 +7,14 @@ export const GROUPS: { id: string; title: string; modules: string[] }[] = [
   {
     id: "work",
     title: "Work",
-    modules: ["tasks", "projects", "planning", "calendar"],
+    modules: [
+      "tasks",
+      "projects",
+      "structure",
+      "planning",
+      "workflow",
+      "calendar",
+    ],
   },
   {
     id: "agents",
@@ -22,7 +29,7 @@ export const GROUPS: { id: string; title: string; modules: string[] }[] = [
   {
     id: "context",
     title: "People and context",
-    modules: ["crm", "relations", "mind", "sectors"],
+    modules: ["crm", "relations", "mind", "sectors", "documents"],
   },
   {
     id: "platform",

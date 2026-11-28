@@ -1000,6 +1000,15 @@ GET /api/workspaces/archived'
       rest -> rules 'calls'
       mcp -> rules 'calls'
     }
+    structure = module 'Work structure' {
+      description 'Planned teams, collections, goals, organization groups, further projects, fields and templates.'
+    }
+    workflow = module 'Workflow' {
+      description 'Planned named states, transition rules, reviews of people\'s work, automations and intake.'
+    }
+    documents = module 'Documents' {
+      description 'Planned versioned Markdown for organizations and projects.'
+    }
     projects = module 'Projects and finance' {
       description 'Project profile, stage, person in charge, contract amount and payments.'
       ui = layer 'Screens' {
@@ -1524,6 +1533,18 @@ views {
     title 'Module · Organizations and members'
     include *, fn.orgs.**
     include fn.orgs.rules.* -> fn.**
+  }
+  view module_structure of fn.structure {
+    title 'Module · Work structure'
+    include *, fn.structure.**
+  }
+  view workflow of fn.workflow {
+    title 'Module · Workflow'
+    include *, fn.workflow.**
+  }
+  view documents of fn.documents {
+    title 'Module · Documents'
+    include *, fn.documents.**
   }
   view projects of fn.projects {
     title 'Module · Projects and finance'

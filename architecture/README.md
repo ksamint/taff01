@@ -40,7 +40,7 @@ folds away. Start at **Taff · landscape**.
 | Structure · the levels work lives in | System, organization, project, task, subtask and roles |
 | Function modules · who depends on whom | Which module's code imports which module's tables |
 | Data · tables by module | All tables, grouped by owner |
-| Module · … (18 views) | One module: screens, routes, tools, code, tables, and the tables it borrows |
+| Module · … | One module: screens, routes, tools, code, tables, and the tables it borrows |
 
 ## Files
 
@@ -50,7 +50,7 @@ folds away. Start at **Taff · landscape**.
 | `runtime.c4` | hand | People, agents, services, stores and how they call each other |
 | `domain.c4` | hand | Current and planned work levels |
 | `views.c4` | hand | The overview diagrams |
-| `generated/modules.c4` | `pnpm arch:gen` | The 18 function modules, read from the code |
+| `generated/modules.c4` | `pnpm arch:gen` | The function modules, read from the code and the registry |
 
 ## What the function map adds
 
