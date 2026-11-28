@@ -41,10 +41,17 @@ export function omv(inventory: Inventory): {
       summary: thing.summary,
       attrs: {
         tier: thing.tier,
-        kind: thing.missing ? "not modelled" : thing.kind,
+        kind: thing.planned
+          ? "planned"
+          : thing.missing
+            ? "not modelled"
+            : thing.kind,
         dependents: thing.dependents ?? 0,
         ...(thing.stored.length ? { stored: thing.stored } : {}),
         ...(thing.missing ? { missing: true } : {}),
+        ...(thing.planned
+          ? { plan: thing.planned.plan, task: thing.planned.task }
+          : {}),
       },
     });
     if (thing.partOf)

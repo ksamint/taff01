@@ -17,8 +17,8 @@ a browser. This is the place to start. It is built by the OMV engine
 `architecture/omv.json`:
 
 - **O** defines 14 object types and 19 relation types, each with a meaning.
-- **M** is one typed graph: 592 objects and 1,818 relations, from the 48
-  ranked concepts down to every table, route, tool and file.
+- **M** is one typed graph, from ranked current and planned concepts down to
+  every mapped table, route, tool and file.
 - **V** is a function. Pick a centre on the left (any object, concepts ranked
   by importance), pick one of eight questions (Structure, Responsibility,
   Authority, Flow, Time, Resource, Dependency, Value and proof), and
@@ -48,7 +48,7 @@ folds away. Start at **Taff · landscape**.
 | --- | --- | --- |
 | `spec.c4` | hand | The vocabulary: kinds of element, kinds of relationship, tags |
 | `runtime.c4` | hand | People, agents, services, stores and how they call each other |
-| `domain.c4` | hand | The levels work is organized in, and the two that are not modelled |
+| `domain.c4` | hand | Current and planned work levels |
 | `views.c4` | hand | The overview diagrams |
 | `generated/modules.c4` | `pnpm arch:gen` | The 18 function modules, read from the code |
 
@@ -93,8 +93,8 @@ Elements: `actor`, `system`, `service`, `library`, `store` for what runs;
 `routes`, `tool`, `code`, `table` for what the code is made of.
 
 Relationships: plain arrows are calls; `uses` is a core file importing a
-table; `contains` and `holds_role` join the levels; `planned` marks something
-decided or asked about that does not exist yet.
+table. `contains` and `holds_role` join the current levels. `planned` marks
+relationships scheduled in a plan.
 
 Tags: `web`, `api`, `mcp`, `core`, `db` name the layer; `typescript`, `rust`
 and `moves_to_rust` name the language and its future; `not_modelled` marks a

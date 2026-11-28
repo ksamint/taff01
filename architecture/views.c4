@@ -28,7 +28,7 @@ views {
 
   view structure of domain {
     title 'Structure · the levels work lives in'
-    description 'System, organization, project, task, subtask, and who holds a role at each. Dashed red: asked about, not modelled.'
+    description 'Current and planned work levels and who holds a role at each. Dotted arrows mark plans. Dashed red outlines mark missing levels.'
     include *
   }
 

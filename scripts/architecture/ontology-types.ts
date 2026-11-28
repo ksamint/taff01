@@ -23,6 +23,8 @@ export type Thing = {
   partOf?: string;
   /** Asked about, but not in the data. */
   missing?: boolean;
+  /** Decided and assigned to a plan task, with no storage yet. */
+  planned?: { plan: string; task: string };
   /** Derived: how many other stored things cannot exist without it. */
   dependents?: number;
   /** Derived: the things whose records point at this one. */
@@ -90,6 +92,10 @@ export function validate(doc: Ontology): string[] {
   const modules = new Set(doc.modules.map((module) => module.id));
   if (things.size !== doc.things.length) problems.push("duplicate thing id");
   for (const thing of doc.things) {
+    if (thing.planned && (thing.missing || thing.stored.length))
+      problems.push(
+        `planned thing ${thing.id} must have no storage or missing flag`,
+      );
     if (!tiers.has(thing.tier))
       problems.push(`thing ${thing.id} is in unknown tier ${thing.tier}`);
     if (thing.partOf && !things.has(thing.partOf))
