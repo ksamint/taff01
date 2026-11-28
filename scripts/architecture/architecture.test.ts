@@ -89,6 +89,44 @@ test("module ids are unique and every listed screen and source file exists", () 
   expect(missing).toEqual([]);
 });
 
+test.each([
+  ["teams", "structure"],
+  ["collections", "structure"],
+  ["goals", "structure"],
+  ["org-groups", "structure"],
+  ["task-projects", "structure"],
+  ["fields", "structure"],
+  ["project-templates", "structure"],
+  ["workflow-states", "workflow"],
+  ["workflow-rules", "workflow"],
+  ["task-reviews", "workflow"],
+  ["automations", "workflow"],
+  ["intake", "workflow"],
+  ["documents", "documents"],
+  ["baselines", "planning"],
+  ["timelines", "planning"],
+  ["cycles", "planning"],
+  ["appetites", "planning"],
+  ["hill-points", "planning"],
+  ["capacity", "planning"],
+  ["scenarios", "planning"],
+])(
+  "reserved API family %s resolves to %s and excludes adjacent names",
+  (prefix, owner) => {
+    const base = `/api/${prefix}`;
+    const routes = [base, `${base}/{id}`, `${base}-fixture`].map((route) => ({
+      method: "GET",
+      path: route,
+      file: "backend/crates/taff-api/src/routes/fixture.rs",
+    }));
+    const mapped = assign({ ...found, routes });
+    expect(
+      mapped.modules.find((entry) => entry.module.id === owner)?.routes,
+    ).toEqual(routes.slice(0, 2));
+    expect(mapped.unmapped).toEqual([`route GET ${base}-fixture`]);
+  },
+);
+
 test("the committed generated model is current", () => {
   expect(
     readFileSync(
