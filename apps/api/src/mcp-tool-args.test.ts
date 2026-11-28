@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
+import { mcpRustReadNames, mcpRustReads } from "@taff/schemas/mcp-rust-reads";
 import { describe, expect, it } from "vitest";
+import { strictObject } from "zod/mini";
 import { toJSONSchema } from "zod/v4/core";
-import { MCP_TOOLS } from "../scripts/mcp-round-trip";
+import apiPackage from "../package.json";
+import { MCP_FRONT_TOOLS, MCP_TOOLS } from "../scripts/mcp-round-trip";
+import { READ_ONLY } from "./mcp-annotations";
 import { MCP_TOOL_ARGS } from "./mcp-tool-args";
 
 describe("MCP tool argument map", () => {
@@ -21,11 +25,68 @@ describe("MCP tool argument map", () => {
     );
     expect(published).toEqual(
       Object.fromEntries(
-        Object.entries(MCP_TOOL_ARGS).map(([name, schema]) => [
+        Object.entries({
+          ...MCP_TOOL_ARGS,
+          ...Object.fromEntries(
+            mcpRustReadNames.map((name) => [name, mcpRustReads[name].args]),
+          ),
+        }).map(([name, schema]) => [
           name,
           toJSONSchema(schema, { target: "draft-7", io: "input" }),
         ]),
       ),
     );
+    expect(Object.keys(published).sort()).toEqual(MCP_FRONT_TOOLS);
+  });
+
+  it("publishes exactly the four Rust read tools with their shared result types", () => {
+    const catalog = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../packages/schemas/generated/mcp-rust-reads.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(catalog.serverInfo).toEqual({
+      name: "taff",
+      version: apiPackage.version,
+    });
+    expect(catalog.tools.map(({ name }: { name: string }) => name)).toEqual(
+      [...mcpRustReadNames].sort(),
+    );
+    const resource = "00000000-0000-4000-8000-000000000001";
+    for (const name of mcpRustReadNames) {
+      const { args, result, title, description } = mcpRustReads[name];
+      const key = name.startsWith("tasks.") ? "taskId" : "projectId";
+      const input = { [key]: resource };
+      expect(args.safeParse(input).success).toBe(true);
+      expect(args.safeParse({ ...input, workspaceId: resource }).success).toBe(
+        true,
+      );
+      for (const invalid of [
+        {},
+        { ...input, view: "extra" },
+        { [key]: "invalid-id" },
+        { ...input, workspaceId: null },
+      ])
+        expect(args.safeParse(invalid).success).toBe(false);
+      const { $schema: _draft, ...inputSchema } = toJSONSchema(args, {
+        target: "draft-7",
+        io: "input",
+      });
+      expect(catalog.tools).toContainEqual({
+        name,
+        title,
+        description,
+        inputSchema,
+        annotations: READ_ONLY,
+        outputSchema: toJSONSchema(strictObject({ result }), {
+          target: "draft-7",
+          io: "output",
+        }),
+      });
+    }
   });
 });

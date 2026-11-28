@@ -95,13 +95,20 @@ export function tools(): Tool[] {
     ))
       titles.set(name!, { title: title!, file });
   const args = "apps/api/src/mcp-tool-args.ts";
-  return [...read(args).matchAll(/^\s*"([a-z_.]+)":\s*mcp\w+Args/gm)]
-    .map(([, name]) => ({
+  const node = [...read(args).matchAll(/^\s*"([a-z_.]+)":\s*mcp\w+Args/gm)].map(
+    ([, name]) => ({
       name: name!,
       title: titles.get(name!)?.title ?? name!,
       file: titles.get(name!)?.file ?? "apps/api/src/mcp.ts",
-    }))
-    .sort((x, y) => x.name.localeCompare(y.name));
+    }),
+  );
+  const { tools: rust } = JSON.parse(
+    read("packages/schemas/generated/mcp-rust-reads.json"),
+  ) as { tools: Pick<Tool, "name" | "title">[] };
+  const file = "backend/crates/taff-api/src/mcp_read_tools.rs";
+  return [...node, ...rust.map((tool) => ({ ...tool, file }))].sort((x, y) =>
+    x.name.localeCompare(y.name),
+  );
 }
 
 export function core(known: Table[]): CoreFile[] {

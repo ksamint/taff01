@@ -13,7 +13,7 @@ import {
   StreamableHTTPClientTransport,
   UnauthorizedError,
 } from "@modelcontextprotocol/client";
-import { MCP_TOOLS } from "./mcp-round-trip";
+import { MCP_FRONT_TOOLS, MCP_TOOLS } from "./mcp-round-trip";
 
 export type McpOAuthRoundTripOptions = {
   /** The `/mcp` URL the client connects to. */
@@ -32,6 +32,7 @@ export type McpOAuthRoundTripOptions = {
   fetch?: FetchLike;
   /** Accept the advertised resource when `endpoint` is not the public URL. */
   trustAdvertisedResource?: boolean;
+  rustReads?: boolean;
 };
 
 /** Loopback redirect (RFC 8252); nothing listens, the code is read directly. */
@@ -127,7 +128,7 @@ export async function runMcpOAuthRoundTrip(options: McpOAuthRoundTripOptions) {
   const tools = (await client.listTools()).tools.map((tool) => tool.name);
   check(
     "oauth: the issued token lists every tool",
-    tools.length === MCP_TOOLS.length,
+    tools.length === (options.rustReads ? MCP_FRONT_TOOLS : MCP_TOOLS).length,
     { count: tools.length },
   );
   const context = await client.callTool({ name: "context.get", arguments: {} });

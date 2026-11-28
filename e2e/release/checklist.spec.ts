@@ -1205,6 +1205,7 @@ test("[item 8] MCP", async ({ page, context }, info) => {
       console.log(`[${info.project.name}] MCP check failed: ${name}`);
     }
   };
+  const rustReads = process.env.MCP_CATALOG === "front";
   await runMcpRoundTrip({
     endpoint: new URL("/mcp", baseURL),
     token,
@@ -1215,6 +1216,7 @@ test("[item 8] MCP", async ({ page, context }, info) => {
     check,
     human: httpHuman(page.request, workspace.id),
     clientName: "taff-release",
+    rustReads,
     ...(process.env.RELEASE_SKIP_RATE_LIMIT
       ? { skipRateLimit: "RELEASE_SKIP_RATE_LIMIT is set" }
       : {}),
@@ -1263,6 +1265,7 @@ test("[item 8] MCP", async ({ page, context }, info) => {
   await runMcpOAuthRoundTrip({
     endpoint: new URL("/mcp", baseURL),
     check,
+    rustReads,
     approve: async (authorizationUrl) => {
       const response = await page.request.post("/api/oauth/consent", {
         data: {

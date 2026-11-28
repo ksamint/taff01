@@ -1,7 +1,9 @@
+mod mcp_read_tools;
 mod mcp_upstream;
 mod project_actual;
 mod project_health;
 mod project_phases;
+mod rate_limit;
 mod task_criteria;
 mod task_links;
 mod time_tracking;
@@ -33,6 +35,7 @@ pub struct AppState {
     cookie_name: &'static str,
     auth_origin: String,
     redis: Option<redis::Client>,
+    mcp_reads: Option<mcp_read_tools::Settings>,
     mcp_upstream: Option<mcp_upstream::McpUpstream>,
 }
 
@@ -53,6 +56,7 @@ impl AppState {
             cookie_name,
             auth_origin: auth_url.origin().ascii_serialization(),
             redis: None,
+            mcp_reads: None,
             mcp_upstream: None,
         })
     }
@@ -60,6 +64,18 @@ impl AppState {
     pub fn with_redis(mut self, url: &str) -> anyhow::Result<Self> {
         self.redis =
             Some(redis::Client::open(url).map_err(|_| anyhow::anyhow!("invalid REDIS_URL"))?);
+        Ok(self)
+    }
+
+    pub fn with_mcp_reads(mut self, token_pepper: String, rate_limit: u64) -> anyhow::Result<Self> {
+        anyhow::ensure!(
+            token_pepper.len() >= 16 && rate_limit > 0,
+            "invalid MCP limiter or token configuration"
+        );
+        self.mcp_reads = Some(mcp_read_tools::Settings {
+            token_pepper: Arc::from(token_pepper),
+            rate_limit,
+        });
         Ok(self)
     }
 

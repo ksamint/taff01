@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO mcp_calls (token_id, workspace_id, method, tool, status, duration_ms)\n                 VALUES ($1, $2, 'tools/call', $3, $4::text::mcp_call_status, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": ["Uuid", "Uuid", "Text", "Text", "Int4"]
+    },
+    "nullable": []
+  },
+  "hash": "8f488834adb3b21350220a5eba903f27528982a19fb6d089e448d4614870324b"
+}

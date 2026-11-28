@@ -1,8 +1,10 @@
 use crate::{Db, write::database_error};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
+use sqlx::{Executor, PgConnection, Postgres};
 use taff_domain::{
-    Actor, AgentPrincipal, CoreError, MemberKind, ResolvedAgent, Result, hash_token,
+    Action, Actor, AgentPrincipal, CoreError, MemberKind, ResolvedAgent, Resource, Result, can,
+    hash_token,
 };
 use uuid::{Uuid, Variant};
 
@@ -59,10 +61,37 @@ impl Db {
         bearer: &AgentPrincipal,
         requested_workspace: Option<&str>,
     ) -> Result<ResolvedAgent> {
-        let raw_workspace = requested_workspace.unwrap_or(&bearer.workspace_id);
-        let workspace_id = workspace_uuid(raw_workspace)?;
-        // Organization policy is materialized by Node; only an active stored binding authorizes a personal token.
-        let row = sqlx::query!(
+        resolve_agent_workspace_in(&self.pool, bearer, requested_workspace).await
+    }
+}
+
+pub(crate) async fn require_current_agent_reader(
+    connection: &mut PgConnection,
+    agent: &ResolvedAgent,
+) -> Result<Actor> {
+    let current = resolve_agent_workspace_in(connection, &agent.principal, None).await?;
+    let workspace = Resource {
+        workspace_id: Some(current.actor.workspace_id.clone()),
+        ..Resource::default()
+    };
+    // The request and its audit must keep the same member if a binding changed.
+    if current.principal.member_id != agent.principal.member_id
+        || !can(Some(&current.actor), Action::WorkspaceRead, &workspace)
+    {
+        return Err(CoreError::Forbidden);
+    }
+    Ok(current.actor)
+}
+
+async fn resolve_agent_workspace_in<'e>(
+    connection: impl Executor<'e, Database = Postgres>,
+    bearer: &AgentPrincipal,
+    requested_workspace: Option<&str>,
+) -> Result<ResolvedAgent> {
+    let raw_workspace = requested_workspace.unwrap_or(&bearer.workspace_id);
+    let workspace_id = workspace_uuid(raw_workspace)?;
+    // Organization policy is materialized by Node; only an active stored binding authorizes a personal token.
+    let row = sqlx::query!(
             r#"WITH access AS (
                    SELECT CASE WHEN t.oauth_client_id IS NULL THEN binding.member_id ELSE t.member_id END AS member_id,
                           CASE WHEN t.oauth_client_id IS NULL THEN binding.scopes ELSE t.scopes END AS scopes
@@ -89,30 +118,29 @@ impl Db {
             workspace_id,
             raw_workspace,
         )
-        .fetch_optional(&self.pool)
+        .fetch_optional(connection)
         .await
         .map_err(database_error)?
         .ok_or(CoreError::Forbidden)?;
-        let actor = Actor {
-            id: row.id.to_string(),
-            name: row.name,
-            kind: MemberKind::Agent,
-            workspace_id: workspace_id.to_string(),
-            role: decode(json!(row.role))?,
-            scopes: decode(json!(row.scopes))?,
-            permissions: decode(row.permissions)?,
-            grants: decode(row.grants)?,
-            review_policy: decode(json!(row.review_policy))?,
-            ..Actor::default()
-        };
-        Ok(ResolvedAgent {
-            principal: AgentPrincipal {
-                token_id: bearer.token_id,
-                member_id: row.id,
-                workspace_id: raw_workspace.to_owned(),
-                scopes: actor.scopes.clone(),
-            },
-            actor,
-        })
-    }
+    let actor = Actor {
+        id: row.id.to_string(),
+        name: row.name,
+        kind: MemberKind::Agent,
+        workspace_id: workspace_id.to_string(),
+        role: decode(json!(row.role))?,
+        scopes: decode(json!(row.scopes))?,
+        permissions: decode(row.permissions)?,
+        grants: decode(row.grants)?,
+        review_policy: decode(json!(row.review_policy))?,
+        ..Actor::default()
+    };
+    Ok(ResolvedAgent {
+        principal: AgentPrincipal {
+            token_id: bearer.token_id,
+            member_id: row.id,
+            workspace_id: raw_workspace.to_owned(),
+            scopes: actor.scopes.clone(),
+        },
+        actor,
+    })
 }

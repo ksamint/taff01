@@ -24,6 +24,7 @@
     "./graph": "./src/graph.ts",
     "./graph-layout": "./src/graph-layout.ts",
     "./mind-geometry": "./src/mind-geometry.ts",
+    "./mcp-rust-reads": "./src/mcp-rust-reads.ts",
     "./graph-image": "./src/graph-image.ts",
     "./assistant": "./src/assistant.ts",
     "./mind": "./src/mind.ts"

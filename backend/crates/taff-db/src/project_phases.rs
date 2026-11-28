@@ -1,8 +1,13 @@
-use crate::{Db, MutationActor, project_health::require_project, write::database_error};
+use crate::{
+    Db, MutationActor,
+    agent_access::require_current_agent_reader,
+    project_health::{require_agent_project, require_project},
+    write::database_error,
+};
 use chrono::{Datelike, NaiveDate};
 use sqlx::PgConnection;
 use taff_contract::{ProjectPhase, ProjectPhaseEdit, ProjectPhaseInput};
-use taff_domain::{Action, CoreError, Result};
+use taff_domain::{Action, CoreError, ResolvedAgent, Result};
 use uuid::Uuid;
 
 fn validated_name(name: &str, start: NaiveDate, end: NaiveDate) -> Result<&str> {
@@ -72,6 +77,19 @@ impl Db {
         let mut tx = self.begin().await?;
         let (workspace_id, _) =
             require_project(&mut tx, user_id, project_id, Action::WorkspaceRead).await?;
+        let phases = read_project_phases(&mut tx, workspace_id, project_id).await?;
+        tx.commit().await.map_err(database_error)?;
+        Ok(phases)
+    }
+
+    pub async fn agent_project_phases(
+        &self,
+        agent: &ResolvedAgent,
+        project_id: Uuid,
+    ) -> Result<Vec<ProjectPhase>> {
+        let mut tx = self.read_snapshot().await?;
+        let actor = require_current_agent_reader(&mut tx, agent).await?;
+        let workspace_id = require_agent_project(&mut tx, &actor, project_id).await?;
         let phases = read_project_phases(&mut tx, workspace_id, project_id).await?;
         tx.commit().await.map_err(database_error)?;
         Ok(phases)

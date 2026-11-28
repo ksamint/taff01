@@ -30,6 +30,14 @@ async fn main() -> Result<()> {
     if let Ok(url) = env::var("MCP_UPSTREAM_URL") {
         state = state.with_mcp_upstream(&url)?;
     }
+    if let Ok(pepper) = env::var("TOKEN_PEPPER") {
+        let rate_limit = env::var("MCP_RATE_LIMIT")
+            .unwrap_or_else(|_| "60".into())
+            .trim()
+            .parse()
+            .context("MCP_RATE_LIMIT must be a positive integer")?;
+        state = state.with_mcp_reads(pepper, rate_limit)?;
+    }
     let listener = TcpListener::bind((host, port)).await?;
     let mut terminate = signal::unix::signal(signal::unix::SignalKind::terminate())?;
     axum::serve(listener, router().with_state(state))

@@ -30,13 +30,18 @@ Needs: the owner's Claude.ai account with custom connectors allowed.
 
 1. In Claude.ai, add a custom connector with the URL `https://taff.apuch.cn/mcp`.
 2. Complete sign-in and the admin approval screen in Taff.
-3. In a Claude.ai chat, ask it to list Taff tools; expect 38, including
-   `context.get`. Run `context.get` once.
+3. In a Claude.ai chat, ask it to list Taff tools. Expect 42, including
+   `context.get`, `tasks.criteria.list`, `tasks.links.list`,
+   `projects.phases.list`, and `projects.updates.list`. Run `context.get` once.
 4. In Taff, open `/me/mcp`: the Claude.ai grant is listed.
 5. Revoke it there; the next Claude.ai tool call fails with an authorization
    error. Reconnect the connector; tools work again.
 6. Record: date, release, tool count, and pass/fail for steps 3–5. Never
    record tokens, codes or the Authorization header.
+
+For local smoke, point `MCP_INTERNAL_URL` at the Rust front and
+`API_INTERNAL_URL` at Node. Use `MCP_CATALOG=node` for the 38-tool direct
+Node baseline. Front mode expects 42 tools.
 
 ## 3. Exported view image (VE-3, from v0.2.24)
 

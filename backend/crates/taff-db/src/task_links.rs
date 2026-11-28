@@ -1,7 +1,9 @@
-use crate::{Db, MutationActor};
+use crate::{
+    Db, MutationActor, agent_access::require_current_agent_reader, task_criteria::read_task,
+};
 use sqlx::PgConnection;
 use taff_contract::{TaskLink, TaskLinkInput, TaskLinkKind};
-use taff_domain::{Action, Actor, CoreError, Resource, Result, Role, can};
+use taff_domain::{Action, Actor, CoreError, ResolvedAgent, Resource, Result, Role, can};
 use uuid::Uuid;
 
 struct EditableTask {
@@ -15,7 +17,7 @@ fn database(error: sqlx::Error) -> CoreError {
     CoreError::Other(error.into())
 }
 
-fn can_edit(actor: &Actor, task_id: Uuid, owner_id: Uuid) -> bool {
+fn can_edit(actor: &Actor, task_id: Uuid, owner_id: Uuid, worker_id: Option<Uuid>) -> bool {
     can(
         Some(actor),
         Action::TaskEdit,
@@ -23,6 +25,7 @@ fn can_edit(actor: &Actor, task_id: Uuid, owner_id: Uuid) -> bool {
             workspace_id: Some(actor.workspace_id.clone()),
             task_id: Some(task_id.to_string()),
             owner_id: Some(owner_id.to_string()),
+            worker_id: worker_id.map(|id| id.to_string()),
             ..Resource::default()
         },
     )
@@ -64,7 +67,7 @@ async fn editable_task(
         role,
         ..Actor::default()
     };
-    if !can_edit(&actor, task_id, row.owner_id) {
+    if !can_edit(&actor, task_id, row.owner_id, None) {
         return Err(CoreError::Forbidden);
     }
     Ok(EditableTask {
@@ -75,14 +78,16 @@ async fn editable_task(
     })
 }
 
-impl Db {
-    pub async fn task_links(&self, user_id: &str, task_id: Uuid) -> Result<Vec<TaskLink>> {
-        let mut transaction = self.begin().await?;
-        let scope = editable_task(&mut transaction, user_id, task_id).await?;
-        let rows = sqlx::query!(
-            r#"
+async fn read_links(
+    connection: &mut PgConnection,
+    actor: &Actor,
+    workspace_id: Uuid,
+    task_id: Uuid,
+) -> Result<Vec<TaskLink>> {
+    let rows = sqlx::query!(
+        r#"
             SELECT links.id, links.kind::text AS "kind!", links.from_task_id, links.to_task_id,
-                   other.id AS other_task_id, other.title AS other_task_title, other.owner_id
+                   other.id AS other_task_id, other.title AS other_task_title, other.owner_id, other.worker_id
             FROM task_links AS links
             JOIN tasks AS other ON other.workspace_id = links.workspace_id
                 AND other.id = CASE WHEN links.from_task_id = $2 THEN links.to_task_id
@@ -91,35 +96,61 @@ impl Db {
             WHERE links.workspace_id = $1 AND (links.from_task_id = $2 OR links.to_task_id = $2)
             ORDER BY links.created_at, links.id
             "#,
-            scope.workspace_id,
-            task_id,
-        )
-        .fetch_all(&mut *transaction)
-        .await
-        .map_err(database)?;
-        transaction.commit().await.map_err(database)?;
-        rows.into_iter()
-            .filter(|row| can_edit(&scope.actor, row.other_task_id, row.owner_id))
-            .map(|row| {
-                let kind = match row.kind.as_str() {
-                    "related" => TaskLinkKind::Related,
-                    "duplicate" => TaskLinkKind::Duplicate,
-                    _ => {
-                        return Err(CoreError::Other(
-                            std::io::Error::other("invalid task link kind").into(),
-                        ));
-                    }
-                };
-                Ok(TaskLink {
-                    id: row.id,
-                    kind,
-                    from_task_id: row.from_task_id,
-                    to_task_id: row.to_task_id,
-                    other_task_id: row.other_task_id,
-                    other_task_title: row.other_task_title,
-                })
+        workspace_id,
+        task_id,
+    )
+    .fetch_all(connection)
+    .await
+    .map_err(database)?;
+    rows.into_iter()
+        .filter(|row| can_edit(actor, row.other_task_id, row.owner_id, row.worker_id))
+        .map(|row| {
+            let kind = match row.kind.as_str() {
+                "related" => TaskLinkKind::Related,
+                "duplicate" => TaskLinkKind::Duplicate,
+                _ => {
+                    return Err(CoreError::Other(
+                        std::io::Error::other("invalid task link kind").into(),
+                    ));
+                }
+            };
+            Ok(TaskLink {
+                id: row.id,
+                kind,
+                from_task_id: row.from_task_id,
+                to_task_id: row.to_task_id,
+                other_task_id: row.other_task_id,
+                other_task_title: row.other_task_title,
             })
-            .collect()
+        })
+        .collect()
+}
+
+impl Db {
+    pub async fn task_links(&self, user_id: &str, task_id: Uuid) -> Result<Vec<TaskLink>> {
+        let mut transaction = self.begin().await?;
+        let scope = editable_task(&mut transaction, user_id, task_id).await?;
+        let links = read_links(&mut transaction, &scope.actor, scope.workspace_id, task_id).await?;
+        transaction.commit().await.map_err(database)?;
+        Ok(links)
+    }
+
+    pub async fn agent_task_links(
+        &self,
+        agent: &ResolvedAgent,
+        task_id: Uuid,
+    ) -> Result<Vec<TaskLink>> {
+        let mut transaction = self.read_snapshot().await?;
+        let actor = require_current_agent_reader(&mut transaction, agent).await?;
+        let task = read_task(&mut transaction, task_id)
+            .await?
+            .ok_or(CoreError::Forbidden)?;
+        if !can(Some(&actor), Action::TaskEdit, &task.resource()) {
+            return Err(CoreError::Forbidden);
+        }
+        let links = read_links(&mut transaction, &actor, task.workspace_id, task_id).await?;
+        transaction.commit().await.map_err(database)?;
+        Ok(links)
     }
 
     pub async fn create_task_link(&self, user_id: &str, input: TaskLinkInput) -> Result<TaskLink> {

@@ -4,17 +4,28 @@
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { toJSONSchema } from "zod/v4/core";
+import { mcpRustReadNames, mcpRustReads } from "@taff/schemas/mcp-rust-reads";
+import { strictObject } from "zod/mini";
+import { type $ZodType, toJSONSchema } from "zod/v4/core";
+import apiPackage from "../package.json";
+import { READ_ONLY } from "../src/mcp-annotations";
 import { MCP_TOOL_ARGS } from "../src/mcp-tool-args";
 
+const args: Record<string, $ZodType> = {
+  ...MCP_TOOL_ARGS,
+  ...Object.fromEntries(
+    mcpRustReadNames.map((name) => [name, mcpRustReads[name].args]),
+  ),
+};
+
 const out = Object.fromEntries(
-  Object.keys(MCP_TOOL_ARGS)
+  Object.keys(args)
     .sort()
     .map(
       (name) =>
         [
           name,
-          toJSONSchema(MCP_TOOL_ARGS[name as keyof typeof MCP_TOOL_ARGS], {
+          toJSONSchema(args[name]!, {
             target: "draft-7",
             io: "input",
           }),
@@ -22,7 +33,10 @@ const out = Object.fromEntries(
     ),
 );
 
-assert.equal(Object.keys(out).length, Object.keys(MCP_TOOL_ARGS).length);
+assert.equal(
+  Object.keys(out).length,
+  Object.keys(MCP_TOOL_ARGS).length + mcpRustReadNames.length,
+);
 for (const [name, schema] of Object.entries(out))
   assert(
     typeof schema === "object" &&
@@ -52,5 +66,33 @@ writeFileSync(
     import.meta.url,
   ),
   `${JSON.stringify(out, null, 2)}\n`,
+);
+writeFileSync(
+  new URL(
+    "../../../packages/schemas/generated/mcp-rust-reads.json",
+    import.meta.url,
+  ),
+  `${JSON.stringify(
+    {
+      serverInfo: { name: "taff", version: apiPackage.version },
+      tools: [...mcpRustReadNames].sort().map((name) => {
+        const { title, description, result } = mcpRustReads[name];
+        const { $schema: _draft, ...inputSchema } = out[name]!;
+        return {
+          name,
+          title,
+          description,
+          inputSchema,
+          outputSchema: toJSONSchema(strictObject({ result }), {
+            target: "draft-7",
+            io: "output",
+          }),
+          annotations: READ_ONLY,
+        };
+      }),
+    },
+    null,
+    2,
+  )}\n`,
 );
 console.log(`${Object.keys(out).length} tool schemas -> ${target}`);

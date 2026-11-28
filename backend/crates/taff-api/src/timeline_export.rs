@@ -14,7 +14,7 @@ use taff_domain::{CivilDateTime, CoreError, canonical_json};
 use taff_render::{TimelineLabels, TimelinePhase, build_timeline_layout, render_timeline};
 use uuid::Uuid;
 
-use crate::{ApiError, AppState, AuthenticatedSession, timeline::parse_id};
+use crate::{ApiError, AppState, AuthenticatedSession, rate_limit, timeline::parse_id};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -75,34 +75,6 @@ fn parse_query(raw: &str) -> Result<Query, ApiError> {
         locale: locale.into_owned(),
         show_critical,
     })
-}
-
-async fn export_hit(client: Option<&redis::Client>, identity: &str) -> Result<(), ApiError> {
-    let client = client.ok_or(ApiError(CoreError::LimiterUnavailable))?;
-    let hash = Sha256::digest(identity.as_bytes());
-    let minute = Utc::now().timestamp().div_euclid(60);
-    let bucket = format!("mcp:rl:view-export:{hash:x}:{minute}");
-    let count = tokio::time::timeout(Duration::from_secs(2), async {
-        let mut connection = client.get_multiplexed_async_connection().await?;
-        redis::pipe()
-            .atomic()
-            .cmd("INCR")
-            .arg(&bucket)
-            .cmd("EXPIRE")
-            .arg(&bucket)
-            .arg(90)
-            .arg("NX")
-            .ignore()
-            .query_async::<(u64,)>(&mut connection)
-            .await
-    })
-    .await
-    .map_err(|_| ApiError(CoreError::LimiterUnavailable))?
-    .map_err(|_| ApiError(CoreError::LimiterUnavailable))?;
-    if count.0 > 10 {
-        return Err(ApiError(CoreError::RateLimited));
-    }
-    Ok(())
 }
 
 fn cut(value: String, max: usize) -> String {
@@ -260,7 +232,17 @@ async fn export_timeline(
     let Path(workspace_key) = path.map_err(|_| ApiError(CoreError::InvalidInput))?;
     let workspace_id = parse_id(&workspace_key)?;
     let query = parse_query(query)?;
-    export_hit(state.redis.as_ref(), &session.user_id).await?;
+    let identity = Sha256::digest(session.user_id.as_bytes());
+    if !rate_limit::allowed(
+        state.redis.as_ref(),
+        &format!("view-export:{identity:x}"),
+        10,
+    )
+    .await
+    .map_err(ApiError)?
+    {
+        return Err(ApiError(CoreError::RateLimited));
+    }
     let snapshot = state
         .db
         .timeline_export_snapshot(

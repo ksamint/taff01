@@ -1077,6 +1077,14 @@ GET /api/projects/{id}/timeline'
           description 'Read projects'
           link ../../apps/api/src/mcp.ts
         }
+        projects_phases_list = tool 'projects.phases.list' {
+          description 'Read project phases'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
+        projects_updates_list = tool 'projects.updates.list' {
+          description 'Read project health updates'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
       }
       rules = layer 'Rules and code' {
         #core
@@ -1196,9 +1204,17 @@ PATCH /api/time-entries/{id}'
           description 'Create task'
           link ../../apps/api/src/mcp.ts
         }
+        tasks_criteria_list = tool 'tasks.criteria.list' {
+          description 'Read task acceptance criteria'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         tasks_edit = tool 'tasks.edit' {
           description 'Edit task fields'
           link ../../apps/api/src/mcp.ts
+        }
+        tasks_links_list = tool 'tasks.links.list' {
+          description 'Read task links'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
         tasks_list = tool 'tasks.list' {
           description 'List tasks'
