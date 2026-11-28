@@ -888,15 +888,6 @@ POST /api/me/email-verification/request
 POST /api/me/email-verification/verify'
           link ../../apps/api/src/app.ts
         }
-        api_member_rates = routes '/api/member-rates (2)' {
-          description 'GET /api/member-rates
-POST /api/member-rates'
-          link ../../backend/crates/taff-api/src/lib.rs
-        }
-        api_members = routes '/api/members (1)' {
-          description 'GET /api/members'
-          link ../../apps/api/src/app.ts
-        }
         api_profile = routes '/api/profile (1)' {
           description 'PATCH /api/profile'
           link ../../apps/api/src/app.ts
@@ -950,6 +941,10 @@ POST /api/member-rates'
         #api
         api_admin = routes '/api/admin (1)' {
           description 'GET /api/admin/workspaces'
+          link ../../apps/api/src/app.ts
+        }
+        api_members = routes '/api/members (1)' {
+          description 'GET /api/members'
           link ../../apps/api/src/app.ts
         }
         api_users = routes '/api/users (1)' {
@@ -1113,6 +1108,11 @@ GET /api/bootstrap/today'
         }
         api_costs = routes '/api/costs (1)' {
           description 'GET /api/costs/tasks/{id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_member_rates = routes '/api/member-rates (2)' {
+          description 'GET /api/member-rates
+POST /api/member-rates'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_quick_add = routes '/api/quick-add (1)' {
