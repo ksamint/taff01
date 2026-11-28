@@ -249,6 +249,32 @@ test("a view is one centre, one question, and says what produced it", () => {
 });
 
 // Spec TT-9.11: the function map claims only what the model can show.
+test("the Work, Planning and Execution gaps point to their planned concepts", () => {
+  const groups = [
+    "Work structure",
+    "Planning and time",
+    "Execution and workflow",
+  ];
+  for (const { id, group } of CATALOG.functions) {
+    if (!groups.includes(group)) continue;
+    const mark = ASSESSMENT.marks[id];
+    expect(mark?.where?.length ?? 0, id).toBeGreaterThan(0);
+    if (mark?.status === "yes") continue;
+    const concepts = built.doc.m.objects.filter(
+      (item) =>
+        item.attrs?.kind === "planned" && mark?.where?.includes(item.id),
+    );
+    expect(concepts.length, id).toBeGreaterThan(0);
+    for (const concept of concepts)
+      expect(
+        mark?.note?.endsWith(
+          `Planned: plan ${concept.attrs?.plan}, ${concept.attrs?.task}.`,
+        ),
+        id,
+      ).toBe(true);
+  }
+});
+
 test("Taff's function map marks every catalog function and points at real objects", () => {
   const evidence = known();
   expect(check(CATALOG, ASSESSMENT, evidence)).toEqual([]);

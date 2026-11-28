@@ -14,22 +14,28 @@ export const ASSESSMENT: Assessment = {
     },
     "teams-inside-organization-settings": {
       status: "no",
-      note: "Members belong to the organization directly.",
+      where: ["concept:team"],
+      note: "Members belong to the organization directly. Planned: plan 0005, W1.",
     },
     "level-above-organization": {
       status: "no",
       where: ["concept:org_group"],
-      note: "Marked not modelled. Search and the brief can read across organizations.",
+      note: "Search and the brief can read across organizations. Planned: plan 0005, W4.",
     },
     "goals-measure-target": {
       status: "no",
-      note: "Sector indicators are named but carry no values.",
+      where: ["concept:goal"],
+      note: "Sector indicators are named but carry no values. Planned: plan 0005, W3.",
     },
-    "initiatives-efforts-advance-goals": { status: "no" },
+    "initiatives-efforts-advance-goals": {
+      status: "no",
+      where: ["concept:collection"],
+      note: "Planned: plan 0005, W2.",
+    },
     "portfolios-projects-managed-reported": {
       status: "partial",
-      where: ["concept:brief", "concept:exported_image"],
-      note: "The brief and the organization export show all projects; there is no portfolio object.",
+      where: ["concept:brief", "concept:exported_image", "concept:collection"],
+      note: "The brief and the organization export show all projects; there is no portfolio object. Planned: plan 0005, W2.",
     },
     projects: { status: "yes", where: ["concept:project", "module:projects"] },
     "phases-sections-inside-project": {
@@ -47,10 +53,15 @@ export const ASSESSMENT: Assessment = {
     },
     "task-several-projects": {
       status: "no",
-      note: "A task has at most one project.",
+      where: ["concept:task-project"],
+      note: "A task has at most one project. Planned: plan 0005, W5.",
     },
     labels: { status: "yes", where: ["concept:label"] },
-    "custom-fields": { status: "no" },
+    "custom-fields": {
+      status: "no",
+      where: ["concept:field-definition", "concept:field-value"],
+      note: "Planned: plan 0005, W6.",
+    },
     "views-regroup-work-template": {
       status: "yes",
       where: ["concept:sectors", "module:sectors"],
@@ -58,7 +69,8 @@ export const ASSESSMENT: Assessment = {
     },
     "project-templates-blueprints": {
       status: "no",
-      note: "The operation template regroups tasks; it does not create a project.",
+      where: ["concept:project-template"],
+      note: "The operation template regroups tasks; it does not create a project. Planned: plan 0005, W7.",
     },
     "dependencies-between-tasks-milestones": {
       status: "yes",
@@ -81,24 +93,45 @@ export const ASSESSMENT: Assessment = {
       status: "yes",
       where: ["concept:gantt", "concept:completion"],
     },
-    "saved-baseline-variance-against": { status: "no" },
+    "saved-baseline-variance-against": {
+      status: "no",
+      where: ["concept:plan-baseline"],
+      note: "Planned: plan 0005, T1.",
+    },
     "timeline-across-several-projects": {
       status: "no",
-      note: "The timeline is per project.",
+      where: ["concept:multi-timeline"],
+      note: "The timeline is per project. Planned: plan 0005, T2.",
     },
-    "cycles-sprints-iterations": { status: "no" },
+    "cycles-sprints-iterations": {
+      status: "no",
+      where: ["concept:cycle"],
+      note: "Planned: plan 0005, T3.",
+    },
     "appetite-fix-time-vary": {
       status: "partial",
-      where: ["concept:agent"],
-      note: "Only agent runs have a fixed limit of time and cost.",
+      where: ["concept:agent", "concept:appetite"],
+      note: "Only agent runs have a fixed limit of time and cost. Planned: plan 0005, T4.",
     },
-    "hill-chart-figuring-it": { status: "no" },
+    "hill-chart-figuring-it": {
+      status: "no",
+      where: ["concept:hill-point"],
+      note: "Planned: plan 0005, T5.",
+    },
     "workload-capacity-planning": {
       status: "partial",
-      where: ["module:assistant"],
-      note: "The brief answers who carries the most; nothing plans capacity.",
+      where: [
+        "module:assistant",
+        "concept:member-capacity",
+        "concept:workload",
+      ],
+      note: "The brief answers who carries the most; nothing plans capacity. Planned: plan 0005, T6.",
     },
-    "if-scenarios-before-committing": { status: "no" },
+    "if-scenarios-before-committing": {
+      status: "no",
+      where: ["concept:scenario"],
+      note: "Planned: plan 0005, T7.",
+    },
     "board-list-today-view": {
       status: "yes",
       where: ["concept:board", "module:tasks"],
@@ -108,18 +141,31 @@ export const ASSESSMENT: Assessment = {
       where: ["concept:task"],
       note: "To do, in progress, waiting for review, done.",
     },
-    "configurable-states-team-project": { status: "no" },
+    "configurable-states-team-project": {
+      status: "no",
+      where: ["concept:workflow-state"],
+      note: "Planned: plan 0005, E2.",
+    },
     "rules-state-change-who": {
       status: "partial",
       where: [
         "function:task:status",
         "function:task:finish",
         "function:task:review",
+        "concept:workflow-rule",
       ],
-      note: "The rules exist in the permission function and are not configurable.",
+      note: "The rules exist in the permission function and are not configurable. Planned: plan 0005, E3.",
     },
-    automations: { status: "no" },
-    "request-forms-intake-queues": { status: "no" },
+    automations: {
+      status: "no",
+      where: ["concept:automation"],
+      note: "Planned: plan 0005, E5.",
+    },
+    "request-forms-intake-queues": {
+      status: "no",
+      where: ["concept:intake-form", "concept:intake-request"],
+      note: "Planned: plan 0005, E6.",
+    },
     "quick-capture-plain-language": {
       status: "yes",
       where: ["module:tasks"],
@@ -131,15 +177,19 @@ export const ASSESSMENT: Assessment = {
     },
     "comments-mentions": { status: "yes", where: ["concept:comment"] },
     "search-across-organization": { status: "yes", where: ["module:tasks"] },
-    "documents-beside-work": { status: "no" },
+    "documents-beside-work": {
+      status: "no",
+      where: ["concept:document"],
+      note: "Planned: plan 0005, E1.",
+    },
     "map-ideas-evidence-sources": {
       status: "yes",
       where: ["concept:mind_node", "concept:source", "module:mind"],
     },
     "review-deliverable-approve-request": {
       status: "partial",
-      where: ["concept:review", "concept:deliverable"],
-      note: "For agent deliverables. Work by people has no review step.",
+      where: ["concept:review", "concept:deliverable", "concept:task-review"],
+      note: "For agent deliverables. Work by people has no review step. Planned: plan 0005, E4.",
     },
     "admin-member-guest": {
       status: "yes",
