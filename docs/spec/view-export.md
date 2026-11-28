@@ -65,6 +65,12 @@ Status: all six image outputs, legacy MCP call-log and rendering repairs are dep
   inclusive end dates. The 60-row cap includes phase spans, and the content
   hash shall include the ordered phases.
 
+- VE-4.11 For `views.image` with `view=timeline`, Rust shall apply both
+  read scopes, the current workspace grant, the shared export quota and
+  the token issuer's saved locale and time zone. The PNG shall carry the
+  agent's watermark and the same ordered phases as the person's chart.
+  The existing MCP text and image response and audit fields shall be preserved.
+
 ### Calendar exports (VE-5)
 - VE-5.1 The internal `POST /render/calendar` shall accept only the generated `calendar-image.json` display contract and report `X-Taff-Renderer: calendar-1`.
 - VE-5.2 `calendarImageWindow` shall validate a visible civil date, week/month mode and viewer IANA time zone; weeks start Monday and months include complete surrounding weeks (28, 35 or 42 days), matching the calendar screen. Its `from` and exclusive `to` shall be converted separately from local midnight.
@@ -121,6 +127,7 @@ Post `{layout, watermark: {text, contentHash}, contentHash}`. Core must bind the
 | VE-3.8 | `backend/crates/taff-render/tests/render.rs` `xml_invalid_characters_in_user_text_never_fail_a_render`; `tests/graph.rs` `graph_xml_invalid_characters_in_user_text_never_fail_a_render` |
 | Deploy wiring | `scripts/apuch-compose.test.ts` (API and worker share the renderer URL) |
 | VE-4.1–4.4 | `packages/schemas/src/timeline-image.test.ts`; `backend/crates/taff-render/tests/render.rs` timeline cases and three locale PNG goldens |
+| VE-4.11 | MCP timeline image parity and scope replay in both protocol eras |
 | VE-4.9–4.10 | `scripts/replay/timeline-parity.mts --image`; `packages/schemas/src/timeline-image.test.ts` phase spans |
 | VE-4.5–4.7 | `packages/schemas/src/view-export.test.ts`; `view-export.integration.test.ts`; `apps/api/src/view-export.test.ts`, `mcp-views.test.ts`; timeline case in `e2e/view-export.spec.ts` across three locales |
 | VE-5.1–5.6 | `packages/schemas/src/calendar-image.test.ts`; `backend/crates/taff-render/tests/render.rs` calendar cases and six locale/mode PNG goldens |

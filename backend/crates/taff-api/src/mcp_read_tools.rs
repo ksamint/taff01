@@ -49,6 +49,18 @@ static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
         .collect()
 });
 
+static TIMELINE_TOOL: LazyLock<Tool> = LazyLock::new(|| {
+    let schemas: Value = serde_json::from_str(include_str!(
+        "../../../../packages/schemas/generated/mcp-tools.json"
+    ))
+    .expect("generated MCP tool schemas");
+    Tool {
+        name: "views.image".into(),
+        validator: jsonschema::validator_for(&schemas["views.image"])
+            .expect("view image arguments schema"),
+    }
+});
+
 #[derive(Clone)]
 pub(crate) struct Settings {
     pub(crate) token_pepper: std::sync::Arc<str>,
@@ -158,22 +170,19 @@ pub(crate) async fn dispatch(
         .await;
     }
     let name = parsed["params"]["name"].as_str().unwrap_or_default();
+    let args = &parsed["params"]["arguments"];
+    let selected = if name == "views.image" && args["view"] == "timeline" {
+        Some(&*TIMELINE_TOOL)
+    } else {
+        TOOLS.iter().find(|tool| tool.name == name)
+    };
     let id = &parsed["id"];
     if parsed["method"] == "tools/call"
         && (id.is_string() || id.is_number())
-        && let Some(tool) = TOOLS.iter().find(|tool| tool.name == name)
+        && let Some(tool) = selected
         && let Some(modern) = supports_call(&parts.headers, &parsed["params"], name)
     {
-        return handle_call(
-            state,
-            settings,
-            &parts.headers,
-            tool,
-            id,
-            &parsed["params"]["arguments"],
-            modern,
-        )
-        .await;
+        return handle_call(state, settings, &parts.headers, tool, id, args, modern).await;
     }
     upstream
         .send(Request::from_parts(parts, Body::from(bytes)))
@@ -257,6 +266,7 @@ async fn handle_call(
         Ok(None) => return unauthorized(state),
         Err(error) => return ApiError(error).into_response(),
     };
+    let image = tool.name == "views.image";
     let mut log_principal = &principal;
     let agent;
     let result = if tool.validator.is_valid(args) {
@@ -272,7 +282,9 @@ async fn handle_call(
                     workspace_id: Some(agent.actor.workspace_id.clone()),
                     ..Resource::default()
                 };
-                if can(Some(&agent.actor), Action::WorkspaceRead, &resource) {
+                if image {
+                    crate::timeline_export::agent_image(state, &agent, args).await
+                } else if can(Some(&agent.actor), Action::WorkspaceRead, &resource) {
                     let key = if tool.name.starts_with("tasks.") {
                         "taskId"
                     } else {
@@ -292,6 +304,7 @@ async fn handle_call(
         Err(CoreError::InvalidInput)
     };
     let (status, mut payload) = match result {
+        Ok(payload) if image => ("ok", payload),
         Ok(value) => (
             "ok",
             json!({

@@ -170,3 +170,20 @@ a per-run digest. The report contains only counts, tool names and pointers,
 with no raw requests, credentials or response values. It fails on a missing
 read tool, a wire difference or a failed smoke check. Temporary databases
 are dropped after each pass and at exit.
+
+## MCP timeline image parity
+
+For Plan 0004 A3, point Node and the Rust MCP front at the same migrated
+loopback `_test` database and disposable Valkey instance. Node uses a
+loopback `taff-render` for its image tools. Set `TEST_DATABASE_URL`,
+`TAFF_MCP_NODE_ORIGIN`, `TAFF_MCP_RUST_ORIGIN`, `TAFF_MCP_RUST_AUTH_URL`,
+and `TAFF_MCP_RUST_REDIS_URL`. Set `TAFF_MCP_RUST_AUTH_SECRET` and
+`TAFF_MCP_RUST_TOKEN_PEPPER` to the matching fixture values.
+
+```sh
+pnpm exec vitest run apps/api/src/mcp-agent-timeline.integration.test.ts
+```
+
+The case checks both MCP revisions, matches agent filenames and PNG bytes
+before phases, checks forwarded project images, and verifies ordered phases,
+both required scopes, MCP audit attribution and the shared export quota.

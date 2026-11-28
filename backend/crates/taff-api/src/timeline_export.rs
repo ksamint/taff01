@@ -5,13 +5,15 @@ use axum::{
     http::{HeaderMap, HeaderValue, header},
     response::{IntoResponse, Response},
 };
+use base64::{Engine, engine::general_purpose::STANDARD};
 use chrono::{NaiveDate, Utc};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use taff_db::{Session, TimelineExportSnapshot};
-use taff_domain::{CivilDateTime, CoreError, canonical_json};
+use taff_domain::{CivilDateTime, CoreError, ResolvedAgent, canonical_json};
 use taff_render::{TimelineLabels, TimelinePhase, build_timeline_layout, render_timeline};
+use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
 use crate::{ApiError, AppState, AuthenticatedSession, rate_limit, timeline::parse_id};
@@ -123,7 +125,8 @@ fn short_date(locale: &str, civil: &str) -> String {
 fn render_input(
     mut snapshot: TimelineExportSnapshot,
     query: &Query,
-) -> Result<(Value, String, String), ApiError> {
+    exporter_prefix: &str,
+) -> taff_domain::Result<(Value, String, String)> {
     let copy = &COPY[&query.locale];
     snapshot.timeline["projectId"] = json!(query.project_key);
     if !query.show_critical
@@ -203,7 +206,7 @@ fn render_input(
         &hash,
         &phases,
     )
-    .map_err(|_| ApiError(CoreError::RenderFailed))?;
+    .map_err(|_| CoreError::RenderFailed)?;
     let watermark = cut(
         [
             snapshot.exporter,
@@ -214,13 +217,89 @@ fn render_input(
         .join(" · "),
         500,
     );
-    let file_name = format!("taff-timeline-{day}-{}.png", &hash[..8]);
+    let file_name = format!("taff-timeline-{exporter_prefix}{day}-{}.png", &hash[..8]);
     let input = json!({
         "layout": layout,
         "watermark": { "text": watermark, "contentHash": hash },
         "contentHash": hash,
     });
     Ok((input, hash, file_name))
+}
+
+async fn render_png(input: Value) -> taff_domain::Result<Vec<u8>> {
+    tokio::time::timeout(
+        Duration::from_secs(10),
+        tokio::task::spawn_blocking(move || render_timeline(&input)),
+    )
+    .await
+    .ok()
+    .and_then(|result| result.ok())
+    .and_then(|result| result.ok())
+    .ok_or(CoreError::RenderFailed)
+}
+
+static FILENAME_SPECIALS: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(r#"[\\/:*?"<>|\p{Cc}\p{Cf}]"#).expect("filename replacement pattern")
+});
+
+pub(crate) async fn agent_image(
+    state: &AppState,
+    agent: &ResolvedAgent,
+    args: &Value,
+) -> taff_domain::Result<Value> {
+    let object = args.as_object().ok_or(CoreError::InvalidInput)?;
+    if object.keys().any(|key| {
+        !matches!(
+            key.as_str(),
+            "workspaceId" | "locale" | "view" | "projectId" | "criticalPath"
+        )
+    }) {
+        return Err(CoreError::InvalidInput);
+    }
+    let project_key = args["projectId"].as_str().ok_or(CoreError::InvalidInput)?;
+    let project_id = parse_id(project_key).map_err(|ApiError(error)| error)?;
+    let identity = Sha256::digest(agent.principal.member_id.to_string().as_bytes());
+    if !crate::rate_limit::allowed(
+        state.redis.as_ref(),
+        &format!("view-export:{identity:x}"),
+        10,
+    )
+    .await?
+    {
+        return Err(CoreError::RateLimited);
+    }
+    let (snapshot, issuer_locale) = state
+        .db
+        .agent_timeline_export_snapshot(agent, project_id, Utc::now())
+        .await?;
+    let locale = args["locale"].as_str().unwrap_or(&issuer_locale);
+    if !COPY.contains_key(locale) {
+        return Err(CoreError::InvalidInput);
+    }
+    let query = Query {
+        project_key: project_key.to_owned(),
+        project_id,
+        locale: locale.to_owned(),
+        show_critical: args["criticalPath"] != "hide",
+    };
+    let normalized = snapshot.exporter.nfc().collect::<String>();
+    let name = FILENAME_SPECIALS.replace_all(&normalized, "_");
+    let prefix = format!("{}-", name.chars().take(80).collect::<String>());
+    let (input, hash, file_name) = render_input(snapshot, &query, &prefix)?;
+    state
+        .db
+        .record_agent_timeline_export(agent, project_key, locale, &hash)
+        .await?;
+    let png = render_png(input).await?;
+    let metadata = format!(
+        r#"{{"fileName":{},"contentHash":{}}}"#,
+        json!(file_name),
+        json!(hash)
+    );
+    Ok(json!({"content": [
+        {"type":"text","text":metadata},
+        {"type":"image","mimeType":"image/png","data":STANDARD.encode(png)},
+    ]}))
 }
 
 async fn export_timeline(
@@ -254,7 +333,7 @@ async fn export_timeline(
         )
         .await
         .map_err(ApiError)?;
-    let (input, hash, file_name) = render_input(snapshot, &query)?;
+    let (input, hash, file_name) = render_input(snapshot, &query, "").map_err(ApiError)?;
     state
         .db
         .record_timeline_export(
@@ -266,15 +345,7 @@ async fn export_timeline(
         )
         .await
         .map_err(ApiError)?;
-    let png = tokio::time::timeout(
-        Duration::from_secs(10),
-        tokio::task::spawn_blocking(move || render_timeline(&input)),
-    )
-    .await
-    .ok()
-    .and_then(|result| result.ok())
-    .and_then(|result| result.ok())
-    .ok_or(ApiError(CoreError::RenderFailed))?;
+    let png = render_png(input).await.map_err(ApiError)?;
     Ok((
         [
             (header::CONTENT_TYPE, HeaderValue::from_static("image/png")),
