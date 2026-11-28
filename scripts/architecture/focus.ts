@@ -67,6 +67,7 @@ export const SPEC_MODULES: Record<string, string[]> = {
   "daily-summary.md": ["summaries"],
   "operation-templates.md": ["sectors"],
   "permissions-matrix.md": ["access"],
+  "planning-time.md": ["planning"],
   "project-finance.md": ["projects"],
   "time-tracking.md": ["tasks"],
   "projects.md": ["projects"],
@@ -74,6 +75,8 @@ export const SPEC_MODULES: Record<string, string[]> = {
   "architecture-tooling.md": [],
   "tooling.md": [],
   "view-export.md": ["export"],
+  "work-structure.md": ["structure"],
+  "workflow.md": ["workflow", "documents"],
   "workspaces.md": ["orgs"],
 };
 

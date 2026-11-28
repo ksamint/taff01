@@ -1,0 +1,173 @@
+# Spec: Work structure
+
+Status: planned, plan 0005. Change this contract in the same commit as its implementation.
+
+## Users and roles
+
+| Role | Planned authority |
+| --- | --- |
+| System administrator | Manage organization groups. Group reads still filter by the reader's memberships. |
+| Workspace admin | Manage teams, collections and field definitions. Save and use templates. |
+| Non-guest member | Read teams and goals. Collection leads, goal owners and project leads receive only their listed write permissions. |
+| Guest | Project- or task-derived reads only when the underlying resource is visible. |
+| Agent | Scoped reads after A1c, including current workspace grant and task-read capability. All writes require a person. |
+
+## Requirements
+
+Identifiers in braces are path parameters. Organization-scoped requests shall
+resolve one active workspace before evaluating the named Rust `can` action.
+`workspace_id` keys every organization-scoped sidecar. Related rows shall
+belong to that workspace. Agent reads apply the corresponding action and
+underlying resource checks, omit protected finance and private people data,
+and recheck scope and grants on each call.
+
+### Teams (WS-3)
+
+- WS-3.1 (W1) A human workspace admin with `team:manage` shall create and
+  update teams, set a lead, manage memberships and assign projects to one
+  team each. Team assignment shall never change project or task authority.
+- WS-3.2 (W1) A non-guest workspace reader with `team:read` shall see team
+  names, lead, membership and visible projects. The agent read returns team
+  identity, visible project links and roster identities already visible to it.
+  A guest shall have no team directory.
+- WS-3.3 (W1) Store `teams(id, workspace_id, name, lead_member_id, version,
+  archived_at)`, `team_members(workspace_id, team_id, member_id)` and
+  `project_teams(workspace_id, project_id, team_id)`. Use `GET/POST /api/teams`,
+  `GET/PATCH /api/teams/{id}`, and `PUT/DELETE` on
+  `/api/teams/{id}/members/{member_id}` and `/api/teams/{id}/projects/{project_id}`.
+  A designated lead shall be a human team member.
+
+### Collections (WS-4)
+
+- WS-4.1 (W2) Admins shall create a collection and choose its lead with
+  `collection:manage`. Admins and its current human lead may edit it and
+  change its parent or project links with that action. Nesting shall allow
+  at most three levels and reject cycles, foreign parents and foreign projects.
+- WS-4.2 (W2) `collection:read` shall show a collection to readers of its
+  linked projects and to its managers. Rows, counts and risk and progress
+  roll-ups shall be computed from readable projects only, counting each project
+  once across descendants. A scoped agent sees the same filtered projection.
+- WS-4.3 (W2) Store `collections(id, workspace_id, kind, name, parent_id,
+  lead_member_id, version, archived_at)` and `collection_projects(workspace_id,
+  collection_id, project_id)`. Kind is initiative or portfolio. Use
+  `GET/POST /api/collections`, `GET/PATCH /api/collections/{id}` and
+  `PUT/DELETE /api/collections/{id}/projects/{project_id}`.
+
+### Goals (WS-5)
+
+- WS-5.1 (W3) A non-guest person shall create a goal they own. Its current
+  human owner with `goal:manage` shall set the unit, starting value, target
+  and links to authorized collections and projects, and append updates to
+  the numeric current value. A goal starts at its starting value.
+- WS-5.2 (W3) Non-guest members and scoped agents with `goal:read` shall
+  see measurements and update history. Include linked resources only when
+  the reader may open them. Guests and foreign workspaces have no goal read.
+- WS-5.3 (W3) Store `goals(id, workspace_id, owner_member_id, name, unit,
+  start_value, target_value, version, archived_at)`,
+  `goal_links(id, workspace_id, goal_id, collection_id, project_id)` with
+  exactly one target, and `goal_updates(id, workspace_id, goal_id, member_id,
+  value, created_at)`. Use `GET/POST /api/goals`, `GET/PATCH /api/goals/{id}`,
+  `POST /api/goals/{id}/links`, `DELETE /api/goals/{id}/links/{link_id}` and
+  `GET/POST /api/goals/{id}/updates`.
+
+### Groups of organizations (WS-6)
+
+- WS-6.1 (W4) Only a human system administrator with `org_group:manage` shall
+  create, rename or archive groups and change their organization links.
+- WS-6.2 (W4) A signed-in person with `org_group:read` shall see groups
+  containing their current active organizations and only those organizations'
+  roll-up data. Omit a group with zero visible organizations and exclude
+  hidden rows from counts. Agents shall have no cross-organization group tool.
+- WS-6.3 (W4) Store `org_groups(id, name, version, archived_at)` and
+  `org_group_workspaces(group_id, workspace_id)`. Use `GET/POST /api/org-groups`,
+  `GET/PATCH /api/org-groups/{id}` and `PUT/DELETE` on
+  `/api/org-groups/{id}/organizations/{workspace_id}`.
+
+### Further projects (WS-7)
+
+- WS-7.1 (W5) A human shall add or remove a further project only with
+  `task_project:manage`, checked against current edit authority on both
+  resources. Links must be unique and exclude the home project. Authority,
+  finance and cost follow the home project. No link grants a task read.
+- WS-7.2 (W5) People and scoped agents with `task_project:read` shall see a
+  link only if they can see both endpoints. An added project's list shall
+  omit tasks the reader cannot open. Archived endpoints do not appear.
+- WS-7.3 (W5) Store `task_projects(workspace_id, task_id, project_id)`. Use
+  `GET /api/task-projects` filtered by task or project and `PUT/DELETE
+  /api/task-projects/{task_id}/{project_id}`.
+
+### Custom fields (WS-8)
+
+- WS-8.1 (W6) A human admin with `field:define` shall define and archive text,
+  number, date, choice, person or boolean fields for tasks or projects.
+  Definitions restrict which values can be stored. An invalid or archived
+  choice cannot be newly saved, and a person value shall name a current
+  workspace member.
+- WS-8.2 (W6) A human with `field:set` and edit authority on the target shall
+  set or clear a value. `field:read` shall follow the task or project read,
+  including scoped agents. A person value shall disclose only the member
+  identity already visible to the reader. Archived definitions stay readable
+  on existing values.
+- WS-8.3 (W6) Store `field_definitions(id, workspace_id, target_kind, name,
+  value_type, choices, version, archived_at)` and `field_values(id, workspace_id,
+  definition_id, task_id, project_id, value, version)` with one target and
+  one value per definition and target. Use `GET/POST /api/fields`,
+  `GET/PATCH /api/fields/{id}` and `GET/PUT/DELETE /api/fields/{id}/values/{target_id}`.
+
+### Project templates (WS-9)
+
+- WS-9.1 (W7) An admin or human project lead with `project_template:save`
+  shall save an authorized project's phases, milestones, tasks, dependencies
+  and fields as a versioned blueprint. Template snapshots shall exclude
+  finance, runs, linked private content and references outside the project.
+- WS-9.2 (W7) An admin or human lead with `project_template:apply` shall
+  create a project from an authorized template in one transaction. The copy
+  shall get new identifiers and valid remapped links. A validation failure
+  shall leave no partial project.
+- WS-9.3 (W7) Non-guest members and scoped agents with
+  `project_template:read` shall see template metadata. A human admin or
+  source project lead who retains access may read the blueprint. Metadata
+  shall omit task content and values. Store `project_templates(id,
+  workspace_id, source_project_id, name, blueprint, created_by, version,
+  archived_at)`. Use `GET/POST /api/project-templates`,
+  `GET /api/project-templates/{id}` and `POST /api/project-templates/{id}/apply`.
+
+## Non-functional
+
+- Rust sidecar writes shall share a transaction with the audit record and
+  `taff_changes`. Sidecar reads shall keep compatible Node contracts.
+- Lists shall use bounded pages. Filtering by authority shall occur before
+  counts and pagination. Browser screens shall load lazily and ship in en,
+  zh-CN and zh-HK with no additional Today JavaScript.
+- Acceptance tests shall cover the lowest allowed role, revoked authority and
+  cross-workspace references. Agent tools shall be read-only.
+
+## Out of scope
+
+- Private teams, cross-workspace project linking, project hierarchies and
+  agent writes.
+
+## Acceptance
+
+| Requirement | Planned evidence |
+| --- | --- |
+| WS-3 | `backend/crates/taff-api/tests/teams.rs`, `e2e/teams.spec.ts` |
+| WS-4 | `backend/crates/taff-api/tests/collections.rs`, `e2e/collections.spec.ts` |
+| WS-5 | `backend/crates/taff-api/tests/goals.rs`, `e2e/goals.spec.ts` |
+| WS-6 | `backend/crates/taff-api/tests/org_groups.rs`, `e2e/org-groups.spec.ts` |
+| WS-7 | `backend/crates/taff-api/tests/task_projects.rs`, `e2e/task-projects.spec.ts` |
+| WS-8 | `backend/crates/taff-api/tests/custom_fields.rs`, `e2e/custom-fields.spec.ts` |
+| WS-9 | `backend/crates/taff-api/tests/project_templates.rs`, `e2e/project-templates.spec.ts` |
+
+## Open decisions
+
+None.
+
+## Sources
+
+- [ADR 0035](../adr/0035-work-model.md)
+- [Plan 0005](../plans/0005-work-structure-planning-execution.md)
+- [Agent access](agent-access.md)
+- [Wave A design](../agent-goal-plan-0005-wave-a-architecture.md)
+- [AU4 milestone](../milestones/204-plan-0005-au4.md)
+- [Changelog](../../CHANGELOG.md)

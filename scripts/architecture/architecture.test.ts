@@ -178,6 +178,22 @@ test("the ontology places every table in one thing and every reference resolves"
   ).toEqual(["subproject"]);
 });
 
+test("the planned work specs are placed in every intended module", () => {
+  const map = focusModel(found);
+  for (const [file, owners] of [
+    ["work-structure.md", ["structure"]],
+    ["planning-time.md", ["planning"]],
+    ["workflow.md", ["documents", "workflow"]],
+  ] as const) {
+    expect(
+      map.modules
+        .filter((module) => module.specs.some((spec) => spec.file === file))
+        .map((module) => module.id)
+        .sort(),
+    ).toEqual(owners);
+  }
+});
+
 test("validate reports a reference that does not resolve", () => {
   const { doc } = ontology(found);
   const broken = {
