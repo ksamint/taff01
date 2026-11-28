@@ -5,6 +5,7 @@
 // (`McpHumanActions`) and never pass the token to `check` or a log line.
 import {
   Client,
+  type FetchLike,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
 import {
@@ -129,6 +130,9 @@ export type McpRoundTripOptions = {
   /** Skips the rate-limit probe and records why. */
   skipRateLimit?: string;
   clientName?: string;
+  /** Wire adapter and timestamp for replaying the same fixture. */
+  fetch?: FetchLike;
+  fixtureTime?: number;
 };
 
 export const ROUND_TRIP_SCOPES = [
@@ -161,6 +165,8 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     rateLimit: limit,
   } = options;
   const text = toolJson;
+  const send = options.fetch ?? fetch;
+  const now = () => options.fixtureTime ?? Date.now();
   const clientInfo = {
     name: options.clientName ?? "taff-smoke",
     version: "0.1.0",
@@ -168,6 +174,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   const client = new Client(clientInfo);
   const transport = new StreamableHTTPClientTransport(apiUrl, {
     authProvider: { token: async () => options.token },
+    fetch: send,
   });
   await client.connect(transport);
   const toolList = (await client.listTools()).tools;
@@ -192,7 +199,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   );
   // The official client negotiates 2025-11-25; probe the 2026-07-28
   // per-request revision directly so both protocol eras stay covered.
-  const modern = await fetch(apiUrl, {
+  const modern = await send(apiUrl, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${options.token}`,
@@ -241,6 +248,15 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       context.members.some((member) => member.id === agentId) &&
       context.projects.some((item) => item.id === project.id),
   );
+  const workspaces = text(
+    await client.callTool({ name: "workspaces.list", arguments: {} }),
+  );
+  check(
+    "workspaces.list returns only the authorized token workspace",
+    Array.isArray(workspaces) &&
+      workspaces.length === 1 &&
+      workspaces[0]?.workspaceId === workspace.id,
+  );
   const summaryList = text(
     await client.callTool({ name: "summaries.list", arguments: {} }),
   );
@@ -278,8 +294,8 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
             .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
       ),
   );
-  const calendarStart = new Date(Date.now() + 3_600_000).toISOString();
-  const calendarEnd = new Date(Date.now() + 7_200_000).toISOString();
+  const calendarStart = new Date(now() + 3_600_000).toISOString();
+  const calendarEnd = new Date(now() + 7_200_000).toISOString();
   const initialCalendar = {
     startAt: calendarStart,
     endAt: calendarEnd,
@@ -287,14 +303,14 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     rrule: "FREQ=DAILY;COUNT=3",
   };
   const calendarRange = {
-    from: new Date(Date.now() - 3_600_000).toISOString(),
-    to: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+    from: new Date(now() - 3_600_000).toISOString(),
+    to: new Date(now() + 5 * 86_400_000).toISOString(),
   };
   const created = text(
     await client.callTool({
       name: "tasks.create",
       arguments: {
-        title: `Smoke task ${Date.now()}`,
+        title: `Smoke task ${now()}`,
         ownerId: workspace.memberId,
         description: "M6 MCP smoke",
         priority: 2,
@@ -434,7 +450,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       parsed.dueTime === "15:30" &&
       !!parsed.dueAt,
   );
-  const commentBody = `Searchable MCP comment ${Date.now()}`;
+  const commentBody = `Searchable MCP comment ${now()}`;
   const comment = text(
     await client.callTool({
       name: "tasks.comments.add",
@@ -480,7 +496,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     started?.status === "in_progress",
     started,
   );
-  const dueAt = new Date(Date.now() + 86_400_000).toISOString();
+  const dueAt = new Date(now() + 86_400_000).toISOString();
   const scheduled = text(
     await client.callTool({
       name: "calendar.schedule",
@@ -562,7 +578,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   );
   // Timeline (ADR 0015): plan both smoke tasks, link them, refuse a cycle.
   const civil = (days: number) =>
-    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    new Date(now() + days * 86_400_000).toISOString().slice(0, 10);
   const planned = taskPlanResultSchema.parse(
     text(
       await client.callTool({
@@ -583,7 +599,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       await client.callTool({
         name: "tasks.create",
         arguments: {
-          title: `Smoke follow-up ${Date.now()}`,
+          title: `Smoke follow-up ${now()}`,
           ownerId: workspace.memberId,
           projectId: project.id,
         },
@@ -764,7 +780,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   );
   await human.decideGrant(grant.id, {
     decision: "allow",
-    expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    expiresAt: new Date(now() + 3_600_000).toISOString(),
   });
   run = (await detail()).run;
   if (run.status === "paused")
@@ -803,7 +819,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     );
     await human.decideGrant(attachmentGrant.id, {
       decision: "allow",
-      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      expiresAt: new Date(now() + 3_600_000).toISOString(),
     });
     run = (await detail()).run;
     if (run.status === "paused")
@@ -942,10 +958,10 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   // CRM reads need tasks:read plus the crm.read capability a person allows;
   // phone and email stay hidden without crm.contact_details.
   const crmCompany = await human.createCompany({
-    name: `Smoke Co ${Date.now()}`,
+    name: `Smoke Co ${now()}`,
   });
   const crmContact = await human.createContact({
-    name: `Smoke Contact ${Date.now()}`,
+    name: `Smoke Contact ${now()}`,
     companyId: crmCompany.id,
     phone: "+852 0000 0000",
     email: "smoke@example.com",
@@ -1034,7 +1050,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     let beforeRefusal: Awaited<ReturnType<McpHumanActions["listMcpCalls"]>> =
       [];
     const probe = (id: number) =>
-      fetch(apiUrl, {
+      send(apiUrl, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${options.token}`,
@@ -1083,7 +1099,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   const second = await human.createAgentToken({
     workspaceId: workspace.id,
     memberId: agentId,
-    name: `smoke revoked ${new Date().toISOString()}`,
+    name: `smoke revoked ${new Date(now()).toISOString()}`,
     scopes: ["tasks:read"],
   });
   await human.revokeAgentToken(second.id);
@@ -1093,6 +1109,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     await revokedClient.connect(
       new StreamableHTTPClientTransport(apiUrl, {
         authProvider: { token: async () => second.token },
+        fetch: send,
       }),
     );
   } catch (error) {

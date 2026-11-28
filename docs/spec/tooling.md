@@ -146,17 +146,17 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 
 ### Local wire replay (TT-11)
 
-- TT-11.1 An opt-in capture shall record registered REST route templates and
-  MCP method and tool identifiers from in-process and HTTP test requests.
-  Captures shall remain private local fixtures. Headers, credentials, raw
-  URLs and unapproved payload fields are excluded.
-- TT-11.2 Supported fixture reads shall compare against a loopback target.
-  Comparison shall preserve array order, normalize JSON key order and
-  RFC 3339 offsets, and report the route and exact changed JSON pointer.
-  Only the documented per-recipe exceptions apply.
-- TT-11.3 Coverage shall state registered, observed and replayed routes and
-  tools, with stateful exchanges identified separately. A route family needs
-  its own zero-diff fixture replay before proxy cutover.
+- TT-11.1 The opt-in capture shall record registered REST templates and MCP
+  method and tool identifiers from in-process and HTTP tests. Private captures
+  shall omit headers, credentials, raw URLs and unapproved payload fields.
+- TT-11.2 Replay shall compare stable fixture reads on loopback, including
+  smoke catalogs and every read-only tool call in both MCP protocol revisions.
+  It shall normalize JSON keys and RFC 3339 offsets and preserve array order
+  subject to documented fixture allowances. Reports name changed JSON pointers.
+- TT-11.3 Coverage shall count registered, observed and replayed routes and tools.
+  MCP smoke shall use fresh seed copies, keep projections in memory and compare
+  write status and shape with generated identifiers masked. Each route family
+  needs a zero-diff fixture replay before proxy cutover.
 
 ## Non-functional
 
@@ -174,7 +174,7 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 | Requirement | Evidence |
 | --- | --- |
 | TT-8 | `pnpm perf:budget`, `e2e/font-loading.spec.ts`, `scripts/ui/fonts.test.ts` |
-| TT-11 | `scripts/replay/replay.test.ts`; [operator commands](../../scripts/replay/README.md) |
+| TT-11 | `scripts/replay/replay.test.ts`, `scripts/replay/mcp-wire.test.ts` and [MCP smoke replay](../../scripts/replay/README.md#mcp-smoke-parity) |
 | TT-10 | `apps/api/scripts/rest-contracts.test.ts`, `apps/api/src/mcp-tool-args.test.ts`, and `backend/crates/taff-contract/tests/round_trip.rs` |
 | TT-1 | pnpm typecheck; pnpm lint; tsconfig.scripts.json |
 | TT-2 | scripts/live-harness.test.ts; native Node runner/worker preload regression; 147-case discovery |
