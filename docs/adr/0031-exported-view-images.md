@@ -186,3 +186,16 @@ No new permission, scope, tool or migration is introduced by S3.
 
 The v0.2.25 deployment changes web, API, worker and renderer images from one
 validated source tree; the original renderer-only deployment note was incorrect.
+
+## Amendment — Plan 0004 A2
+
+The Rust API renders the session-authenticated timeline export in process
+with `taff-render`. The request shares the existing export quota in Valkey
+and records the same bounded audit row before rendering. Taff's Caddy
+matches GET, the workspace export path and the first `view=timeline`
+selector. People continue to use the existing toolbar and download dialog.
+
+The Rust layout preserves the phase-free image. It adds the saved phase
+spans when the project has phases and includes their order in the content
+hash. The existing timeline image contains no risk panel, so project health
+stays on the screen. The remaining exports keep their existing adapters.

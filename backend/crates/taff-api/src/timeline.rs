@@ -13,13 +13,18 @@ use uuid::{Uuid, Variant};
 
 fn project_id(path: Result<Path<String>, PathRejection>) -> Result<(String, Uuid), ApiError> {
     let Path(raw) = path.map_err(|_| ApiError(CoreError::InvalidInput))?;
-    let id = Uuid::parse_str(&raw).map_err(|_| ApiError(CoreError::InvalidInput))?;
+    let id = parse_id(&raw)?;
+    Ok((raw, id))
+}
+
+pub(crate) fn parse_id(raw: &str) -> Result<Uuid, ApiError> {
+    let id = Uuid::parse_str(raw).map_err(|_| ApiError(CoreError::InvalidInput))?;
     let rfc = (1..=8).contains(&id.get_version_num()) && id.get_variant() == Variant::RFC4122;
     let sentinel = id.is_nil() || raw == "ffffffff-ffff-ffff-ffff-ffffffffffff";
     if raw.len() != 36 || !(rfc || sentinel) {
         return Err(ApiError(CoreError::InvalidInput));
     }
-    Ok((raw, id))
+    Ok(id)
 }
 
 fn wire<T: DeserializeOwned>(value: Value) -> Result<Json<T>, ApiError> {

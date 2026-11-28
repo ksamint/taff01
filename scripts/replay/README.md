@@ -90,3 +90,36 @@ It starts a real loopback Node Hono adapter with a synthetic core, verifies
 four unchanged REST reads and the MCP catalog with a fresh fixture token.
 It changes one response field to prove
 that only its route and JSON pointer are reported.
+
+## Timeline REST and image parity
+
+Set `TEST_DATABASE_URL` to a writable loopback PostgreSQL database whose
+name ends in `_test`. The replay creates a fresh database, applies migrations
+and starts Node and the given Rust API binary on loopback. It drops its
+temporary database and stops both APIs on exit.
+
+```sh
+pnpm exec tsx scripts/replay/timeline-parity.mts backend/target/debug/taff-api
+```
+
+For Plan 0004 A2, run `taff-render` on a disposable loopback port and use
+`--image` with its HTTP origin. The Node baseline uses that renderer.
+The candidate renders in process. The replay starts its own loopback
+`valkey-server` and gives both APIs its URL. Keep `valkey-server` on PATH.
+
+```sh
+RENDER_LISTEN=127.0.0.1:3012 backend/target/debug/taff-render
+# In a second terminal
+pnpm exec tsx scripts/replay/timeline-parity.mts \
+  backend/target/debug/taff-api --image http://127.0.0.1:3012
+```
+
+Image replay compares the no-phase response headers, content hash, audit row
+and PNG dimensions in English, Simplified Chinese and Traditional Chinese
+(Hong Kong). When both requests run within the same UTC minute, their PNG
+digests must match. A minute-boundary pair still checks the palette PNG,
+embedded hash and size bounds. The run also checks access and validation
+refusals, the shared ten-export quota and fixed window, and the effect of
+adding and reordering saved phases on the Rust image. The report prints
+aggregate counts and dimensions. Audit comparison masks only its generated
+ID and timestamp. The fixture bearer and session cookies stay in memory.

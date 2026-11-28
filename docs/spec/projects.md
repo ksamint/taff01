@@ -69,6 +69,10 @@ Status: introduced in v0.2.24 (`ff411c6`) and retained in deployed v0.2.25 (`e5a
   click or tap. New phases append. The start date shall be on or before the
   end date. The phase list and audit shall be workspace scoped.
 
+- PR-5.3 When a person exports a project Gantt, the PNG shall include the
+  project’s saved phase spans in the same order and with the same inclusive
+  dates as the screen, within the export row and image caps.
+
 ## Non-functional
 
 - The existing `POST /api/projects` and versioned `PATCH /api/projects/:id`
@@ -96,7 +100,7 @@ Status: introduced in v0.2.24 (`ff411c6`) and retained in deployed v0.2.25 (`e5a
 | PR-1.9 | `e2e/timeline.spec.ts`, distinct progress labels in three locales |
 | PR-3 | `e2e/board-access.spec.ts`, card height, target sizes and controls in three locales |
 | PR-2.1–2.3 | `e2e/project-profile.spec.ts` member/lead reads, rejected field writes, stage control and open-editor authority loss; `packages/core/src/permissions.test.ts` |
-| PR-5 | `backend/crates/taff-api/tests/project_phases.rs` and `e2e/project-phases.spec.ts` |
+| PR-5 | `backend/crates/taff-api/tests/project_phases.rs` and `e2e/project-phases.spec.ts`; `scripts/replay/timeline-parity.mts --image` for phase exports |
 | PR-4 | `backend/crates/taff-api/tests/project_health.rs`, `e2e/project-health-updates.spec.ts` |
 
 ## Open decisions

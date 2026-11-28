@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO activity (workspace_id, actor_id, action, resource_id, details)\n                 VALUES ($1, $2, 'view.export', $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": ["Uuid", "Text", "Text", "Jsonb"]
+    },
+    "nullable": []
+  },
+  "hash": "7bd98a9d240a2dd51b835f408c0e183beffa66e8087d37e083185a3756b1699e"
+}

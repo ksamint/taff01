@@ -131,6 +131,46 @@
             "additionalProperties": false
           }
         },
+        "phaseSpans": {
+          "maxItems": 60,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 220
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3800
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1552
+              },
+              "endX": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1552
+              }
+            },
+            "required": [
+              "name",
+              "range",
+              "y",
+              "x",
+              "endX"
+            ],
+            "additionalProperties": false
+          }
+        },
         "dependencies": {
           "maxItems": 3600,
           "type": "array",

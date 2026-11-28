@@ -9,6 +9,7 @@ import {
   minimum,
   nullable,
   number,
+  optional,
   regex,
   strictObject,
   string,
@@ -45,6 +46,17 @@ export const timelineLayoutSchema = strictObject({
       blocked: boolean(),
     }),
   ).check(maxLength(60)),
+  phaseSpans: optional(
+    array(
+      strictObject({
+        name: text(240),
+        range: text(220),
+        y: coordinate(3800),
+        x: coordinate(1552),
+        endX: coordinate(1552),
+      }),
+    ).check(maxLength(60)),
+  ),
   dependencies: array(
     strictObject({
       from: number().check(minimum(0), maximum(59)),

@@ -5,6 +5,7 @@ mod task_criteria;
 mod task_links;
 mod time_tracking;
 mod timeline;
+mod timeline_export;
 
 use axum::{
     Json, Router,
@@ -30,6 +31,7 @@ pub struct AppState {
     auth_secret: Arc<[u8]>,
     cookie_name: &'static str,
     auth_origin: String,
+    redis: Option<redis::Client>,
 }
 
 impl AppState {
@@ -48,7 +50,14 @@ impl AppState {
             auth_secret: Arc::from(auth_secret.into_bytes()),
             cookie_name,
             auth_origin: auth_url.origin().ascii_serialization(),
+            redis: None,
         })
+    }
+
+    pub fn with_redis(mut self, url: &str) -> anyhow::Result<Self> {
+        self.redis =
+            Some(redis::Client::open(url).map_err(|_| anyhow::anyhow!("invalid REDIS_URL"))?);
+        Ok(self)
     }
 }
 
@@ -164,6 +173,10 @@ pub fn router() -> Router<AppState> {
         .route("/api/costs/tasks/{id}", get(task_cost))
         .route("/api/costs/projects/{id}", get(project_cost))
         .route("/api/projects/{id}/timeline", get(timeline::timeline))
+        .route(
+            "/api/workspaces/{id}/view-image",
+            get(timeline_export::timeline_image),
+        )
         .route("/api/projects/{id}/milestones", get(timeline::milestones))
         .route("/api/projects/{id}/payments", get(timeline::payments))
         .route(

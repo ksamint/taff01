@@ -2307,7 +2307,7 @@
     "type": "requirement",
     "title": "PR-5 Project phases",
     "attrs": {
-     "statements": 2
+     "statements": 3
     }
    },
    {
@@ -2723,7 +2723,7 @@
     "type": "requirement",
     "title": "VE-4 Timeline exports",
     "attrs": {
-     "statements": 8
+     "statements": 10
     }
    },
    {
@@ -5196,6 +5196,14 @@
     "title": "GET /api/workspaces/:id/view-image",
     "attrs": {
      "file": "apps/api/src/routes/view-export.ts"
+    }
+   },
+   {
+    "id": "route:GET /api/workspaces/{id}/view-image",
+    "type": "route",
+    "title": "GET /api/workspaces/{id}/view-image",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
     }
    },
    {
@@ -14473,6 +14481,11 @@
    },
    {
     "from": "route:GET /api/workspaces/:id/view-image",
+    "to": "module:export",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/workspaces/{id}/view-image",
     "to": "module:export",
     "type": "belongs_to"
    },

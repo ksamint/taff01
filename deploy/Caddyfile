@@ -33,6 +33,16 @@
 	handle @timelineReads {
 		reverse_proxy api-rs:3003
 	}
+	@timelineExport {
+		method GET
+		path_regexp ^/api/workspaces/[^/]+/view-image$
+		# The query placeholder joins repeated values; Node selects the first.
+		query view=timeline
+		vars_regexp {http.request.uri.query.view} ^timeline(,|$)
+	}
+	handle @timelineExport {
+		reverse_proxy api-rs:3003
+	}
 	@projectPhases path /api/project-phases /api/project-phases/*
 	handle @projectPhases {
 		reverse_proxy api-rs:3003

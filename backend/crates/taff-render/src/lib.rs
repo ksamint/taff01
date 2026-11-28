@@ -12,7 +12,7 @@ pub use calendar::render_calendar;
 mod graph;
 mod timeline;
 pub use graph::render_graph;
-pub use timeline::render_timeline;
+pub use timeline::{TimelineLabels, TimelinePhase, build_timeline_layout, render_timeline};
 
 pub const IMAGE_V1: &str = "image-1";
 pub const IMAGE_V2: &str = "image-2";

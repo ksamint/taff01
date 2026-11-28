@@ -23,7 +23,10 @@ async fn main() -> Result<()> {
         .context("missing AUTH_URL")?
         .parse()
         .map_err(|_| anyhow::anyhow!("AUTH_URL is invalid"))?;
-    let state = AppState::new(db, auth_secret, &auth_url)?;
+    let mut state = AppState::new(db, auth_secret, &auth_url)?;
+    if let Ok(url) = env::var("REDIS_URL") {
+        state = state.with_redis(&url)?;
+    }
     let listener = TcpListener::bind((host, port)).await?;
     let mut terminate = signal::unix::signal(signal::unix::SignalKind::terminate())?;
     axum::serve(listener, router().with_state(state))

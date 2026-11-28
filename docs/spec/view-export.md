@@ -38,8 +38,8 @@ Status: all six image outputs, legacy MCP call-log and rendering repairs are dep
 ### Delivery (VE-3)
 - VE-3.1 `GET /api/workspaces/:id/view-image?locale=<en|zh-CN|zh-HK>[&projectId=<id>]` shall require a session and validate the id and a strict query before any count or read.
 - VE-3.2 The route shall count one hit per person per minute in Valkey under a hashed key, refuse above 10 with 429 and `Retry-After: 60`, and answer 503 when the count fails.
-- VE-3.3 The route shall post `{layout, watermark, contentHash}` to the internal renderer with a 10 s timeout and return `image/png` with `Cache-Control: private, no-store`, `nosniff`, an attachment name `taff-<workspace|project|timeline|calendar|mind|relations>-<date>-<hash8>.png` and `X-Taff-Content-Hash`.
-- VE-3.4 Without `SUMMARY_RENDER_URL` the route shall answer 503 `render_unavailable`; a renderer error, a non-PNG answer or a timeout shall answer 502 `render_failed`.
+- VE-3.3 The route shall render `{layout, watermark, contentHash}` with a 10 s timeout and return `image/png` with `Cache-Control: private, no-store`, `nosniff`, an attachment name `taff-<workspace|project|timeline|calendar|mind|relations>-<date>-<hash8>.png` and `X-Taff-Content-Hash`.
+- VE-3.4 Views rendered through the internal HTTP renderer shall answer 503 `render_unavailable` without `SUMMARY_RENDER_URL`; a renderer error, a non-PNG answer or a timeout shall answer 502 `render_failed`.
 - VE-3.5 Overview/project summary images shall be 1080 px wide, a palette PNG of at most 400 KB, fitted under the 3,400 px height budget (ADR 0029). Timeline images follow VE-4.3; calendars follow VE-5.6.
 - VE-3.6 The projects header shall show an Export image button to confirmed non-guests for summary views; timeline, mind and relations use their own toolbar controls and suppress the duplicate summary button.
 - VE-3.7 The dialog shall preview the image with its width and size, and offer Send (only when `navigator.canShare` accepts the file), Copy image (only when `ClipboardItem` exists) and Save (always); Escape closes it and returns focus to the button.
@@ -53,8 +53,17 @@ Status: all six image outputs, legacy MCP call-log and rendering repairs are dep
 - VE-4.8 Timeline rendering shall use the approved TABLE AI light palette in `apps/web/src/styles/tokens.css`, preserving gold normal/progress marks and error-coloured risk/slip marks.
 
 - VE-4.5 REST and MCP shall accept `view=overview|project|timeline`, with graph selections defined in VE-6; omitted view preserves projectId-based summary behavior. Project/timeline require projectId; explicit overview refuses projectId. `criticalPath=show|hide` applies only to timeline and defaults to show; unknown or irrelevant options shall be refused.
-- VE-4.6 Core shall read the project through authorized `getTimeline` in the saved viewer/token-issuer zone, and bind the canonical hash to the snapshot, project, locale, zone and normalized highlight option. Timeline images contain no finance; their snapshot audit shall use `scope=timeline`, `projectCount=1`, `finance=false` and the trusted adapter's channel.
+- VE-4.6 The exporter shall read the project through the authorized timeline model in the saved viewer or token-issuer zone, and bind the canonical hash to the snapshot, project, locale, zone and normalized highlight option. Timeline images contain no finance; their snapshot audit shall use `scope=timeline`, `projectCount=1`, `finance=false` and the trusted adapter's channel.
 - VE-4.7 The timeline toolbar shall show one Export image button to confirmed non-guests, export the current critical-path highlight, and fit the full chart independent of browser horizontal zoom. The existing preview/send/copy/save flow shall handle its 1600 px PNG.
+
+- VE-4.9 A session-authenticated GET with `view=timeline` shall render in the
+  Rust API through `taff-render` in process. It shall share the existing
+  Valkey quota with other exports and preserve the phase-free response and
+  audit fields. Other view selectors shall keep their existing Node route.
+- VE-4.10 When the project has phases, the timeline image shall draw the
+  spans after the task and milestone rows, in saved phase order, with
+  inclusive end dates. The 60-row cap includes phase spans, and the content
+  hash shall include the ordered phases.
 
 ### Calendar exports (VE-5)
 - VE-5.1 The internal `POST /render/calendar` shall accept only the generated `calendar-image.json` display contract and report `X-Taff-Renderer: calendar-1`.
@@ -112,6 +121,7 @@ Post `{layout, watermark: {text, contentHash}, contentHash}`. Core must bind the
 | VE-3.8 | `backend/crates/taff-render/tests/render.rs` `xml_invalid_characters_in_user_text_never_fail_a_render`; `tests/graph.rs` `graph_xml_invalid_characters_in_user_text_never_fail_a_render` |
 | Deploy wiring | `scripts/apuch-compose.test.ts` (API and worker share the renderer URL) |
 | VE-4.1–4.4 | `packages/schemas/src/timeline-image.test.ts`; `backend/crates/taff-render/tests/render.rs` timeline cases and three locale PNG goldens |
+| VE-4.9–4.10 | `scripts/replay/timeline-parity.mts --image`; `packages/schemas/src/timeline-image.test.ts` phase spans |
 | VE-4.5–4.7 | `packages/schemas/src/view-export.test.ts`; `view-export.integration.test.ts`; `apps/api/src/view-export.test.ts`, `mcp-views.test.ts`; timeline case in `e2e/view-export.spec.ts` across three locales |
 | VE-5.1–5.6 | `packages/schemas/src/calendar-image.test.ts`; `backend/crates/taff-render/tests/render.rs` calendar cases and six locale/mode PNG goldens |
 | VE-5.7–5.8 | `packages/schemas/src/view-export.test.ts`; `view-export.integration.test.ts`; API/MCP export tests; calendar case in `e2e/view-export.spec.ts`, three locales |

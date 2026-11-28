@@ -8,9 +8,14 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createApp } from "../../apps/api/src/app";
+import {
+  createRateLimiter,
+  type RateLimiter,
+} from "../../apps/api/src/rate-limit";
 import { createCore } from "../../packages/core/src/index";
 import { connectDatabase } from "../../packages/db/src/index";
 import { migrateDatabase } from "../../packages/db/src/migrate";
+import { compareTimelineImages } from "./timeline-image.mts";
 
 const apiRequire = createRequire(
   new URL("../../apps/api/package.json", import.meta.url),
@@ -18,6 +23,9 @@ const apiRequire = createRequire(
 const pino = apiRequire(
   "pino",
 ) as typeof import("../../apps/api/node_modules/pino");
+const { Redis } = apiRequire(
+  "ioredis",
+) as typeof import("../../apps/api/node_modules/ioredis");
 const authSecret = "timeline-wire-parity-only-auth-secret-value";
 const password = "timeline-parity-fixture-only-password";
 const profiles = [
@@ -77,10 +85,20 @@ async function listen(server: Server) {
 const closeServer = (server: Server) =>
   new Promise<void>((done) => server.close(() => done()));
 
-async function startRust(binary: string, databaseUrl: string, authUrl: string) {
+async function unusedOrigin() {
   const probe = createServer();
   const origin = await listen(probe);
   await closeServer(probe);
+  return origin;
+}
+
+async function startRust(
+  binary: string,
+  databaseUrl: string,
+  authUrl: string,
+  redisUrl?: string,
+) {
+  const origin = await unusedOrigin();
   const child = spawn(binary, {
     env: {
       PATH: process.env.PATH,
@@ -89,6 +107,7 @@ async function startRust(binary: string, databaseUrl: string, authUrl: string) {
       AUTH_SECRET: authSecret,
       API_RS_HOST: "127.0.0.1",
       API_RS_PORT: new URL(origin).port,
+      ...(redisUrl ? { REDIS_URL: redisUrl } : {}),
     },
     stdio: "ignore",
   });
@@ -109,12 +128,12 @@ async function startRust(binary: string, databaseUrl: string, authUrl: string) {
     }
     throw new Error("standalone Rust failed to become healthy");
   } catch (error) {
-    await stopRust(child);
+    await stopChild(child);
     throw error;
   }
 }
 
-async function stopRust(child: ChildProcess) {
+async function stopChild(child: ChildProcess) {
   if (!child.pid || child.exitCode !== null || child.signalCode !== null)
     return;
   const exited = once(child, "exit");
@@ -125,6 +144,64 @@ async function stopRust(child: ChildProcess) {
     child.kill("SIGKILL");
     await exited;
   }
+}
+
+async function startValkey() {
+  const { port } = new URL(await unusedOrigin());
+  const url = `redis://127.0.0.1:${port}`;
+  const child = spawn(
+    "valkey-server",
+    ["--bind", "127.0.0.1", "--port", port, "--save", "", "--appendonly", "no"],
+    { stdio: "ignore" },
+  );
+  try {
+    await once(child, "spawn");
+    for (let attempt = 0; attempt < 50; attempt++) {
+      if (child.exitCode !== null || child.signalCode !== null) break;
+      const redis = new Redis(url, {
+        lazyConnect: true,
+        connectTimeout: 500,
+        retryStrategy: () => null,
+      });
+      redis.on("error", () => {});
+      try {
+        await redis.connect();
+        const server = await redis.info("server");
+        assert(server.split("\r\n").includes(`process_id:${child.pid}`));
+        return { child, redis, url };
+      } catch {
+        redis.disconnect();
+        await sleep(100);
+      }
+    }
+    throw new Error("disposable Valkey failed to start");
+  } catch (error) {
+    await stopChild(child);
+    throw error;
+  }
+}
+
+async function checkRenderer(value: string) {
+  const url = URL.parse(value);
+  assert(
+    url &&
+      url.protocol === "http:" &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) &&
+      !!url.port &&
+      url.pathname === "/" &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash,
+    "renderer must be a loopback HTTP origin with an explicit port",
+  );
+  const response = await fetch(new URL("/health", url), {
+    signal: AbortSignal.timeout(3000),
+    redirect: "manual",
+  });
+  assert(response.ok);
+  await response.arrayBuffer();
+  return url.origin;
 }
 
 async function seed(
@@ -249,7 +326,7 @@ async function read(origin: string, path: string, cookie?: string) {
   };
 }
 
-async function main(binary: string) {
+async function main(binary: string, renderOrigin?: string) {
   accessSync(binary, constants.X_OK);
   const originDb = testDatabase();
   const admin = connectDatabase(originDb.href);
@@ -261,24 +338,33 @@ async function main(binary: string) {
   let node: Server | undefined;
   let core: ReturnType<typeof createCore> | undefined;
   let fixture: ReturnType<typeof connectDatabase> | undefined;
+  let imageCache: Awaited<ReturnType<typeof startValkey>> | undefined;
+  let exportLimiter: RateLimiter | undefined;
   try {
     stage = "creating the disposable database";
     await admin.client`create database ${admin.client(databaseName)} template template0`;
     created = true;
     stage = "applying database migrations";
     await migrateDatabase(targetDb.href);
+    if (renderOrigin) {
+      stage = "starting isolated Valkey for the shared image quota";
+      imageCache = await startValkey();
+      exportLimiter = createRateLimiter(imageCache.url, 10);
+    }
     stage = "starting the Node baseline";
     fixture = connectDatabase(targetDb.href);
     node = createServer(async (req, res) => {
       try {
         const headers = new Headers();
         if (req.headers.cookie) headers.set("Cookie", req.headers.cookie);
+        if (req.headers.authorization)
+          headers.set("Authorization", req.headers.authorization);
+        if (req.headers.origin) headers.set("Origin", req.headers.origin);
         const response = await app.request(new URL(req.url!, nodeOrigin), {
           headers,
         });
         res.statusCode = response.status;
-        if (response.headers.has("Content-Type"))
-          res.setHeader("Content-Type", response.headers.get("Content-Type")!);
+        response.headers.forEach((value, name) => res.setHeader(name, value));
         res.end(Buffer.from(await response.arrayBuffer()));
       } catch {
         res.writeHead(500).end();
@@ -291,11 +377,22 @@ async function main(binary: string) {
       authSecret,
       tokenPepper: "timeline-wire-parity-only-pepper",
     });
-    const app = createApp(core, nodeOrigin, pino({ enabled: false }), {
-      limit: 100,
-      hit: async () => ({ allowed: true, count: 1 }),
-      close: async () => {},
-    });
+    const app = createApp(
+      core,
+      nodeOrigin,
+      pino({ enabled: false }),
+      {
+        limit: 100,
+        hit: async () => ({ allowed: true, count: 1 }),
+        close: async () => {},
+      },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { exportRateLimiter: exportLimiter, renderUrl: renderOrigin },
+    );
     const people = {} as Record<Role, Person>;
     stage = "signing in fixture users";
     for (const role of roles) {
@@ -318,7 +415,12 @@ async function main(binary: string) {
     stage = "seeding timeline fixtures";
     await seed(fixture, people);
     stage = "starting the Rust candidate";
-    const rust = await startRust(binary, targetDb.href, nodeOrigin);
+    const rust = await startRust(
+      binary,
+      targetDb.href,
+      nodeOrigin,
+      imageCache?.url,
+    );
     child = rust.child;
     const mismatches: Array<{
       locale: string;
@@ -446,14 +548,40 @@ async function main(binary: string) {
       JSON.stringify({ compared, routes, profiles, mismatches }, null, 2),
     );
     if (mismatches.length) process.exitCode = 1;
+    if (imageCache) {
+      const images = await compareTimelineImages({
+        connection: fixture,
+        core,
+        redis: imageCache.redis,
+        nodeOrigin,
+        rustOrigin: rust.origin,
+        profiles,
+        people,
+        ids: {
+          workspace,
+          project,
+          foreignWorkspace,
+          foreignProject,
+          missingProject,
+          worker,
+        },
+        onStage: (value) => {
+          stage = value;
+        },
+      });
+      console.log(JSON.stringify({ images }, null, 2));
+    }
   } finally {
     try {
       const results = await Promise.allSettled([
-        child && stopRust(child),
+        child && stopChild(child),
         node && closeServer(node),
         core?.close(),
         fixture?.close(),
+        exportLimiter?.close(),
+        imageCache?.redis.quit(),
       ]);
+      if (imageCache) await stopChild(imageCache.child);
       if (created)
         await admin.client`drop database ${admin.client(databaseName)}`;
       assert(
@@ -468,10 +596,15 @@ async function main(binary: string) {
 
 try {
   assert(
-    process.argv.length === 3,
-    "usage: timeline-parity.mts /path/to/taff-api",
+    process.argv.length === 3 ||
+      (process.argv.length === 5 && process.argv[3] === "--image"),
+    "usage: timeline-parity.mts /path/to/taff-api [--image http://127.0.0.1:PORT]",
   );
-  await main(resolve(process.argv[2]!));
+  const renderOrigin =
+    process.argv.length === 5
+      ? await checkRenderer(process.argv[4]!)
+      : undefined;
+  await main(resolve(process.argv[2]!), renderOrigin);
 } catch (error) {
   // Database URLs, bodies, cookie values and server stderr stay in memory.
   const code =

@@ -1,0 +1,29 @@
+{
+  "en": {
+    "title": "Timeline · {{project}}",
+    "exportedBy": "Exported by {{name}}",
+    "confidential": "Internal. Exported by {{name}}.",
+    "generated": "Exported {{date}} · {{zone}}",
+    "eyebrow": "Exported view",
+    "today": "Today",
+    "more": "+{{count}} more"
+  },
+  "zh-CN": {
+    "title": "时间线 · {{project}}",
+    "exportedBy": "由 {{name}} 导出",
+    "confidential": "内部资料。由 {{name}} 导出。",
+    "generated": "导出于 {{date}} · {{zone}}",
+    "eyebrow": "导出视图",
+    "today": "今天",
+    "more": "另有 {{count}} 项"
+  },
+  "zh-HK": {
+    "title": "時間線 · {{project}}",
+    "exportedBy": "由 {{name}} 匯出",
+    "confidential": "內部資料。由 {{name}} 匯出。",
+    "generated": "匯出於 {{date}} · {{zone}}",
+    "eyebrow": "匯出檢視",
+    "today": "今天",
+    "more": "另有 {{count}} 項"
+  }
+}

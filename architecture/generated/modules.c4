@@ -796,8 +796,9 @@ GET /api/workspaces/:id/suggestions'
       }
       rest = layer 'REST routes' {
         #api
-        api_workspaces = routes '/api/workspaces (1)' {
-          description 'GET /api/workspaces/:id/view-image'
+        api_workspaces = routes '/api/workspaces (2)' {
+          description 'GET /api/workspaces/:id/view-image
+GET /api/workspaces/{id}/view-image'
           link ../../apps/api/src/routes/view-export.ts
         }
       }
