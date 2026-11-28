@@ -11,6 +11,11 @@ graph data and isolation scope.
 
 ## Status
 
+**Plan 0005 design:** Planned contracts cover
+[work structure](docs/spec/work-structure.md),
+[planning and time](docs/spec/planning-time.md) and
+[workflow and documents](docs/spec/workflow.md).
+
 **v0.2.26 candidate:** Phone project headers, board cards, task sheets and
 timeline finance controls are more compact. Today separates undated tasks,
 Me links directly to settings, and project graph modes share one entry.

@@ -2311,6 +2311,198 @@
     }
    },
    {
+    "id": "spec:work-structure.md",
+    "type": "spec",
+    "title": "Work structure",
+    "attrs": {
+     "file": "docs/spec/work-structure.md"
+    }
+   },
+   {
+    "id": "requirement:WS-3",
+    "type": "requirement",
+    "title": "WS-3 Teams",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-4",
+    "type": "requirement",
+    "title": "WS-4 Collections",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-5",
+    "type": "requirement",
+    "title": "WS-5 Goals",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-6",
+    "type": "requirement",
+    "title": "WS-6 Groups of organizations",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-7",
+    "type": "requirement",
+    "title": "WS-7 Further projects",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-8",
+    "type": "requirement",
+    "title": "WS-8 Custom fields",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WS-9",
+    "type": "requirement",
+    "title": "WS-9 Project templates",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "spec:planning-time.md",
+    "type": "spec",
+    "title": "Planning and time",
+    "attrs": {
+     "file": "docs/spec/planning-time.md"
+    }
+   },
+   {
+    "id": "requirement:PT-1",
+    "type": "requirement",
+    "title": "PT-1 Saved baselines",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
+    "id": "requirement:PT-2",
+    "type": "requirement",
+    "title": "PT-2 Timeline over projects",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
+    "id": "requirement:PT-3",
+    "type": "requirement",
+    "title": "PT-3 Cycles",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:PT-4",
+    "type": "requirement",
+    "title": "PT-4 Appetite and scope",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
+    "id": "requirement:PT-5",
+    "type": "requirement",
+    "title": "PT-5 Hill positions",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
+    "id": "requirement:PT-6",
+    "type": "requirement",
+    "title": "PT-6 Capacity and weekly workload",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:PT-7",
+    "type": "requirement",
+    "title": "PT-7 Compare plan scenarios",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:PT-8",
+    "type": "requirement",
+    "title": "PT-8 Apply and undo scenarios",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
+    "id": "spec:workflow.md",
+    "type": "spec",
+    "title": "Workflow and documents",
+    "attrs": {
+     "file": "docs/spec/workflow.md"
+    }
+   },
+   {
+    "id": "requirement:WF-1",
+    "type": "requirement",
+    "title": "WF-1 Documents",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WF-2",
+    "type": "requirement",
+    "title": "WF-2 Named states",
+    "attrs": {
+     "statements": 4
+    }
+   },
+   {
+    "id": "requirement:WF-3",
+    "type": "requirement",
+    "title": "WF-3 Added transition conditions",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WF-4",
+    "type": "requirement",
+    "title": "WF-4 Review of a person's work",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WF-5",
+    "type": "requirement",
+    "title": "WF-5 Automations",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:WF-6",
+    "type": "requirement",
+    "title": "WF-6 Intake forms and queue",
+    "attrs": {
+     "statements": 4
+    }
+   },
+   {
     "id": "spec:agent-access.md",
     "type": "spec",
     "title": "agent access",
@@ -8283,6 +8475,46 @@
     "type": "part_of"
    },
    {
+    "from": "module:structure",
+    "to": "spec:work-structure.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:structure",
+    "to": "requirement:WS-9",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:planning",
     "to": "product:taff",
     "type": "part_of"
@@ -8352,9 +8584,209 @@
     "weight": 1
    },
    {
+    "from": "module:planning",
+    "to": "spec:planning-time.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:planning",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:workflow",
     "to": "product:taff",
     "type": "part_of"
+   },
+   {
+    "from": "module:workflow",
+    "to": "spec:workflow.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:workflow",
+    "to": "requirement:WF-6",
+    "type": "must_satisfy"
    },
    {
     "from": "module:calendar",
@@ -10885,6 +11317,41 @@
     "type": "part_of"
    },
    {
+    "from": "module:documents",
+    "to": "spec:workflow.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:documents",
+    "to": "requirement:WF-6",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:orgs",
     "to": "product:taff",
     "type": "part_of"
@@ -11629,6 +12096,111 @@
    {
     "from": "requirement:PR-5",
     "to": "spec:projects.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-3",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-4",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-5",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-6",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-7",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-8",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WS-9",
+    "to": "spec:work-structure.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-1",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-2",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-3",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-4",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-5",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-6",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-7",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:PT-8",
+    "to": "spec:planning-time.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-1",
+    "to": "spec:workflow.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-2",
+    "to": "spec:workflow.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-3",
+    "to": "spec:workflow.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-4",
+    "to": "spec:workflow.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-5",
+    "to": "spec:workflow.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:WF-6",
+    "to": "spec:workflow.md",
     "type": "stated_in"
    },
    {

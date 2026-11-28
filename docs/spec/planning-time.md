@@ -1,0 +1,180 @@
+# Spec: Planning and time
+
+Status: planned, plan 0005. Change this contract in the same commit as its implementation.
+
+## Users and roles
+
+| Role | Planned authority |
+| --- | --- |
+| Workspace admin | Use project planning and manage personal weekly capacity for workspace members. |
+| Project or task editor (person) | Save baselines, set appetite and scope, move hill points and manage scenarios on authorized work. |
+| Human team member | Plan the team's cycles. |
+| Project reader or workspace member | Read according to the requirements below. |
+| Agent | Scoped planning reads after A1c. Individual capacity, time entries and writes require a person. |
+
+## Requirements
+
+Path parameters appear in braces. Sidecars are scoped by `workspace_id`.
+All actions below are checked through Rust `can`, with current resource
+authority and same-workspace references. Agent reads shall require the
+current workspace grant, `tasks:read` scope and task-read capability.
+Reports shall apply resource access before aggregating. Finance and personal
+rates are excluded from these routes and tools.
+
+### Saved baselines (PT-1)
+
+- PT-1.1 (T1) A human project editor with `plan_baseline:save` shall save
+  a named, immutable Gantt snapshot in one transaction. With
+  `plan_baseline:read`, project readers and scoped agents shall compare
+  snapshot and live civil dates, show start and finish variance in days and
+  identify added, removed and unscheduled items.
+- PT-1.2 (T1) Store `plan_baselines(id, workspace_id, project_id, name,
+  created_by, created_at)` and `plan_baseline_items(id, workspace_id,
+  baseline_id, item_kind, source_id, label, start_date, finish_date)`.
+  Snapshot item identifiers and dates survive removal of the live item,
+  with the same project authority for reads. Use `GET/POST /api/baselines`
+  scoped to a project and `GET /api/baselines/{id}`.
+
+### Timeline over projects (PT-2)
+
+- PT-2.1 (T2) `timeline:read` shall compute one read-only Gantt for a
+  selection of project IDs, a team or a collection via `GET /api/timelines`.
+  People and scoped agents shall see only projects they can read, with the
+  same per-project task, phase, milestone and dependency visibility as the
+  existing timeline. Foreign and unreadable projects contribute no rows,
+  counts, links or labels.
+- PT-2.2 (T2) The combined view shall use live project plans and the
+  existing civil-date timeline model, with no new storage.
+
+### Cycles (PT-3)
+
+- PT-3.1 (T3) Human team members with `cycle:manage` shall set name
+  and ordered civil dates, add or remove tasks they can edit, and close a
+  cycle by copying its visible unfinished tasks to a named next cycle in
+  the same team. The operation shall preserve historical membership and
+  reject partial carry-over when the actor cannot edit a task being moved.
+  Retrying close shall leave one copy of each link.
+- PT-3.2 (T3) Non-guest workspace members and scoped agents with
+  `cycle:read` shall see team cycles and task links for visible tasks.
+  Counts shall use the same filtered task set.
+- PT-3.3 (T3) Store `cycles(id, workspace_id, team_id, name, start_date,
+  end_date, closed_at, carried_to_id, version)` and `cycle_tasks(workspace_id,
+  cycle_id, task_id)`. Use `GET/POST /api/cycles`, `GET/PATCH /api/cycles/{id}`,
+  `PUT/DELETE /api/cycles/{id}/tasks/{task_id}` and `POST /api/cycles/{id}/close`.
+
+### Appetite and scope (PT-4)
+
+- PT-4.1 (T4) A human project editor with `appetite:manage` shall set
+  a positive appetite in days for the project or a phase and mark tasks
+  as must-have or nice-to-have within that scope. The Gantt shall flag
+  nice-to-have scope for review when the existing forecast exceeds the
+  appetite. Saving appetite shall leave plan dates intact.
+- PT-4.2 (T4) Project readers and scoped agents with `appetite:read` shall
+  see authorized appetite and scope flags. Store `appetites(id, workspace_id,
+  project_id, phase_id, days, version)` with at most one appetite per project
+  or phase, and `task_scope(workspace_id, appetite_id, task_id, importance,
+  version)`. Use `GET/POST /api/appetites`, `GET/PATCH /api/appetites/{id}`
+  and `PUT/DELETE /api/appetites/{id}/tasks/{task_id}`.
+
+### Hill positions (PT-5)
+
+- PT-5.1 (T5) Human phase or parent-task editors with `hill_point:move`
+  shall append a point to that target's history. The view shall show
+  figuring-out and execution portions and flag a point whose most recent
+  two recorded positions are identical. A target with only one point
+  shall not be flagged as stagnant.
+- PT-5.2 (T5) People and scoped agents with `hill_point:read` shall see
+  position and history only for targets they can read. Store
+  `hill_points(id, workspace_id, project_phase_id, task_id, position,
+  moved_by, created_at)` with exactly one target and ordered positions
+  from the beginning to the end of the hill. Use `GET/POST /api/hill-points`
+  scoped to a phase or parent task.
+
+### Capacity and weekly workload (PT-6)
+
+- PT-6.1 (T6) A human workspace admin with `member_capacity:manage` shall
+  record nonnegative hours available per week for a person. With
+  `member_capacity:read`, admins may read capacity and workload for
+  workspace people. A person may read their own. Agents shall have no
+  capacity or individual workload tool.
+- PT-6.2 (T6) The workload shall split a person's assigned planned task
+  days across workspace-local weeks and show logged hours separately
+  beside available hours. Effort units shall stay explicit. Project read
+  checks and existing time-entry authority apply before aggregation.
+  Capacity results shall omit rates and entry notes.
+- PT-6.3 (T6) Store `member_capacity(workspace_id, member_id,
+  week_start_date, available_hours, version)`, unique by member and
+  local week. Workload has no additional table and uses existing plans
+  and time entries. Use `GET /api/capacity` and
+  `PUT /api/capacity/{member_id}/weeks/{week_start_date}`.
+
+### Compare plan scenarios (PT-7)
+
+- PT-7.1 (T7) Human project editors with `scenario:manage` shall save
+  a named set of proposed changes to task start/duration and dependency
+  links. With `scenario:read`, human project editors shall compare
+  finish, critical path and authorized weekly load with the live plan.
+  Comparison shall leave live plan rows and task dates intact.
+- PT-7.2 (T7) A scoped agent able to read the project and authorized by
+  `scenario:read` shall see the scenario label, visible changes, finish
+  and critical-path comparison. Omit capacity, personal load, private
+  time and any plan item the agent cannot read.
+- PT-7.3 (T7) Store `scenarios(id, workspace_id, project_id, name,
+  created_by, version, archived_at)` and `scenario_changes(id, workspace_id,
+  scenario_id, item_kind, item_id, operation, before_version, payload)`.
+  Use `GET/POST /api/scenarios`, `GET/PATCH /api/scenarios/{id}` and
+  `GET /api/scenarios/{id}/comparison`.
+
+### Apply and undo scenarios (PT-8)
+
+- PT-8.1 (T7b) A human project editor with `scenario:apply` shall apply a
+  scenario after checking every change against current edit authority and
+  live versions. Save all edits, preimages, resulting versions and one
+  audit record in one transaction. Any stale, invalid or denied edit
+  rejects the entire apply.
+- PT-8.2 (T7b) With `scenario:undo`, a human project editor retaining
+  authority on every affected resource shall restore the recorded plan
+  atomically. An intervening edit shall reject undo. The apply receipt
+  shall be an audit reference and retain sufficient preimages for undo.
+  Use `POST /api/scenarios/{id}/apply` and
+  `POST /api/scenarios/{id}/undo` with no new table. Agents retain the
+  PT-7 projection and have no apply, undo or preimage read.
+
+## Non-functional
+
+- Sidecars use the existing transactional audit and `taff_changes` helper.
+  T7b uses the authoritative Rust planning write path from Wave C.
+- Date math uses existing civil-date conventions. Lists paginate after
+  access filtering. Screens are lazy in en, zh-CN and zh-HK and add no
+  initial Today JavaScript.
+
+## Out of scope
+
+- Automatic rescheduling, staffing decisions on behalf of a person, agent
+  writes and cross-workspace timelines.
+
+## Acceptance
+
+| Requirement | Planned evidence |
+| --- | --- |
+| PT-1 | `backend/crates/taff-api/tests/plan_baselines.rs`, `e2e/plan-baselines.spec.ts` |
+| PT-2 | `backend/crates/taff-api/tests/multi_timeline.rs`, `e2e/multi-timeline.spec.ts` |
+| PT-3 | `backend/crates/taff-api/tests/cycles.rs`, `e2e/cycles.spec.ts` |
+| PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/appetites.spec.ts` |
+| PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/hill-points.spec.ts` |
+| PT-6 | `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
+| PT-7, PT-8 | `backend/crates/taff-api/tests/scenarios.rs`, `e2e/scenarios.spec.ts` |
+
+## Open decisions
+
+None.
+
+## Sources
+
+- [ADR 0035](../adr/0035-work-model.md)
+- [Plan 0005](../plans/0005-work-structure-planning-execution.md)
+- [Time tracking](time-tracking.md)
+- [Project profiles](projects.md)
+- [Wave A design](../agent-goal-plan-0005-wave-a-architecture.md)
+- [AU4 milestone](../milestones/204-plan-0005-au4.md)
+- [Changelog](../../CHANGELOG.md)
