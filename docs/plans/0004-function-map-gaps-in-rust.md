@@ -35,6 +35,9 @@ When a new function belongs to an existing entity (for example a task), it
 becomes a new Rust sub-resource under its own path prefix. The client then
 reads the two responses side by side.
 
+[ADR 0035](../adr/0035-work-model.md) applies this rule to the sidecars in
+plan 0005.
+
 ## F · Land the function map (TypeScript tooling)
 
 | ID | Task | Tests | Acceptance | Gate |

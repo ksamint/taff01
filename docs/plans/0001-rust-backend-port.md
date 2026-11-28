@@ -69,6 +69,9 @@ cannot finish while that number grows, which is why the first rule is a freeze.
 
 One task per PR. A wave's tasks may run in parallel unless marked serial.
 
+[ADR 0035](../adr/0035-work-model.md) explains why the plan 0005 workflow
+changes follow the Rust cutover for task writes.
+
 | Wave | Work | Acceptance |
 | --- | --- | --- |
 | 0 · rails (serial) | Schemas for every REST body; `taff-contract` types; `taff-api` skeleton on its own port with health, the error envelope and read-only validation of existing sessions; the write helper (one transaction, the `activity` row, `NOTIFY taff_changes`); the replay harness; a proxy switch rehearsed in the local stack | Replay of the recorded suites against Node itself diffs to zero; the harness reports the share of routes and tools it covers; no production traffic reaches Rust |
