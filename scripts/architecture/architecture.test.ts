@@ -134,10 +134,10 @@ test("the ontology places every table in one thing and every reference resolves"
   expect(doc.things.find((thing) => thing.id === "task")?.modules).toEqual([
     "tasks",
   ]);
-  // The two levels the data lacks stay marked until the owner decides them.
+  // The sub-project is still missing. A group of organizations has a plan.
   expect(
     doc.things.filter((thing) => thing.missing).map((thing) => thing.id),
-  ).toEqual(["org_group", "subproject"]);
+  ).toEqual(["subproject"]);
 });
 
 test("validate reports a reference that does not resolve", () => {
@@ -168,6 +168,28 @@ test("the omv engine imports nothing from the repository it describes", () => {
 
 // Spec TT-9.7: O, M and V are one document, and every view comes from view().
 const built = omv(found);
+test("planned concepts identify their plan task and appear under their proposed parent", () => {
+  const planned = built.doc.m.objects.filter(
+    (item) => item.attrs?.kind === "planned",
+  );
+  expect(planned).toHaveLength(23);
+  expect(
+    planned.every(
+      (item) =>
+        item.attrs?.plan === "0005" && item.attrs.task && !item.attrs.stored,
+    ),
+  ).toBe(true);
+  expect(
+    planned.find((item) => item.id === "concept:org_group")?.attrs?.task,
+  ).toBe("W4");
+  expect(tree(built.doc, "concept:workflow-state", "part_of").up).toEqual([
+    "product:taff",
+    "concept:system",
+    "concept:organization",
+    "concept:team",
+  ]);
+});
+
 test("the OMV document obeys its own O and the committed copy is current", () => {
   expect(built.problems).toEqual([]);
   expect(validateOmv(built.doc)).toEqual([]);

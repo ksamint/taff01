@@ -419,12 +419,13 @@
     "id": "concept:org_group",
     "type": "concept",
     "title": "Group of organizations",
-    "summary": "Not modelled. Nothing groups several organizations.",
+    "summary": "A named roll-up of organizations filtered by the reader's memberships.",
     "attrs": {
      "tier": 1,
-     "kind": "not modelled",
+     "kind": "planned",
      "dependents": 0,
-     "missing": true
+     "plan": "0005",
+     "task": "W4"
     }
    },
    {
@@ -454,6 +455,19 @@
      "stored": [
       "members"
      ]
+    }
+   },
+   {
+    "id": "concept:team",
+    "type": "concept",
+    "title": "Team",
+    "summary": "A group of members that carries its own settings.",
+    "attrs": {
+     "tier": 1,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W1"
     }
    },
    {
@@ -536,6 +550,136 @@
      "stored": [
       "tasks.parent_id"
      ]
+    }
+   },
+   {
+    "id": "concept:collection",
+    "type": "concept",
+    "title": "Collection of projects (initiative or portfolio)",
+    "summary": "A nested collection of projects with progress and risk roll-ups.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W2"
+    }
+   },
+   {
+    "id": "concept:goal",
+    "type": "concept",
+    "title": "Goal",
+    "summary": "An outcome measured by a unit, starting value, target and current value.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W3"
+    }
+   },
+   {
+    "id": "concept:task-project",
+    "type": "concept",
+    "title": "Task in a further project",
+    "summary": "A link that shows a task in a further project while its home project retains authority and cost.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W5"
+    }
+   },
+   {
+    "id": "concept:field-definition",
+    "type": "concept",
+    "title": "Field definition",
+    "summary": "A named, typed field for tasks or projects.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W6"
+    }
+   },
+   {
+    "id": "concept:field-value",
+    "type": "concept",
+    "title": "Field value",
+    "summary": "The typed value of a field on a task or project.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W6"
+    }
+   },
+   {
+    "id": "concept:project-template",
+    "type": "concept",
+    "title": "Project template",
+    "summary": "A reusable blueprint for phases, milestones, tasks, dependencies and fields.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "W7"
+    }
+   },
+   {
+    "id": "concept:workflow-state",
+    "type": "concept",
+    "title": "Named state",
+    "summary": "A named state for a team or project within one of the four fixed task statuses.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E2"
+    }
+   },
+   {
+    "id": "concept:task-review",
+    "type": "concept",
+    "title": "Review of a person's work",
+    "summary": "A task owner's review request and the named reviewer's decision.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E4"
+    }
+   },
+   {
+    "id": "concept:intake-form",
+    "type": "concept",
+    "title": "Request form",
+    "summary": "A form built from field definitions for signed-in submitters.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E6"
+    }
+   },
+   {
+    "id": "concept:intake-request",
+    "type": "concept",
+    "title": "Request",
+    "summary": "A submission a team member can accept into a task or decline.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E6"
     }
    },
    {
@@ -743,6 +887,32 @@
     }
    },
    {
+    "id": "concept:workflow-rule",
+    "type": "concept",
+    "title": "Rule on a change of state",
+    "summary": "An additional condition on a state transition.",
+    "attrs": {
+     "tier": 4,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E3"
+    }
+   },
+   {
+    "id": "concept:automation",
+    "type": "concept",
+    "title": "Automation",
+    "summary": "An audited trigger, condition and action run with the enabling person's authority.",
+    "attrs": {
+     "tier": 4,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E5"
+    }
+   },
+   {
     "id": "concept:audit_record",
     "type": "concept",
     "title": "Audit record",
@@ -754,6 +924,84 @@
      "stored": [
       "activity"
      ]
+    }
+   },
+   {
+    "id": "concept:plan-baseline",
+    "type": "concept",
+    "title": "Plan baseline",
+    "summary": "A saved snapshot of the project plan for variance comparison.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T1"
+    }
+   },
+   {
+    "id": "concept:cycle",
+    "type": "concept",
+    "title": "Cycle",
+    "summary": "A dated team iteration with task membership and carry-over.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T3"
+    }
+   },
+   {
+    "id": "concept:appetite",
+    "type": "concept",
+    "title": "Appetite",
+    "summary": "A time budget in days for a project or phase, with scope marked for cuts.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T4"
+    }
+   },
+   {
+    "id": "concept:hill-point",
+    "type": "concept",
+    "title": "Hill position",
+    "summary": "A person's recorded position for a phase or parent task, with history.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T5"
+    }
+   },
+   {
+    "id": "concept:member-capacity",
+    "type": "concept",
+    "title": "Capacity",
+    "summary": "The member's available hours per week.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T6"
+    }
+   },
+   {
+    "id": "concept:scenario",
+    "type": "concept",
+    "title": "Scenario",
+    "summary": "An isolated set of plan changes compared with the live project plan.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T7"
     }
    },
    {
@@ -905,6 +1153,19 @@
      "stored": [
       "project_updates"
      ]
+    }
+   },
+   {
+    "id": "concept:document",
+    "type": "concept",
+    "title": "Document",
+    "summary": "Versioned Markdown in an organization or project, linked from tasks.",
+    "attrs": {
+     "tier": 6,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E1"
     }
    },
    {
@@ -1092,6 +1353,32 @@
      "tier": 7,
      "kind": "output",
      "dependents": 0
+    }
+   },
+   {
+    "id": "concept:multi-timeline",
+    "type": "concept",
+    "title": "Timeline over several projects",
+    "summary": "A Gantt view computed from the projects the reader can see.",
+    "attrs": {
+     "tier": 8,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T2"
+    }
+   },
+   {
+    "id": "concept:workload",
+    "type": "concept",
+    "title": "Workload by week",
+    "summary": "Weekly load computed from planned tasks and logged time.",
+    "attrs": {
+     "tier": 8,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "T6"
     }
    },
    {
@@ -5981,6 +6268,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:team",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
     "from": "concept:agent",
     "to": "concept:organization",
     "type": "part_of"
@@ -6139,6 +6431,56 @@
     "from": "concept:subtask",
     "to": "module:tasks",
     "type": "kept_by"
+   },
+   {
+    "from": "concept:collection",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:goal",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:task-project",
+    "to": "concept:task",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:field-definition",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:field-value",
+    "to": "concept:task",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:project-template",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:workflow-state",
+    "to": "concept:team",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:task-review",
+    "to": "concept:task",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:intake-form",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:intake-request",
+    "to": "concept:intake-form",
+    "type": "part_of"
    },
    {
     "from": "concept:comment",
@@ -6321,6 +6663,16 @@
     "type": "kept_by"
    },
    {
+    "from": "concept:workflow-rule",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:automation",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
     "from": "concept:audit_record",
     "to": "concept:organization",
     "type": "part_of"
@@ -6329,6 +6681,36 @@
     "from": "concept:audit_record",
     "to": "module:audit",
     "type": "kept_by"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "concept:project",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "concept:team",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "concept:project",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:hill-point",
+    "to": "concept:project-phase",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:member-capacity",
+    "to": "concept:member",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:scenario",
+    "to": "concept:project",
+    "type": "part_of"
    },
    {
     "from": "concept:due_date",
@@ -6439,6 +6821,11 @@
     "from": "concept:project_health_update",
     "to": "module:projects",
     "type": "kept_by"
+   },
+   {
+    "from": "concept:document",
+    "to": "concept:organization",
+    "type": "part_of"
    },
    {
     "from": "concept:company",
@@ -6602,6 +6989,16 @@
    },
    {
     "from": "concept:exported_image",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:multi-timeline",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:workload",
     "to": "concept:organization",
     "type": "part_of"
    },

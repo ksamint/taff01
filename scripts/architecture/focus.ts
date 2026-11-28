@@ -137,8 +137,7 @@ export const LEVELS: {
   {
     title: "Group of organizations",
     table: "",
-    note: "Nothing groups several organizations.",
-    missing: true,
+    note: "Planned in plan 0005, W4.",
   },
   {
     title: "Organization",
@@ -147,10 +146,15 @@ export const LEVELS: {
   },
   { title: "Project", table: "projects", note: "Flat. One person in charge." },
   {
-    title: "Sub-project or phase",
+    title: "Sub-project",
     table: "",
     note: "A project has no parent and no children.",
     missing: true,
+  },
+  {
+    title: "Project phase",
+    table: "project_phases",
+    note: "A named date span in a project, available since v0.2.29.",
   },
   {
     title: "Task",

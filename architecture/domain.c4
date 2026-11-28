@@ -1,5 +1,4 @@
-// How work is organized: the levels, who holds a role at each, and the two
-// levels people ask about that the data does not have. Hand-written.
+// How work is organized: current and planned levels, and who holds a role at each.
 // `fn` is the root of the function modules; generated/modules.c4 extends it.
 model {
   fn = area 'Function modules' {
@@ -7,17 +6,14 @@ model {
   }
 
   domain = area 'How work is organized' {
+    system = concept 'System' {
+      description 'One installation of Taff. Holds users and organizations.'
+    }
     user = concept 'User' {
       description 'A person who can sign in. May carry the system administrator flag. Has a login-default organization, locale and time zone.'
     }
     org_group = concept 'Group of organizations' {
-      #not_modelled
-      description 'Not modelled. Nothing groups several organizations; a person simply has several memberships.'
-      style {
-        color red
-        border dashed
-        opacity 20%
-      }
+      description "Planned in plan 0005, W4. A named roll-up filtered by the reader's memberships."
     }
     org = concept 'Organization' {
       description 'Called workspace in code. Has a short key for task numbers, can be personal, can be archived.'
@@ -28,9 +24,12 @@ model {
     project = concept 'Project' {
       description 'Flat. Name, due date, saved delivery progress, commercial stage, contract amount, client company, one person in charge.'
     }
-    subproject = concept 'Sub-project or phase' {
+    project_phase = concept 'Project phase' {
+      description 'A named span with inclusive start and end dates in the project timeline, available since v0.2.29.'
+    }
+    subproject = concept 'Sub-project' {
       #not_modelled
-      description 'Not modelled. A project has no parent and no children. Grouping inside a project is by parent task, label or milestone.'
+      description 'Not modelled. A project has no parent or child projects.'
       style {
         color red
         border dashed
@@ -44,16 +43,114 @@ model {
       description 'A task whose parent is another task. Inherits project, priority and due date unless given its own.'
     }
 
+    team = concept "Team" {
+      description "Planned in plan 0005, W1. A group of members that carries its own settings."
+    }
+    collection = concept "Collection of projects (initiative or portfolio)" {
+      description "Planned in plan 0005, W2. A nested collection of projects with progress and risk roll-ups."
+    }
+    goal = concept "Goal" {
+      description "Planned in plan 0005, W3. An outcome measured by a unit, starting value, target and current value."
+    }
+    task_project = concept "Task in a further project" {
+      description "Planned in plan 0005, W5. A link that shows a task in a further project while its home project retains authority and cost."
+    }
+    field_definition = concept "Field definition" {
+      description "Planned in plan 0005, W6. A named, typed field for tasks or projects."
+    }
+    field_value = concept "Field value" {
+      description "Planned in plan 0005, W6. The typed value of a field on a task or project."
+    }
+    project_template = concept "Project template" {
+      description "Planned in plan 0005, W7. A reusable blueprint for phases, milestones, tasks, dependencies and fields."
+    }
+    workflow_state = concept "Named state" {
+      description "Planned in plan 0005, E2. A named state for a team or project within one of the four fixed task statuses."
+    }
+    task_review = concept "Review of a person's work" {
+      description "Planned in plan 0005, E4. A task owner's review request and the named reviewer's decision."
+    }
+    intake_form = concept "Request form" {
+      description "Planned in plan 0005, E6. A form built from field definitions for signed-in submitters."
+    }
+    intake_request = concept "Request" {
+      description "Planned in plan 0005, E6. A submission a team member can accept into a task or decline."
+    }
+    workflow_rule = concept "Rule on a change of state" {
+      description "Planned in plan 0005, E3. An additional condition on a state transition."
+    }
+    automation = concept "Automation" {
+      description "Planned in plan 0005, E5. An audited trigger, condition and action run with the enabling person's authority."
+    }
+    plan_baseline = concept "Plan baseline" {
+      description "Planned in plan 0005, T1. A saved snapshot of the project plan for variance comparison."
+    }
+    cycle = concept "Cycle" {
+      description "Planned in plan 0005, T3. A dated team iteration with task membership and carry-over."
+    }
+    appetite = concept "Appetite" {
+      description "Planned in plan 0005, T4. A time budget in days for a project or phase, with scope marked for cuts."
+    }
+    hill_point = concept "Hill position" {
+      description "Planned in plan 0005, T5. A person's recorded position for a phase or parent task, with history."
+    }
+    member_capacity = concept "Capacity" {
+      description "Planned in plan 0005, T6. The member's available hours per week."
+    }
+    scenario = concept "Scenario" {
+      description "Planned in plan 0005, T7. An isolated set of plan changes compared with the live project plan."
+    }
+    document = concept "Document" {
+      description "Planned in plan 0005, E1. Versioned Markdown in an organization or project, linked from tasks."
+    }
+    multi_timeline = concept "Timeline over several projects" {
+      description "Planned in plan 0005, T2. A Gantt view computed from the projects the reader can see."
+    }
+    workload = concept "Workload by week" {
+      description "Planned in plan 0005, T6. Weekly load computed from planned tasks and logged time."
+    }
+
+    system -[contains]-> user 'has'
+    system -[contains]-> org 'has'
     user -[contains]-> member 'is, per organization'
     org -[contains]-> member 'has'
     org -[contains]-> project 'has'
     org -[contains]-> task 'has'
     project -[contains]-> task 'groups, optional'
+    project -[contains]-> project_phase 'has'
     task -[contains]-> subtask 'parent of'
     member -[holds_role]-> project 'person in charge'
     member -[holds_role]-> task 'owner (a person)'
     member -[holds_role]-> task 'worker (person or agent)'
-    org_group -[planned]-> org 'would group'
-    project -[planned]-> subproject 'would split into'
+    project -> subproject 'asked about'
+    org -[planned]-> team 'Plan 0005 · W1'
+    system -[planned]-> org_group 'Plan 0005 · W4'
+    org -[planned]-> collection 'Plan 0005 · W2'
+    org -[planned]-> goal 'Plan 0005 · W3'
+    task -[planned]-> task_project 'Plan 0005 · W5'
+    org -[planned]-> field_definition 'Plan 0005 · W6'
+    task -[planned]-> field_value 'Plan 0005 · W6'
+    org -[planned]-> project_template 'Plan 0005 · W7'
+    team -[planned]-> workflow_state 'Plan 0005 · E2'
+    task -[planned]-> task_review 'Plan 0005 · E4'
+    org -[planned]-> intake_form 'Plan 0005 · E6'
+    intake_form -[planned]-> intake_request 'Plan 0005 · E6'
+    org -[planned]-> workflow_rule 'Plan 0005 · E3'
+    org -[planned]-> automation 'Plan 0005 · E5'
+    project -[planned]-> plan_baseline 'Plan 0005 · T1'
+    team -[planned]-> cycle 'Plan 0005 · T3'
+    project -[planned]-> appetite 'Plan 0005 · T4'
+    project_phase -[planned]-> hill_point 'Plan 0005 · T5'
+    member -[planned]-> member_capacity 'Plan 0005 · T6'
+    project -[planned]-> scenario 'Plan 0005 · T7'
+    org -[planned]-> document 'Plan 0005 · E1'
+    org -[planned]-> multi_timeline 'Plan 0005 · T2'
+    org -[planned]-> workload 'Plan 0005 · T6'
+    org_group -[planned]-> org 'groups visible organizations'
+    collection -[planned]-> project 'groups projects'
+    goal -[planned]-> collection 'tracks progress'
+    goal -[planned]-> project 'tracks progress'
+    project -[planned]-> task_project 'shows a task from its home project'
+    field_definition -[planned]-> field_value 'defines its type'
   }
 }
