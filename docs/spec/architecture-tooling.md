@@ -27,7 +27,8 @@ Status: implemented on main.
   exactly one function module. The unit tests shall fail when the code gains a
   table, core file, route, tool or page that no module claims, when two
   modules claim one, when a module names a file that does not exist, or when
-  the committed generated file differs from a fresh run.
+  the committed generated file differs from a fresh run. The design shall
+  place `/api/members` under Organizations and `/api/member-rates` under Tasks.
 - TT-9.4 `pnpm arch:view`, `pnpm arch:build` and `pnpm arch:check` shall
   run LikeC4 1.60.0 on demand through `pnpm dlx`. LikeC4 shall not be a
   dependency of any package, and `pnpm check` shall not need it or the
@@ -78,7 +79,7 @@ Status: implemented on main.
 
 | Requirement | Evidence |
 | --- | --- |
-| TT-9 | scripts/architecture/architecture.test.ts (11); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
+| TT-9 | scripts/architecture/architecture.test.ts (including route ownership); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
 
 ## Sources
 

@@ -297,7 +297,7 @@ export const MODULES: ModuleMap[] = [
       "email-messages.ts",
       "actor-timezone.ts",
     ],
-    routes: [/^\/api\/auth/, /^\/api\/me/, /^\/api\/profile/],
+    routes: [/^\/api\/auth/, /^\/api\/me(\/|$)/, /^\/api\/profile/],
     tools: [],
     pages: [/^\/me$/],
   },

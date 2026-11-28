@@ -37,6 +37,17 @@ test("every table, core file, route, tool and page belongs to one module", () =>
   expect(assignment.conflicts).toEqual([]);
 });
 
+test.each([
+  ["/api/members", "orgs"],
+  ["/api/member-rates", "tasks"],
+])("%s belongs to %s", (path, moduleId) => {
+  expect(
+    assignment.modules.find(({ routes }) =>
+      routes.some((route) => route.path === path),
+    )?.module.id,
+  ).toBe(moduleId);
+});
+
 test("unplaced Rust routes fail the same placement check as Node routes", () => {
   const file = "backend/crates/taff-api/src/routes/fixture.rs";
   const routes = rustRoutes(
