@@ -1,10 +1,10 @@
 # 0005 · Map Work structure, Planning and time, and Execution into Taff
 
-- **Status:** planned (planner, at the owner's command of 2026-11-28:
+- **Status:** approved for execution with no gate (owner, 2026-11-28:
   "workstructure, Planning and time, and Execution and workflow we should plan
-  all into plan, prepare archi upgrade first"). Nothing here has started.
-  Wave A may start at once: it changes no production behaviour. Waves B to D
-  start on the owner's word and after the plan 0004 queue reaches v0.2.33.
+  all into plan, prepare archi upgrade first", then "upgrade plan for agent
+  with no gate"). Nothing here has started. See "Execution mode" for the two
+  prompts.
 - **Who executes:** the local dev agent on the operator machine. The planner
   (Claude) updates this file on a branch, and the agent adopts it in its own PRs.
 - **Reads first:** `AGENTS.md`, [plan 0001](0001-rust-backend-port.md),
@@ -49,6 +49,44 @@ Rules that hold for all four:
    is closed to agents by rule. No write tool is in this plan.
 5. **Bundle.** Today ships 197,853 of 204,800 gzip bytes (milestone 184).
    Every new screen is its own lazy route and adds nothing to Today.
+
+## Execution mode
+
+The mode of plan 0004 applies to every wave: no decision stops, no review
+waits, one task per branch and PR, the agent merges on the fast checks, one
+full `pnpm check` on each release head and on every proxy switch, then the
+deploy with automatic rollback. The `AGENTS.md` hard limits and the stops
+below still stop the agent. Where a decision below is open, the agent takes
+the plan's choice and records it; it does not wait.
+
+There are two prompts, because only the second one deploys:
+
+1. **Wave A:** in the
+   [Wave A goal](../agent-goal-plan-0005-wave-a-architecture.md). It may be
+   pasted at once and runs beside the plan 0004 queue.
+2. **Waves B to D:** below. Pasting it is the owner's word to start, and it
+   covers every release of those waves.
+
+```text
+Goal: plan 0005 Waves B, C and D. Work through
+docs/plans/0005-work-structure-planning-execution.md on main in its stated
+order without stopping. Start only when Wave A is merged and plan 0004 has
+v0.2.33 in production; if either is not true, print one STATUS: line that
+says which, and finish that first. The design of each function is its spec
+from Wave A (work-structure.md, planning-time.md, workflow.md) and ADR 0035.
+Owner 2026-11-28: "no gate". Do not wait for review or approval and do not
+print NEEDS-DECISION for anything in the plan; take the plan's decision,
+write it in the milestone, and keep going.
+Backend in Rust (backend/crates), screens and tests in TypeScript. Never widen
+a Node route or a row a Node route writes (rule 1). Each function ships its
+screens, its read tool for agents, its spec change, its architecture placement
+and its function-map mark in one PR. Merge yourself on green fast checks.
+Release every three or four functions, from v0.2.34: one full `pnpm check` on
+the release head, then deploy with docs/runbooks/deploy.md. Wave C follows
+plan 0001's gates: the full check for every proxy switch.
+Only the AGENTS.md hard limits and the plan's stops stop you.
+Print one STATUS: line per merged task and per deploy.
+```
 
 ## Wave A · Architecture upgrade (tooling and documents, no deploy)
 
@@ -116,7 +154,8 @@ comes first:
 
 ## Decisions this plan takes
 
-The owner may overrule any of them before its task starts.
+The owner may overrule any of them at any time. The agent does not wait for
+that: it builds the choice written here.
 
 1. A team does not restrict who sees work (rule 2).
 2. Initiative and portfolio are one object with a kind.
