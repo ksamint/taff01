@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH access AS (\n                   SELECT CASE WHEN t.oauth_client_id IS NULL THEN binding.member_id ELSE t.member_id END AS member_id,\n                          CASE WHEN t.oauth_client_id IS NULL THEN binding.scopes ELSE t.scopes END AS scopes\n                   FROM agent_tokens t\n                   JOIN workspaces w ON w.id = $2 AND w.archived_at IS NULL\n                   LEFT JOIN agent_token_workspaces binding\n                     ON binding.token_id = t.id AND binding.workspace_id = w.id AND binding.revoked_at IS NULL\n                   WHERE t.id = $1 AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())\n                     AND (t.oauth_client_id IS NULL OR t.workspace_id::text = $3)\n               )\n               SELECT m.id, m.name, m.role::text AS \"role!\", access.scopes AS \"scopes!\",\n                      coalesce(p.review_policy::text, 'always_review') AS \"review_policy!\",\n                      coalesce((SELECT jsonb_agg(jsonb_build_array(capability, decision) ORDER BY capability)\n                                FROM agent_permissions WHERE agent_id = m.id), '[]'::jsonb) AS \"permissions!\",\n                      coalesce((SELECT jsonb_agg(jsonb_build_object(\n                                    'capability', capability, 'taskId', task_id, 'runId', run_id,\n                                    'status', CASE WHEN status = 'allowed' THEN 'allowed' ELSE 'other' END,\n                                    'expiresAtMs', floor(extract(epoch FROM expires_at) * 1000)::bigint\n                                ) ORDER BY id) FROM grants WHERE agent_id = m.id), '[]'::jsonb) AS \"grants!\"\n               FROM access\n               JOIN members m ON m.id = access.member_id AND m.workspace_id = $2 AND m.kind = 'agent'\n               LEFT JOIN agent_profiles p ON p.id = m.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "role!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "scopes!",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 4,
+        "name": "review_policy!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "permissions!",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 6,
+        "name": "grants!",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": ["Uuid", "Uuid", "Text"]
+    },
+    "nullable": [false, false, null, null, null, null, null]
+  },
+  "hash": "bfd76e14f931469be49bfbe9428de998988ed9789be2e2e2e62935965385096e"
+}

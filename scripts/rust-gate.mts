@@ -18,6 +18,11 @@ for (const [command, args, cwd] of [
     `${root}/backend`,
   ],
   ["cargo", ["test", "--workspace", "--locked"], `${root}/backend`],
+  [
+    "node",
+    ["node_modules/tsx/dist/cli.mjs", "scripts/replay/agent-access-parity.mts"],
+    root,
+  ],
   ["cargo", ["deny", "check", "licenses"], `${root}/backend`],
   [
     "git",

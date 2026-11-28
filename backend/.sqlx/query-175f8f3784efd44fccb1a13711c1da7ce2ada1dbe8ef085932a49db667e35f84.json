@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.member_id, t.workspace_id, t.scopes\n             FROM agent_tokens t JOIN workspaces w ON w.id = t.workspace_id\n             WHERE t.hash = $1 AND t.revoked_at IS NULL AND w.archived_at IS NULL\n               AND (t.expires_at IS NULL OR t.expires_at > now())",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "member_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "workspace_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "scopes",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": ["Text"]
+    },
+    "nullable": [false, false, false, false]
+  },
+  "hash": "175f8f3784efd44fccb1a13711c1da7ce2ada1dbe8ef085932a49db667e35f84"
+}

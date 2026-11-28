@@ -2515,7 +2515,7 @@
     "type": "requirement",
     "title": "AA-1 Tokens",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {
@@ -4208,6 +4208,14 @@
     "title": "token-policy.ts",
     "attrs": {
      "path": "packages/core/src/token-policy.ts"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-db/src/agent_access.rs",
+    "type": "file",
+    "title": "agent_access.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/agent_access.rs"
     }
    },
    {
@@ -13826,6 +13834,11 @@
    },
    {
     "from": "file:packages/core/src/token-policy.ts",
+    "to": "module:access",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-db/src/agent_access.rs",
     "to": "module:access",
     "type": "belongs_to"
    },

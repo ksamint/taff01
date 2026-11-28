@@ -8,8 +8,9 @@ mod tz;
 pub use calendar::normalize_rrule;
 pub use error::{CoreError, Result};
 pub use permissions::{
-    Action, Actor, Capability, Grant, GrantStatus, MemberKind, PermissionDecision, Resource,
-    ReviewPolicy, Role, Scope, TaskStatus, can, can_at, can_grant_oauth_scopes, scope_name,
+    Action, Actor, AgentPrincipal, Capability, Grant, GrantStatus, MemberKind, PermissionDecision,
+    ResolvedAgent, Resource, ReviewPolicy, Role, Scope, TaskStatus, can, can_at,
+    can_grant_oauth_scopes, scope_name,
 };
 pub use security::{canonical_json, hash_token, js_number_to_string};
 pub use tz::{CivilDateTime, Zone, civil_datetime, wall_to_instant};
