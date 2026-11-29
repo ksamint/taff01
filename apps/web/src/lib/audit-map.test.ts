@@ -1,18 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import {
-  type AuditMap,
-  focusOf,
-  isAuditShortcut,
-  markOf,
-  pageOf,
-} from "./audit-map";
-import committed from "./audit-map.generated.json";
-
-const me = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({ toString: () => "session=1" }),
-}));
-vi.mock("./server-me", () => ({ readServerMe: async () => me.value }));
+import { describe, expect, it } from "vitest";
+import committed from "../../../../backend/crates/taff-api/assets/audit-map.json";
+import english from "../../locales/en/audit.json";
+import simplified from "../../locales/zh-CN/audit.json";
+import traditional from "../../locales/zh-HK/audit.json";
+import { isAuditShortcut } from "./audit-command";
+import { type AuditMap, focusOf, markOf, pageOf } from "./audit-map";
 
 // Spec docs/spec/architecture-tooling.md TT-9.12: the audit panel.
 const map = committed as AuditMap;
@@ -77,29 +69,6 @@ it("holds every module, function, concept and flow of the model", () => {
     for (const step of flow.steps) expect(ids.has(step.module)).toBe(true);
 });
 
-describe("GET /admin/audit-map", () => {
-  it.each([
-    ["signed out", null],
-    ["a member", { user: { systemAdmin: false } }],
-    ["an unflagged user", { user: {} }],
-  ])("returns 404 to %s", async (_, value) => {
-    me.value = value;
-    const { GET } = await import("../../app/admin/audit-map/route");
-    const response = await GET();
-    expect(response.status).toBe(404);
-    expect(await response.text()).toBe("");
-  });
-
-  it("returns the map, uncached, to a system administrator", async () => {
-    me.value = { user: { systemAdmin: true } };
-    const { GET } = await import("../../app/admin/audit-map/route");
-    const response = await GET();
-    expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect((await response.json()).counts).toEqual(map.counts);
-  });
-});
-
 describe("isAuditShortcut", () => {
   const key = (over: Partial<Parameters<typeof isAuditShortcut>[0]>) => ({
     key: "A",
@@ -121,4 +90,18 @@ describe("isAuditShortcut", () => {
     expect(isAuditShortcut(key({ ctrlKey: true, altKey: true }))).toBe(false);
     expect(isAuditShortcut(key({ ctrlKey: true, key: "k" }))).toBe(false);
   });
+});
+
+it("ships the panel's strings in every locale, outside common.json", () => {
+  const keys = (value: object, prefix = ""): string[] =>
+    Object.entries(value)
+      .flatMap(([key, child]) =>
+        typeof child === "object" && child !== null
+          ? keys(child, `${prefix}${key}.`)
+          : [`${prefix}${key}`],
+      )
+      .sort();
+  expect(keys(simplified)).toEqual(keys(english));
+  expect(keys(traditional)).toEqual(keys(english));
+  expect(keys(english)).toContain("title");
 });

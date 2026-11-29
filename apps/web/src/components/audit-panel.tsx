@@ -9,19 +9,38 @@ import { ChevronRight, ScanSearch, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import english from "../../locales/en/audit.json";
+import simplified from "../../locales/zh-CN/audit.json";
+import traditional from "../../locales/zh-HK/audit.json";
 import {
   AUDIT_COMMAND_EVENT,
+  type AuditMode,
+  isAuditShortcut,
+} from "../lib/audit-command";
+import {
   type AuditFocus,
   type AuditMap,
   type AuditMark,
-  type AuditMode,
   type AuditModule,
   focusOf,
-  isAuditShortcut,
   markOf,
   pageOf,
 } from "../lib/audit-map";
 import "../styles/audit-panel.css";
+
+// The panel's strings travel with this admin-only chunk, not in common.json.
+const NS = "audit";
+function useAuditStrings() {
+  const { i18n } = useTranslation();
+  for (const [lng, strings] of [
+    ["en", english],
+    ["zh-CN", simplified],
+    ["zh-HK", traditional],
+  ] as const)
+    if (!i18n.hasResourceBundle(lng, NS))
+      i18n.addResourceBundle(lng, NS, strings);
+  return useTranslation(NS);
+}
 
 const MODE_KEY = "taff-audit-mode";
 const TAB_KEY = "taff-audit-tab";
@@ -96,7 +115,7 @@ export function AuditPanel() {
     queryKey: ["audit-map"],
     enabled: mode !== "off",
     queryFn: async (): Promise<AuditMap> => {
-      const response = await fetch("/admin/audit-map", {
+      const response = await fetch("/api/admin/audit-map", {
         credentials: "same-origin",
         cache: "no-store",
       });
@@ -128,7 +147,7 @@ export function AuditPanelView({
   mode: Exclude<AuditMode, "off">;
   onMode: (mode: AuditMode) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   const titleId = useId();
   const [tab, setTabState] = useState<Tab>("page");
   const [inspected, setInspected] = useState<string | null>(null);
@@ -169,17 +188,17 @@ export function AuditPanelView({
           data-testid="audit-unfold"
           aria-expanded={false}
           onClick={() => onMode("open")}
-          title={t("auditPanel.unfold")}
+          title={t("unfold")}
         >
           <ScanSearch size={16} aria-hidden="true" />
-          <span>{t("auditPanel.short")}</span>
+          <span>{t("short")}</span>
           {pageModule && <em>{pageModule.title}</em>}
         </button>
         <button
           type="button"
           className="audit-toggle-close"
-          aria-label={t("auditPanel.close")}
-          title={t("auditPanel.close")}
+          aria-label={t("close")}
+          title={t("close")}
           onClick={() => onMode("off")}
         >
           <X size={14} aria-hidden="true" />
@@ -195,16 +214,16 @@ export function AuditPanelView({
     >
       <header className="audit-head">
         <div>
-          <h2 id={titleId}>{t("auditPanel.title")}</h2>
-          <p>{t("auditPanel.adminOnly")}</p>
+          <h2 id={titleId}>{t("title")}</h2>
+          <p>{t("adminOnly")}</p>
         </div>
         <div className="audit-head-actions">
           <button
             type="button"
             className="audit-icon"
             data-testid="audit-fold"
-            aria-label={t("auditPanel.fold")}
-            title={t("auditPanel.fold")}
+            aria-label={t("fold")}
+            title={t("fold")}
             aria-expanded={true}
             onClick={() => onMode("folded")}
           >
@@ -214,8 +233,8 @@ export function AuditPanelView({
             type="button"
             className="audit-icon"
             data-testid="audit-close"
-            aria-label={t("auditPanel.close")}
-            title={t("auditPanel.close")}
+            aria-label={t("close")}
+            title={t("close")}
             onClick={() => onMode("off")}
           >
             <X size={18} aria-hidden="true" />
@@ -223,8 +242,8 @@ export function AuditPanelView({
         </div>
       </header>
 
-      <section className="audit-here" aria-label={t("auditPanel.thisPage")}>
-        <span className="audit-eyebrow">{t("auditPanel.thisPage")}</span>
+      <section className="audit-here" aria-label={t("thisPage")}>
+        <span className="audit-eyebrow">{t("thisPage")}</span>
         <code>{page?.route ?? pathname}</code>
         {pageModule ? (
           <p>
@@ -236,14 +255,14 @@ export function AuditPanelView({
             </span>
           </p>
         ) : (
-          <p className="audit-muted">{t("auditPanel.noModule")}</p>
+          <p className="audit-muted">{t("noModule")}</p>
         )}
         {inspected && inspected !== page?.module && current && (
           <p className="audit-inspecting">
-            {t("auditPanel.inspecting", { module: current.title })}
+            {t("inspecting", { module: current.title })}
             <button type="button" onClick={() => setInspected(null)}>
               <X size={14} aria-hidden="true" />
-              {t("auditPanel.backToPage")}
+              {t("backToPage")}
             </button>
           </p>
         )}
@@ -259,7 +278,7 @@ export function AuditPanelView({
             aria-selected={tab === value}
             onClick={() => setTab(value)}
           >
-            {t(`auditPanel.tabs.${value}`)}
+            {t(`tabs.${value}`)}
           </button>
         ))}
       </div>
@@ -273,7 +292,7 @@ export function AuditPanelView({
               onInspect={setInspected}
             />
           ) : (
-            <p className="audit-muted">{t("auditPanel.noModule")}</p>
+            <p className="audit-muted">{t("noModule")}</p>
           ))}
         {tab === "modules" && (
           <Modules map={map} focus={focus} onInspect={setInspected} />
@@ -281,20 +300,18 @@ export function AuditPanelView({
         {tab === "ontology" && <Ontology map={map} focus={focus} />}
         {tab === "flows" && <Flows map={map} focus={focus} byId={byId} />}
       </div>
-      <footer className="audit-foot">
-        {t("auditPanel.counts", map.counts)}
-      </footer>
+      <footer className="audit-foot">{t("counts", map.counts)}</footer>
     </aside>
   );
 }
 
 function Legend() {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   return (
     <ul className="audit-legend">
       {(["current", "uses", "usedBy"] as const).map((mark) => (
         <li key={mark} data-mark={mark}>
-          {t(`auditPanel.marks.${mark}`)}
+          {t(`marks.${mark}`)}
         </li>
       ))}
     </ul>
@@ -302,16 +319,16 @@ function Legend() {
 }
 
 function Roles({ roles }: { roles: string[] }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   return (
     <span className="audit-roles">
       {(["admin", "member", "guest", "agent"] as const).map((role) => (
         <abbr
           key={role}
-          title={t(`auditPanel.roles.${role}`)}
+          title={t(`roles.${role}`)}
           data-on={roles.includes(role)}
         >
-          {t(`auditPanel.roleShort.${role}`)}
+          {t(`roleShort.${role}`)}
         </abbr>
       ))}
     </span>
@@ -327,7 +344,7 @@ function ModuleDetail({
   byId: Map<string, AuditModule>;
   onInspect: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   const links = (kind: "uses" | "usedBy") =>
     module[kind].length ? (
       <ul className="audit-links">
@@ -341,13 +358,13 @@ function ModuleDetail({
         ))}
       </ul>
     ) : (
-      <p className="audit-muted">{t("auditPanel.none")}</p>
+      <p className="audit-muted">{t("none")}</p>
     );
   return (
     <div className="audit-detail">
       <p>{module.summary}</p>
       <h3>
-        {t("auditPanel.functions")} <span>{module.functions.length}</span>
+        {t("functions")} <span>{module.functions.length}</span>
       </h3>
       {module.functions.length ? (
         <ul className="audit-functions">
@@ -359,31 +376,28 @@ function ModuleDetail({
           ))}
         </ul>
       ) : (
-        <p className="audit-muted">{t("auditPanel.noFunctions")}</p>
+        <p className="audit-muted">{t("noFunctions")}</p>
       )}
-      <h3>{t("auditPanel.connections")}</h3>
-      <h4>{t("auditPanel.marks.uses")}</h4>
+      <h3>{t("connections")}</h3>
+      <h4>{t("marks.uses")}</h4>
       {links("uses")}
-      <h4>{t("auditPanel.marks.usedBy")}</h4>
+      <h4>{t("marks.usedBy")}</h4>
       {links("usedBy")}
-      <h3>{t("auditPanel.surface")}</h3>
+      <h3>{t("surface")}</h3>
       <dl className="audit-facts">
-        <dt>{t("auditPanel.pages")}</dt>
+        <dt>{t("pages")}</dt>
+        <dd>{[...module.pages, ...module.screens].join(", ") || t("none")}</dd>
+        <dt>{t("tables")}</dt>
+        <dd>{module.tables.join(", ") || t("none")}</dd>
+        <dt>{t("interfaces")}</dt>
         <dd>
-          {[...module.pages, ...module.screens].join(", ") ||
-            t("auditPanel.none")}
-        </dd>
-        <dt>{t("auditPanel.tables")}</dt>
-        <dd>{module.tables.join(", ") || t("auditPanel.none")}</dd>
-        <dt>{t("auditPanel.interfaces")}</dt>
-        <dd>
-          {t("auditPanel.interfaceCounts", {
+          {t("interfaceCounts", {
             routes: module.routes,
             tools: module.tools,
           })}
         </dd>
-        <dt>{t("auditPanel.specs")}</dt>
-        <dd>{module.specs.join(", ") || t("auditPanel.none")}</dd>
+        <dt>{t("specs")}</dt>
+        <dd>{module.specs.join(", ") || t("none")}</dd>
       </dl>
     </div>
   );
@@ -398,7 +412,7 @@ function Modules({
   focus: AuditFocus;
   onInspect: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   const byId = new Map(map.modules.map((module) => [module.id, module]));
   return (
     <div className="audit-lanes">
@@ -416,7 +430,7 @@ function Modules({
                     <summary>
                       <span>{module.title}</span>
                       <span className="audit-muted">
-                        {t("auditPanel.functionCount", {
+                        {t("functionCount", {
                           count: module.functions.length,
                         })}
                       </span>
@@ -438,7 +452,7 @@ function Modules({
                         className="audit-inspect"
                         onClick={() => onInspect(id)}
                       >
-                        {t("auditPanel.inspect")}
+                        {t("inspect")}
                       </button>
                     )}
                   </details>
@@ -453,7 +467,7 @@ function Modules({
 }
 
 function Ontology({ map, focus }: { map: AuditMap; focus: AuditFocus }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   const markOfThing = (modules: string[]): AuditMark => {
     const marks = modules.map((id) => markOf(focus, id));
     return (
@@ -482,11 +496,11 @@ function Ontology({ map, focus }: { map: AuditMap; focus: AuditFocus }) {
                 >
                   <span>{thing.title}</span>
                   <small>
-                    {t(`auditPanel.kinds.${thing.kind}`, {
+                    {t(`kinds.${thing.kind}`, {
                       defaultValue: thing.kind,
                     })}
                     {thing.state !== "stored" &&
-                      ` · ${t(`auditPanel.states.${thing.state}`)}`}
+                      ` · ${t(`states.${thing.state}`)}`}
                   </small>
                 </li>
               ))}
@@ -507,7 +521,7 @@ function Flows({
   focus: AuditFocus;
   byId: Map<string, AuditModule>;
 }) {
-  const { t } = useTranslation();
+  const { t } = useAuditStrings();
   const takesPart = (flow: AuditMap["flows"][number]) =>
     flow.steps.some((step) => step.module === focus.module);
   const flows = [...map.flows].sort(
@@ -518,9 +532,7 @@ function Flows({
       {flows.map((flow) => (
         <section key={flow.id} data-active={takesPart(flow)}>
           <h3>{flow.title}</h3>
-          {takesPart(flow) && (
-            <p className="audit-badge">{t("auditPanel.takesPart")}</p>
-          )}
+          {takesPart(flow) && <p className="audit-badge">{t("takesPart")}</p>}
           <ol>
             {flow.steps.map((step, index) => (
               <li
@@ -528,7 +540,7 @@ function Flows({
                 data-mark={markOf(focus, step.module)}
               >
                 <span className="audit-lane" data-lane={step.lane}>
-                  {t(`auditPanel.lanes.${step.lane}`, {
+                  {t(`lanes.${step.lane}`, {
                     defaultValue: step.lane,
                   })}
                 </span>

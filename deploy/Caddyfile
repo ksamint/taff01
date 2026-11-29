@@ -12,6 +12,10 @@
 		reverse_proxy api-rs:3003
 	}
 	@backend path /api/* /mcp /mcp/*
+	# Audit mode's map: a separate Rust module, system administrators only.
+	handle /api/admin/audit-map {
+		reverse_proxy api-rs:3003
+	}
 	handle /api/costs/* {
 		reverse_proxy api-rs:3003
 	}

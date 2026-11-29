@@ -1,3 +1,4 @@
+pub mod audit_map;
 mod mcp_read_tools;
 mod mcp_upstream;
 mod project_actual;
@@ -194,6 +195,7 @@ fn cost_response(cost: AgentCost) -> impl IntoResponse {
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/health", get(health))
+        .route("/api/admin/audit-map", get(audit_map::map))
         .route("/mcp", any(mcp_upstream::forward))
         .route("/mcp/", any(mcp_upstream::forward))
         .route("/mcp/{*path}", any(mcp_upstream::forward))

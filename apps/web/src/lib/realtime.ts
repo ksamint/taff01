@@ -79,24 +79,49 @@ export function connectWorkspace(
   let attempt = 0;
   let dirty = false;
   let opened = false;
-  let refreshing = false;
   const families = ({ queryKey }: { queryKey: readonly unknown[] }) =>
     FAMILIES.includes(String(queryKey[0]));
+  // Reads that were in flight when a change arrived. They may predate it, so
+  // each is refreshed once more when it settles. Tracking them per query keeps
+  // one slow read (the cross-organization brief in a large organization takes
+  // seconds) from holding back every other family's refresh.
+  const trailing = new Set<string>();
   const flush = () => {
-    if (stopped || !dirty || refreshing || client.isMutating()) return;
+    if (stopped || !dirty || client.isMutating()) return;
     dirty = false;
+    for (const query of client
+      .getQueryCache()
+      .findAll({ predicate: families, type: "active" }))
+      if (query.state.fetchStatus === "fetching") trailing.add(query.queryHash);
     // Join reads already in progress instead of restarting their HTTP work.
-    // They may predate this change, so refresh once more after they settle.
-    dirty = client.isFetching({ predicate: families, type: "active" }) > 0;
-    refreshing = true;
-    const settled = () => {
-      refreshing = false;
-      flush();
-    };
-    void client
-      .invalidateQueries({ predicate: families }, { cancelRefetch: false })
-      .then(settled, settled);
+    void client.invalidateQueries(
+      { predicate: families },
+      { cancelRefetch: false },
+    );
   };
+  const unsubscribeQueries = client.getQueryCache().subscribe((change) => {
+    if (stopped) return;
+    const { query } = change;
+    if (change.type === "removed") {
+      trailing.delete(query.queryHash);
+      return;
+    }
+    if (
+      change.type !== "updated" ||
+      (change.action.type !== "success" && change.action.type !== "error") ||
+      !trailing.delete(query.queryHash)
+    )
+      return;
+    // A write in progress defers the trailing read; the next flush covers it.
+    if (client.isMutating()) {
+      dirty = true;
+      return;
+    }
+    void client.invalidateQueries(
+      { queryKey: query.queryKey, exact: true },
+      { cancelRefetch: false },
+    );
+  });
   const invalidate = (options?: { refetchType: "none" }) => {
     if (options?.refetchType === "none") {
       // Stale-only marking neither queues reads nor consumes pending changes.
@@ -163,6 +188,7 @@ export function connectWorkspace(
       const revoked = event.code === 1012 || event.code === 1008;
       if (revoked) {
         dirty = false;
+        trailing.clear();
         synchronizeSession(client, null);
       }
       // Auth revocation must be checked even while a write is pending.
@@ -195,6 +221,8 @@ export function connectWorkspace(
     stopped = true;
     clearTimeout(timer);
     unsubscribe();
+    unsubscribeQueries();
+    trailing.clear();
     window.removeEventListener("online", reconnect);
     window.removeEventListener("focus", reconnect);
     socket?.close();

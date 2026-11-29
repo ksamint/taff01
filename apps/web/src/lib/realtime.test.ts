@@ -188,6 +188,32 @@ describe("bounded realtime reads", () => {
     expect(client.getQueryData(query.key)).toBe(2);
     expect(query.reads).toHaveLength(2);
   });
+  it("refreshes other families at once while one slow read is still in flight", async () => {
+    const socket = await open();
+    const tasks = observeFamily("tasks");
+    const brief = observeFamily("brief");
+    socket.message(event);
+    expect(tasks.reads).toHaveLength(1);
+    expect(brief.reads).toHaveLength(1);
+    tasks.reads[0].resolve(1);
+    await vi.advanceTimersByTimeAsync(0);
+    // The brief is still reading. A second change refreshes tasks now.
+    socket.message(event);
+    expect(tasks.reads).toHaveLength(2);
+    expect(brief.reads).toHaveLength(1);
+    tasks.reads[1].resolve(2);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(client.getQueryData(tasks.key)).toBe(2);
+    // The slow read may predate the change: it is read once more when it settles.
+    brief.reads[0].resolve(1);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(brief.reads).toHaveLength(2);
+    brief.reads[1].resolve(2);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(client.getQueryData(brief.key)).toBe(2);
+    expect(brief.reads).toHaveLength(2);
+    expect(tasks.reads).toHaveLength(2);
+  });
   it("defers a dirty trailing read until a mutation settles", async () => {
     const socket = await open();
     const query = observeFamily("tasks");
@@ -299,10 +325,11 @@ describe("workspace realtime lifecycle", () => {
       workspaceId: "33333333-3333-4333-8333-333333333333",
       userId,
     });
-    expect(invalidate).toHaveBeenCalledTimes(3);
+    // Each routed event marks the families; with no read in flight there is
+    // no trailing refresh. Read coalescing is covered by the bounded tests.
+    expect(invalidate).toHaveBeenCalledTimes(5);
     await vi.advanceTimersByTimeAsync(0);
-    // The later valid events share one trailing refresh.
-    expect(invalidate).toHaveBeenCalledTimes(4);
+    expect(invalidate).toHaveBeenCalledTimes(5);
   });
   it("refetches Me on the first open so a role change made before it applies", async () => {
     const invalidate = vi.spyOn(client, "invalidateQueries");

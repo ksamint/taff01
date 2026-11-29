@@ -843,10 +843,11 @@ GET /api/workspaces/{id}/view-image'
       }
       rest = layer 'REST routes' {
         #api
-        api_admin = routes '/api/admin (2)' {
-          description 'GET /api/admin/audit/search
+        api_admin = routes '/api/admin (3)' {
+          description 'GET /api/admin/audit-map
+GET /api/admin/audit/search
 GET /api/admin/audit/trace/:trace_id'
-          link ../../apps/api/src/app.ts
+          link ../../backend/crates/taff-api/src/lib.rs
         }
         api_realtime = routes '/api/realtime (1)' {
           description 'GET /api/realtime'
@@ -870,9 +871,13 @@ GET /api/admin/audit/trace/:trace_id'
           description 'apps/web/src/lib/audit-map.ts'
           link ../../apps/web/src/lib/audit-map.ts
         }
-        audit_map_route_ts = code 'route.ts' {
-          description 'apps/web/app/admin/audit-map/route.ts'
-          link ../../apps/web/app/admin/audit-map/route.ts
+        lib_audit_command_ts = code 'audit-command.ts' {
+          description 'apps/web/src/lib/audit-command.ts'
+          link ../../apps/web/src/lib/audit-command.ts
+        }
+        src_audit_map_rs = code 'audit_map.rs' {
+          description 'backend/crates/taff-api/src/audit_map.rs'
+          link ../../backend/crates/taff-api/src/audit_map.rs
         }
         architecture_audit_map_ts = code 'audit-map.ts' {
           description 'scripts/architecture/audit-map.ts'

@@ -73,7 +73,7 @@ Status: implemented on main.
   when the committed table is stale. The table states what the reading
   material says about other products; it does not claim to have tested them.
 - TT-9.12 `pnpm arch:map` shall also write
-  `apps/web/src/lib/audit-map.generated.json` from the same inventory: every
+  `backend/crates/taff-api/assets/audit-map.json` from the same inventory: every
   module with its lane, functions and the roles that may use them, pages,
   screens, tables, route and tool counts, specifications and the modules it
   reads from and is read by; every ontology concept with its tier, kind,
@@ -87,12 +87,18 @@ Status: implemented on main.
   tabs: the module's functions, connections and where it lives; all modules
   by lane; the ontology by tier; and the flows. The current module, the
   modules it reads from and the modules that read it shall be marked in each
-  tab, and any module may be inspected without leaving the page. The panel's
-  code shall load only for a system administrator, and `/admin/audit-map`
-  shall answer 404 with no body to anyone else, both in the proxy and in the
-  route. The unit tests shall fail when the committed map is stale, when a
-  page maps to the wrong module, or when the route serves a person who is
-  not a system administrator.
+  tab, and any module may be inspected without leaving the page. Audit mode
+  shall be a separate module that costs everyone else nothing: the Rust API
+  module `audit_map` serves the map compiled into its binary at
+  `/api/admin/audit-map` (behind Caddy's api-rs route), reads no organization
+  data, and answers 404 with no body to anyone who is not a system
+  administrator. The web server holds no audit route. The panel's code,
+  styles and strings (`locales/<locale>/audit.json`) load only in the
+  admin-only chunk; shared code carries only the command name and shortcut
+  (`apps/web/src/lib/audit-command.ts`) and `common.json` only the command
+  label. The tests shall fail when the committed map is stale, when a page
+  maps to the wrong module, when the route serves a person who is not a
+  system administrator, or when panel code or strings enter shared files.
 - TT-9.5 The model describes the code; it grants nothing. The only runtime
   reader is the audit panel (TT-9.12), which displays a generated snapshot to
   system administrators and decides no access. A sub-project level and a level above the organization appear in
@@ -102,7 +108,7 @@ Status: implemented on main.
 
 | Requirement | Evidence |
 | --- | --- |
-| TT-9.12 | apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, 404 for members, guests and signed-out readers); scripts/architecture/architecture.test.ts (map is current, route behind the proxy, command offered only to system administrators); e2e/audit-panel.spec.ts (member versus system administrator, in three locales) ([milestone 206](../milestones/206-admin-audit-panel.md)) |
+| TT-9.12 | backend/crates/taff-api/tests/audit_map.rs (map for a system administrator; empty 404 for a member, a forged cookie, an unknown session and no session); apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, strings in every locale); scripts/architecture/architecture.test.ts (map is current, served only by the Rust module, nothing in shared code or common.json, command offered only to system administrators); e2e/audit-panel.spec.ts (member versus system administrator, in three locales) ([milestone 206](../milestones/206-admin-audit-panel.md)) |
 | TT-9 | scripts/architecture/architecture.test.ts (including route ownership); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
 
 ## Sources

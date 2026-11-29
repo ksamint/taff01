@@ -379,16 +379,30 @@ test("the committed audit map is current", () => {
   expect(map.counts.pages).toBe(found.pages.length);
 });
 
-test("the audit map route sits behind the system-admin proxy", () => {
-  const proxy = readFileSync(path.join(repoRoot, "apps/web/proxy.ts"), "utf8");
-  expect(proxy).toContain('"/admin/audit-map"');
-  const shell = readFileSync(
-    path.join(repoRoot, "apps/web/src/components/app-shell.tsx"),
-    "utf8",
+test("audit mode runs in its own Rust module and costs members nothing", () => {
+  const read = (file: string) =>
+    readFileSync(path.join(repoRoot, file), "utf8");
+  // The map is served by the Rust API only, behind Caddy's api-rs route.
+  expect(read("deploy/Caddyfile")).toContain(
+    "handle /api/admin/audit-map {\n\t\treverse_proxy api-rs:3003",
   );
-  expect(shell).toContain(
+  expect(read("backend/crates/taff-api/src/lib.rs")).toContain(
+    '.route("/api/admin/audit-map", get(audit_map::map))',
+  );
+  expect(read("apps/web/proxy.ts")).not.toContain("audit");
+  // The panel chunk loads only for a system administrator.
+  expect(read("apps/web/src/components/app-shell.tsx")).toContain(
     "me.data.user.systemAdmin === true && <AuditPanel />",
   );
+  // Shared code and strings carry only the command, never the panel.
+  const search = read("apps/web/src/components/search-dialog.tsx");
+  expect(search).toContain('from "../lib/audit-command"');
+  expect(search).not.toContain("audit-map");
+  expect(read("apps/web/src/lib/audit-command.ts")).not.toMatch(/^import /m);
+  for (const locale of ["en", "zh-CN", "zh-HK"])
+    expect(
+      Object.keys(JSON.parse(read(`apps/web/locales/${locale}/common.json`))),
+    ).not.toContain("auditPanel");
 });
 
 test("only a system administrator is offered the audit command", () => {
