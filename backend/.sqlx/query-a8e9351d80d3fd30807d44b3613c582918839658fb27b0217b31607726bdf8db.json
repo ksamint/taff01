@@ -1,0 +1,43 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT workspaces.name AS workspace_name, members.id AS member_id,\n                      members.name AS exporter, members.role::text AS \"role!\",\n                      users.tz AS time_zone, projects.name AS \"project_name?\"\n               FROM workspaces\n               JOIN members ON members.workspace_id = workspaces.id\n                           AND members.user_id = $3 AND members.kind = 'person'\n               JOIN users ON users.id = members.user_id\n               LEFT JOIN projects ON projects.workspace_id = workspaces.id AND projects.id = $2\n               WHERE workspaces.id = $1 AND workspaces.archived_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "workspace_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "member_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "exporter",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "role!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "time_zone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "project_name?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": ["Uuid", "Uuid", "Text"]
+    },
+    "nullable": [false, false, false, null, false, false]
+  },
+  "hash": "a8e9351d80d3fd30807d44b3613c582918839658fb27b0217b31607726bdf8db"
+}

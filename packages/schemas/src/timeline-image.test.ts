@@ -25,7 +25,7 @@ describe("timeline image layout", () => {
   );
   it("uses civil dates across DST and fits distant forecasts without daily tick allocation", () => {
     const timeline = timelineFixture();
-    timeline.items[0].forecastEnd = "2199-12-31";
+    timeline.items[0].forecastEnd = "2205-12-31";
     const labels = {
       title: "",
       subtitle: "",
@@ -67,6 +67,32 @@ describe("timeline image layout", () => {
         timelineImageInputSchema.safeParse({
           ...input,
           layout: { ...input.layout, ...patch },
+        }).success,
+      ).toBe(false);
+    }
+  });
+  it("accepts optional phase spans without changing the legacy layout", () => {
+    const input = timelineImageFixture("en");
+    expect(input.layout).not.toHaveProperty("phaseSpans");
+    const phase = {
+      name: "Launch",
+      range: "Mar 7 – Mar 8",
+      y: 506,
+      x: 550,
+      endX: 770,
+    };
+    const layout = { ...input.layout, phaseSpans: [phase] };
+    expect(timelineImageInputSchema.parse({ ...input, layout }).layout).toEqual(
+      layout,
+    );
+    for (const phaseSpans of [
+      [{ ...phase, endX: 1600 }],
+      Array(61).fill(phase),
+    ]) {
+      expect(
+        timelineImageInputSchema.safeParse({
+          ...input,
+          layout: { ...layout, phaseSpans },
         }).success,
       ).toBe(false);
     }

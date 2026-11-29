@@ -1,11 +1,189 @@
 // TABLE AI light tokens: ink, primary gold, error, outline and surface containers.
 // Source: apps/web/src/styles/tokens.css, matching designed.rs.
 use crate::{escape, palette_svg};
+use chrono::{Datelike, NaiveDate};
 use serde::Deserialize;
-use serde_json::Value;
-use std::sync::OnceLock;
+use serde_json::{Value, json};
+use std::{collections::HashMap, sync::OnceLock};
 
 pub const VERSION: &str = "timeline-1";
+const MAX_ROWS: usize = 60;
+
+pub struct TimelineLabels<'a> {
+    pub title: &'a str,
+    pub subtitle: &'a str,
+    pub today: &'a str,
+    pub footer: &'a str,
+    pub more: &'a dyn Fn(usize) -> String,
+    pub date: &'a dyn Fn(&str) -> String,
+}
+
+pub struct TimelinePhase<'a> {
+    pub name: &'a str,
+    pub start: &'a str,
+    pub end: &'a str,
+}
+
+#[derive(Deserialize)]
+struct TimelineSource<'a> {
+    today: &'a str,
+    #[serde(borrow)]
+    items: Vec<TimelineItem<'a>>,
+    #[serde(borrow)]
+    dependencies: Vec<TimelineLink<'a>>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TimelineItem<'a> {
+    kind: &'a str,
+    id: &'a str,
+    title: &'a str,
+    start: &'a str,
+    end: &'a str,
+    forecast_end: &'a str,
+    progress: u64,
+    depth: u64,
+    critical: bool,
+    blocked: bool,
+}
+
+#[derive(Deserialize)]
+struct TimelineLink<'a> {
+    #[serde(borrow)]
+    from: TimelineItemKey<'a>,
+    #[serde(borrow)]
+    to: TimelineItemKey<'a>,
+    conflict: bool,
+}
+
+#[derive(Deserialize)]
+struct TimelineItemKey<'a> {
+    kind: &'a str,
+    id: &'a str,
+}
+
+fn day(civil: &str) -> Result<i32, &'static str> {
+    let date = NaiveDate::parse_from_str(civil, "%Y-%m-%d").map_err(|_| "invalid_input")?;
+    if civil.len() != 10 || civil != date.to_string() {
+        return Err("invalid_input");
+    }
+    Ok(date.num_days_from_ce())
+}
+
+fn row_y(index: usize) -> usize {
+    194 + index * 52
+}
+
+/// Port of the shared timeline layout. Phase spans follow items in screen order.
+pub fn build_timeline_layout(
+    timeline: &Value,
+    locale: &str,
+    labels: &TimelineLabels<'_>,
+    content_hash: &str,
+    phases: &[TimelinePhase<'_>],
+) -> Result<Value, &'static str> {
+    let source = TimelineSource::deserialize(timeline).map_err(|_| "invalid_input")?;
+    let today = day(source.today)?;
+    let mut first = today;
+    let mut last = today;
+    let items = &source.items[..source.items.len().min(MAX_ROWS)];
+    let phases_shown = &phases[..phases.len().min(MAX_ROWS - items.len())];
+    let mut item_dates = Vec::with_capacity(items.len());
+    for item in items {
+        let (start, end, forecast) = (day(item.start)?, day(item.end)?, day(item.forecast_end)?);
+        first = first.min(start);
+        last = last.max(end).max(forecast);
+        item_dates.push((start, end, forecast));
+    }
+    let mut phase_dates = Vec::with_capacity(phases_shown.len());
+    for phase in phases_shown {
+        let (start, end) = (day(phase.start)?, day(phase.end)?);
+        if start > end {
+            return Err("invalid_input");
+        }
+        first = first.min(start);
+        last = last.max(end);
+        phase_dates.push((start, end));
+    }
+    let origin = first - 1;
+    let span = last - first + 3;
+    let x = |value: f64| 440.0 + ((value - f64::from(origin)) / f64::from(span)) * 1096.0;
+    let rows: Vec<_> = items
+        .iter()
+        .zip(item_dates)
+        .enumerate()
+        .map(|(index, (item, (start, end, forecast)))| {
+            let mut units = 0;
+            let title: String = item
+                .title
+                .chars()
+                .take_while(|character| {
+                    units += character.len_utf16();
+                    units <= 220
+                })
+                .collect();
+            json!({
+                "kind": item.kind, "title": title, "y": row_y(index),
+                "x": x(f64::from(start + i32::from(item.kind == "milestone"))),
+                "endX": x(f64::from(end + 1)),
+                "forecastX": x(f64::from(end.max(forecast) + 1)),
+                "progress": item.progress.min(100), "depth": item.depth.min(8),
+                "critical": item.critical, "blocked": item.blocked,
+            })
+        })
+        .collect();
+    let indices: HashMap<_, _> = items
+        .iter()
+        .enumerate()
+        .map(|(index, item)| ((item.kind, item.id), index))
+        .collect();
+    let dependencies: Vec<_> = source
+        .dependencies
+        .iter()
+        .filter_map(|link| {
+            let from = indices.get(&(link.from.kind, link.from.id))?;
+            let to = indices.get(&(link.to.kind, link.to.id))?;
+            Some(json!({ "from": from, "to": to, "conflict": link.conflict }))
+        })
+        .take(MAX_ROWS * MAX_ROWS)
+        .collect();
+    let tick_count = span.min(7);
+    let ticks: Vec<_> = (0..tick_count)
+        .map(|index| {
+            let value =
+                origin + (f64::from(index * (span - 1)) / f64::from(tick_count - 1)).round() as i32;
+            let civil = NaiveDate::from_num_days_from_ce_opt(value)
+                .unwrap()
+                .to_string();
+            json!({ "x": x(f64::from(value)), "label": (labels.date)(&civil) })
+        })
+        .collect();
+    let shown = items.len() + phases_shown.len();
+    let hidden = source.items.len() + phases.len() - shown;
+    let mut layout = json!({
+        "locale": locale, "width": 1600, "height": (280 + shown * 52).max(320),
+        "title": labels.title, "subtitle": labels.subtitle, "todayLabel": labels.today,
+        "todayX": x(f64::from(today) + 0.5), "ticks": ticks, "rows": rows,
+        "dependencies": dependencies, "more": (hidden > 0).then(|| (labels.more)(hidden)),
+        "footer": { "text": labels.footer, "hashFull": content_hash },
+    });
+    if !phases_shown.is_empty() {
+        layout["phaseSpans"] = Value::Array(
+            phases_shown
+                .iter()
+                .zip(phase_dates)
+                .enumerate()
+                .map(|(index, (phase, (start, end)))| json!({
+                    "name": phase.name, "range": format!("{} – {}", (labels.date)(phase.start), (labels.date)(phase.end)),
+                    "y": row_y(items.len() + index), "x": x(f64::from(start)), "endX": x(f64::from(end + 1)),
+                }))
+                .collect(),
+        );
+    }
+    Ok(layout)
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Row {
@@ -19,6 +197,15 @@ struct Row {
     depth: f64,
     critical: bool,
     blocked: bool,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PhaseSpan {
+    name: String,
+    range: String,
+    y: f64,
+    x: f64,
+    end_x: f64,
 }
 #[derive(Deserialize)]
 struct Tick {
@@ -48,6 +235,8 @@ struct Layout {
     today_x: f64,
     ticks: Vec<Tick>,
     rows: Vec<Row>,
+    #[serde(default)]
+    phase_spans: Vec<PhaseSpan>,
     dependencies: Vec<Dependency>,
     more: Option<String>,
     footer: Footer,
@@ -118,6 +307,13 @@ pub fn render_timeline(input: &Value) -> Result<Vec<u8>, &'static str> {
         || l.dependencies
             .iter()
             .any(|d| d.from >= l.rows.len() || d.to >= l.rows.len())
+        || l.rows.len() + l.phase_spans.len() > MAX_ROWS
+        || l.phase_spans.iter().enumerate().any(|(index, span)| {
+            span.x < 440.0
+                || span.end_x <= span.x
+                || span.y != row_y(l.rows.len() + index) as f64
+                || span.y + 26.0 > f64::from(l.height) - 86.0
+        })
     {
         return Err("invalid_input");
     }
@@ -176,6 +372,17 @@ pub fn render_timeline(input: &Value) -> Result<Vec<u8>, &'static str> {
             let width = (r.end_x - r.x).max(1.0);
             svg.push_str(&format!(r##"<rect x="{}" y="{}" width="{width}" height="22" rx="4" fill="{color}" opacity="0.3"/><rect x="{}" y="{}" width="{}" height="22" rx="4" fill="{color}"/>"##, r.x, r.y - 11.0, r.x, r.y - 11.0, width * r.progress / 100.0));
         }
+    }
+    for span in &l.phase_spans {
+        svg.push_str(&format!(
+            r##"<path d="M48 {}H1552" stroke="#f5f3f4"/><rect x="{}" y="{}" width="{}" height="14" rx="3" fill="#3c4759" stroke="#bbc7dd"/>"##,
+            span.y + 26.0,
+            span.x,
+            span.y - 7.0,
+            span.end_x - span.x,
+        ));
+        text(&mut svg, 48.0, span.y - 2.0, 20, &clipped(&span.name, 32));
+        text(&mut svg, 48.0, span.y + 17.0, 14, &clipped(&span.range, 44));
     }
     for d in &l.dependencies {
         let from = &l.rows[d.from];

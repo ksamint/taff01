@@ -13,6 +13,10 @@ pub enum CoreError {
     NotFound,
     #[error("rate_limited")]
     RateLimited,
+    #[error("internal_error")]
+    LimiterUnavailable,
+    #[error("render_failed")]
+    RenderFailed,
     #[error("conflict")]
     Conflict,
     #[error("cost_incomplete")]
@@ -33,6 +37,8 @@ impl CoreError {
             CoreError::NotFound => 404,
             CoreError::Conflict | CoreError::CostIncomplete | CoreError::CurrencyMismatch => 409,
             CoreError::RateLimited => 429,
+            CoreError::LimiterUnavailable => 503,
+            CoreError::RenderFailed => 502,
             CoreError::Other(_) => 500,
         }
     }
@@ -49,6 +55,8 @@ impl CoreError {
             CoreError::CostIncomplete => "cost_incomplete",
             CoreError::CurrencyMismatch => "currency_mismatch",
             CoreError::RateLimited => "rate_limited",
+            CoreError::LimiterUnavailable => "internal_error",
+            CoreError::RenderFailed => "render_failed",
             CoreError::Other(_) => "internal_error",
         }
     }

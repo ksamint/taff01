@@ -11,6 +11,7 @@ mod time_tracking;
 mod timeline;
 pub use schema::{User, Workspace};
 pub use time_tracking::PersonalRecordsScope;
+pub use timeline::TimelineExportSnapshot;
 mod write;
 use taff_domain::{CoreError, Result};
 pub use write::{MutationActor, MutationError};

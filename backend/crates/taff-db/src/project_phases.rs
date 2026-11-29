@@ -44,6 +44,25 @@ async fn managed_project(
     Ok(workspace_id)
 }
 
+pub(crate) async fn read_project_phases(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+    project_id: Uuid,
+) -> Result<Vec<ProjectPhase>> {
+    sqlx::query_as!(
+        ProjectPhase,
+        r#"SELECT id, workspace_id, project_id, name, position,
+                      start_date AS start, end_date AS "end"
+               FROM project_phases WHERE workspace_id = $1 AND project_id = $2
+               ORDER BY position"#,
+        workspace_id,
+        project_id,
+    )
+    .fetch_all(connection)
+    .await
+    .map_err(database_error)
+}
+
 impl Db {
     pub async fn project_phases(
         &self,
@@ -53,18 +72,7 @@ impl Db {
         let mut tx = self.begin().await?;
         let (workspace_id, _) =
             require_project(&mut tx, user_id, project_id, Action::WorkspaceRead).await?;
-        let phases = sqlx::query_as!(
-            ProjectPhase,
-            r#"SELECT id, workspace_id, project_id, name, position,
-                      start_date AS start, end_date AS "end"
-               FROM project_phases WHERE workspace_id = $1 AND project_id = $2
-               ORDER BY position"#,
-            workspace_id,
-            project_id,
-        )
-        .fetch_all(&mut *tx)
-        .await
-        .map_err(database_error)?;
+        let phases = read_project_phases(&mut tx, workspace_id, project_id).await?;
         tx.commit().await.map_err(database_error)?;
         Ok(phases)
     }

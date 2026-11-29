@@ -10,14 +10,17 @@ repository.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 base64 = "0.22"
+chrono.workspace = true
 hmac = "0.12"
 percent-encoding = "2"
+redis = { version = "0.32.7", default-features = false, features = ["tokio-comp"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 taff-contract = { path = "../taff-contract", default-features = false }
 taff-db = { path = "../taff-db" }
 taff-domain = { path = "../taff-domain" }
+taff-render = { path = "../taff-render" }
 tokio.workspace = true
 url = "2"
 uuid.workspace = true

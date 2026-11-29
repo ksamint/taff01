@@ -1,9 +1,10 @@
-use crate::{Db, write::database_error};
+use crate::{Db, MutationActor, project_phases::read_project_phases, write::database_error};
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
+use taff_contract::ProjectPhase;
 use taff_domain::{
-    Action, Actor, CoreError, Resource, Result, Role, TaskStatus, Zone, can,
+    Action, Actor, CivilDateTime, CoreError, Resource, Result, Role, TaskStatus, Zone, can,
     plan_model::{
         EndKind, PlanDependency, PlanEnd, PlanFinance, PlanInput, PlanMilestone, PlanTask,
         TaskPlan, build_plan_model,
@@ -17,6 +18,25 @@ struct ProjectScope {
     currency: Option<String>,
     actor: Actor,
     resource: Resource,
+}
+
+pub struct TimelineExportSnapshot {
+    pub workspace_name: String,
+    pub project_name: String,
+    pub exporter: String,
+    pub time_zone: String,
+    pub civil: CivilDateTime,
+    pub timeline: Value,
+    pub phases: Vec<ProjectPhase>,
+}
+
+fn role(value: &str) -> Result<Role> {
+    match value {
+        "admin" => Ok(Role::Admin),
+        "member" => Ok(Role::Member),
+        "guest" => Ok(Role::Guest),
+        _ => Err(CoreError::Forbidden),
+    }
 }
 
 async fn project_scope(
@@ -42,12 +62,7 @@ async fn project_scope(
     .await
     .map_err(database_error)?
     .ok_or(CoreError::NotFound)?;
-    let role = match row.role.as_deref() {
-        Some("admin") => Role::Admin,
-        Some("member") => Role::Member,
-        Some("guest") => Role::Guest,
-        _ => return Err(CoreError::Forbidden),
-    };
+    let role = role(row.role.as_deref().ok_or(CoreError::Forbidden)?)?;
     let workspace = row.workspace_id.to_string();
     let actor = Actor {
         id: row.member_id.ok_or(CoreError::Forbidden)?.to_string(),
@@ -153,16 +168,15 @@ fn end(task_id: Option<Uuid>, milestone_id: Option<Uuid>) -> Result<PlanEnd> {
 }
 
 impl Db {
-    pub async fn project_timeline(&self, user_id: &str, project_id: Uuid) -> Result<Value> {
-        let mut tx = self.read_snapshot().await?;
-        let scope = project_scope(&mut tx, user_id, project_id, Action::WorkspaceRead).await?;
+    async fn timeline_model(
+        connection: &mut PgConnection,
+        project_id: Uuid,
+        scope: ProjectScope,
+        time_zone: &str,
+        include_finance: bool,
+    ) -> Result<Value> {
         let workspace_id = scope.workspace_id;
-        let time_zone = sqlx::query_scalar!("SELECT tz FROM users WHERE id = $1", user_id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(database_error)?
-            .ok_or(CoreError::Unauthorized)?;
-        let zone = profile_zone(&time_zone)?;
+        let zone = profile_zone(time_zone)?;
         let rows = sqlx::query!(
             r#"
             SELECT tasks.id, tasks.parent_id, tasks.title, tasks.status::text AS "status!",
@@ -184,7 +198,7 @@ impl Db {
             workspace_id,
             project_id,
         )
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *connection)
         .await
         .map_err(database_error)?;
         let task_ids: Vec<_> = rows.iter().map(|task| task.id).collect();
@@ -219,7 +233,7 @@ impl Db {
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        let milestone_rows = milestones(&mut tx, workspace_id, project_id).await?;
+        let milestone_rows = milestones(connection, workspace_id, project_id).await?;
         let milestone_ids: Vec<_> = milestone_rows
             .iter()
             .map(|milestone| milestone.id)
@@ -245,7 +259,7 @@ impl Db {
             &task_ids,
             &milestone_ids,
         )
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *connection)
         .await
         .map_err(database_error)?
         .into_iter()
@@ -257,38 +271,39 @@ impl Db {
             })
         })
         .collect::<Result<Vec<_>>>()?;
-        let finance = if can(Some(&scope.actor), Action::FinanceRead, &scope.resource) {
-            let collected = sqlx::query_scalar!(
-                r#"SELECT coalesce(sum(amount), 0)::numeric(14,2)::text AS "total!"
+        let finance =
+            if include_finance && can(Some(&scope.actor), Action::FinanceRead, &scope.resource) {
+                let collected = sqlx::query_scalar!(
+                    r#"SELECT coalesce(sum(amount), 0)::numeric(14,2)::text AS "total!"
                    FROM project_payments WHERE workspace_id = $1 AND project_id = $2"#,
-                workspace_id,
-                project_id,
-            )
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(database_error)?;
-            Some(PlanFinance {
-                contract_amount: scope.contract_amount,
-                currency: scope.currency,
-                collected,
-            })
-        } else {
-            None
-        };
-        let can_edit_plan = scope.actor.role == Role::Admin
-            || tasks.iter().any(|task| {
-                can(
-                    Some(&scope.actor),
-                    Action::TaskSchedule,
-                    &Resource {
-                        task_id: Some(task.id.clone()),
-                        owner_id: Some(task.owner_id.clone()),
-                        worker_id: task.worker_id.clone(),
-                        ..scope.resource.clone()
-                    },
+                    workspace_id,
+                    project_id,
                 )
-            });
-        tx.commit().await.map_err(database_error)?;
+                .fetch_one(&mut *connection)
+                .await
+                .map_err(database_error)?;
+                Some(PlanFinance {
+                    contract_amount: scope.contract_amount,
+                    currency: scope.currency,
+                    collected,
+                })
+            } else {
+                None
+            };
+        let can_edit_plan = include_finance
+            && (scope.actor.role == Role::Admin
+                || tasks.iter().any(|task| {
+                    can(
+                        Some(&scope.actor),
+                        Action::TaskSchedule,
+                        &Resource {
+                            task_id: Some(task.id.clone()),
+                            owner_id: Some(task.owner_id.clone()),
+                            worker_id: task.worker_id.clone(),
+                            ..scope.resource.clone()
+                        },
+                    )
+                }));
         let mut model = build_plan_model(&PlanInput {
             today: civil_day(zone, Utc::now())?,
             tasks,
@@ -299,6 +314,115 @@ impl Db {
         model["timeZone"] = json!(time_zone);
         model["canEditPlan"] = json!(can_edit_plan);
         Ok(model)
+    }
+
+    pub async fn project_timeline(&self, user_id: &str, project_id: Uuid) -> Result<Value> {
+        let mut tx = self.read_snapshot().await?;
+        let scope = project_scope(&mut tx, user_id, project_id, Action::WorkspaceRead).await?;
+        let time_zone = sqlx::query_scalar!("SELECT tz FROM users WHERE id = $1", user_id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(database_error)?
+            .ok_or(CoreError::Unauthorized)?;
+        let model = Self::timeline_model(&mut tx, project_id, scope, &time_zone, true).await?;
+        tx.commit().await.map_err(database_error)?;
+        Ok(model)
+    }
+
+    pub async fn timeline_export_snapshot(
+        &self,
+        user_id: &str,
+        workspace_id: Uuid,
+        workspace_key: &str,
+        project_id: Uuid,
+        instant: DateTime<Utc>,
+    ) -> Result<TimelineExportSnapshot> {
+        let mut tx = self.read_snapshot().await?;
+        let row = sqlx::query!(
+            r#"SELECT workspaces.name AS workspace_name, members.id AS member_id,
+                      members.name AS exporter, members.role::text AS "role!",
+                      users.tz AS time_zone, projects.name AS "project_name?"
+               FROM workspaces
+               JOIN members ON members.workspace_id = workspaces.id
+                           AND members.user_id = $3 AND members.kind = 'person'
+               JOIN users ON users.id = members.user_id
+               LEFT JOIN projects ON projects.workspace_id = workspaces.id AND projects.id = $2
+               WHERE workspaces.id = $1 AND workspaces.archived_at IS NULL"#,
+            workspace_id,
+            project_id,
+            user_id,
+        )
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(database_error)?
+        .ok_or(CoreError::Forbidden)?;
+        let actor = Actor {
+            id: row.member_id.to_string(),
+            workspace_id: workspace_id.to_string(),
+            user_id: Some(user_id.to_owned()),
+            role: role(&row.role)?,
+            ..Actor::default()
+        };
+        let resource = Resource {
+            workspace_id: Some(workspace_key.to_owned()),
+            ..Resource::default()
+        };
+        if !can(Some(&actor), Action::ViewExport, &resource) {
+            return Err(CoreError::Forbidden);
+        }
+        let project_name = row.project_name.ok_or(CoreError::NotFound)?;
+        let scope = ProjectScope {
+            workspace_id,
+            actor,
+            resource,
+            contract_amount: None,
+            currency: None,
+        };
+        let timeline =
+            Self::timeline_model(&mut tx, project_id, scope, &row.time_zone, false).await?;
+        let phases = read_project_phases(&mut tx, workspace_id, project_id).await?;
+        tx.commit().await.map_err(database_error)?;
+        Ok(TimelineExportSnapshot {
+            workspace_name: row.workspace_name,
+            project_name,
+            exporter: row.exporter,
+            civil: profile_zone(&row.time_zone)?.civil(&instant),
+            time_zone: row.time_zone,
+            timeline,
+            phases,
+        })
+    }
+
+    pub async fn record_timeline_export(
+        &self,
+        user_id: &str,
+        workspace_id: Uuid,
+        project_id: &str,
+        locale: &str,
+        content_hash: &str,
+    ) -> Result<()> {
+        self.mutate(MutationActor::Person(user_id), async move |connection| {
+            let details = json!({
+                "scope": "timeline",
+                "locale": locale,
+                "contentHash": content_hash,
+                "projectCount": 1,
+                "finance": false,
+                "channel": "web",
+            });
+            sqlx::query!(
+                "INSERT INTO activity (workspace_id, actor_id, action, resource_id, details)
+                 VALUES ($1, $2, 'view.export', $3, $4)",
+                workspace_id,
+                user_id,
+                project_id,
+                details,
+            )
+            .execute(connection)
+            .await?;
+            Ok(())
+        })
+        .await
     }
 
     pub async fn project_milestones(&self, user_id: &str, project_id: Uuid) -> Result<Value> {
