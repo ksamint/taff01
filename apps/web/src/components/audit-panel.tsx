@@ -10,39 +10,89 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AUDIT_COMMAND_EVENT,
   type AuditFocus,
   type AuditMap,
   type AuditMark,
+  type AuditMode,
   type AuditModule,
   focusOf,
+  isAuditShortcut,
   markOf,
   pageOf,
 } from "../lib/audit-map";
 import "../styles/audit-panel.css";
 
-const STORAGE_KEY = "taff-audit-panel";
+const MODE_KEY = "taff-audit-mode";
+const TAB_KEY = "taff-audit-tab";
 const TABS = ["page", "modules", "ontology", "flows"] as const;
 type Tab = (typeof TABS)[number];
-type Saved = { open: boolean; tab: Tab };
 
-function readSaved(): Saved {
+function read<T extends string>(
+  storage: () => Storage,
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+): T {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (value && TABS.includes(value.tab))
-      return { open: value.open === true, tab: value.tab };
+    const value = storage().getItem(key) as T | null;
+    if (value && allowed.includes(value)) return value;
   } catch {}
-  return { open: false, tab: "page" };
+  return fallback;
 }
-function save(value: Saved) {
+function write(storage: () => Storage, key: string, value: string) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    storage().setItem(key, value);
   } catch {}
 }
 
+/**
+ * Audit mode is off until a system administrator commands it: the search
+ * command "Audit mode" or Ctrl/Cmd+Shift+A. This component mounts only for a
+ * system administrator, so nobody else has a listener for either command.
+ * The mode lasts for the browser tab; the chosen tab is remembered.
+ */
 export function AuditPanel() {
   const pathname = usePathname();
+  const [mode, setModeState] = useState<AuditMode>("off");
+  useEffect(
+    () =>
+      setModeState(
+        read<AuditMode>(
+          () => sessionStorage,
+          MODE_KEY,
+          ["off", "folded", "open"],
+          "off",
+        ),
+      ),
+    [],
+  );
+  const setMode = (next: AuditMode) => {
+    setModeState(next);
+    write(() => sessionStorage, MODE_KEY, next);
+  };
+  useEffect(() => {
+    const toggle = () =>
+      setModeState((current) => {
+        const next: AuditMode = current === "off" ? "open" : "off";
+        write(() => sessionStorage, MODE_KEY, next);
+        return next;
+      });
+    const key = (event: KeyboardEvent) => {
+      if (!isAuditShortcut(event)) return;
+      event.preventDefault();
+      toggle();
+    };
+    window.addEventListener(AUDIT_COMMAND_EVENT, toggle);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener(AUDIT_COMMAND_EVENT, toggle);
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
   const map = useQuery({
     queryKey: ["audit-map"],
+    enabled: mode !== "off",
     queryFn: async (): Promise<AuditMap> => {
       const response = await fetch("/admin/audit-map", {
         credentials: "same-origin",
@@ -54,39 +104,50 @@ export function AuditPanel() {
     staleTime: Number.POSITIVE_INFINITY,
     retry: false,
   });
-  if (!map.data) return null;
-  return <AuditPanelView map={map.data} pathname={pathname} />;
+  if (mode === "off" || !map.data) return null;
+  return (
+    <AuditPanelView
+      map={map.data}
+      pathname={pathname}
+      mode={mode}
+      onMode={setMode}
+    />
+  );
 }
 
 export function AuditPanelView({
   map,
   pathname,
+  mode,
+  onMode,
 }: {
   map: AuditMap;
   pathname: string;
+  mode: Exclude<AuditMode, "off">;
+  onMode: (mode: AuditMode) => void;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [saved, setSaved] = useState<Saved>({ open: false, tab: "page" });
+  const [tab, setTabState] = useState<Tab>("page");
   const [inspected, setInspected] = useState<string | null>(null);
-  useEffect(() => setSaved(readSaved()), []);
+  useEffect(
+    () => setTabState(read(() => localStorage, TAB_KEY, TABS, "page")),
+    [],
+  );
   // A new page resets what was inspected, so the panel follows navigation.
   useEffect(() => setInspected(null), [pathname]);
-  const update = (next: Partial<Saved>) =>
-    setSaved((current) => {
-      const value = { ...current, ...next };
-      save(value);
-      return value;
-    });
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    write(() => localStorage, TAB_KEY, next);
+  };
   useEffect(() => {
-    if (!saved.open) return;
+    if (mode !== "open") return;
     const fold = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented)
-        update({ open: false });
+      if (event.key === "Escape" && !event.defaultPrevented) onMode("folded");
     };
     window.addEventListener("keydown", fold);
     return () => window.removeEventListener("keydown", fold);
-  });
+  }, [mode, onMode]);
 
   const page = useMemo(() => pageOf(map, pathname), [map, pathname]);
   const focusId = inspected ?? page?.module ?? null;
@@ -98,20 +159,30 @@ export function AuditPanelView({
   const current = focusId ? byId.get(focusId) : undefined;
   const pageModule = page ? byId.get(page.module) : undefined;
 
-  if (!saved.open)
+  if (mode === "folded")
     return (
-      <button
-        type="button"
-        className="audit-toggle"
-        data-testid="audit-toggle"
-        aria-expanded={false}
-        onClick={() => update({ open: true })}
-        title={t("auditPanel.open")}
-      >
-        <ScanSearch size={16} aria-hidden="true" />
-        <span>{t("auditPanel.short")}</span>
-        {pageModule && <em>{pageModule.title}</em>}
-      </button>
+      <div className="audit-toggle" data-testid="audit-folded">
+        <button
+          type="button"
+          data-testid="audit-unfold"
+          aria-expanded={false}
+          onClick={() => onMode("open")}
+          title={t("auditPanel.unfold")}
+        >
+          <ScanSearch size={16} aria-hidden="true" />
+          <span>{t("auditPanel.short")}</span>
+          {pageModule && <em>{pageModule.title}</em>}
+        </button>
+        <button
+          type="button"
+          className="audit-toggle-close"
+          aria-label={t("auditPanel.close")}
+          title={t("auditPanel.close")}
+          onClick={() => onMode("off")}
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
     );
 
   return (
@@ -125,16 +196,29 @@ export function AuditPanelView({
           <h2 id={titleId}>{t("auditPanel.title")}</h2>
           <p>{t("auditPanel.adminOnly")}</p>
         </div>
-        <button
-          type="button"
-          className="audit-icon"
-          aria-label={t("auditPanel.fold")}
-          title={t("auditPanel.fold")}
-          aria-expanded={true}
-          onClick={() => update({ open: false })}
-        >
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
+        <div className="audit-head-actions">
+          <button
+            type="button"
+            className="audit-icon"
+            data-testid="audit-fold"
+            aria-label={t("auditPanel.fold")}
+            title={t("auditPanel.fold")}
+            aria-expanded={true}
+            onClick={() => onMode("folded")}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="audit-icon"
+            data-testid="audit-close"
+            aria-label={t("auditPanel.close")}
+            title={t("auditPanel.close")}
+            onClick={() => onMode("off")}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <section className="audit-here" aria-label={t("auditPanel.thisPage")}>
@@ -165,21 +249,21 @@ export function AuditPanelView({
       </section>
 
       <div className="audit-tabs" role="tablist">
-        {TABS.map((tab) => (
+        {TABS.map((value) => (
           <button
-            key={tab}
+            key={value}
             type="button"
             role="tab"
-            aria-selected={saved.tab === tab}
-            onClick={() => update({ tab })}
+            aria-selected={tab === value}
+            onClick={() => setTab(value)}
           >
-            {t(`auditPanel.tabs.${tab}`)}
+            {t(`auditPanel.tabs.${value}`)}
           </button>
         ))}
       </div>
 
       <div className="audit-body" role="tabpanel">
-        {saved.tab === "page" &&
+        {tab === "page" &&
           (current ? (
             <ModuleDetail
               module={current}
@@ -189,11 +273,11 @@ export function AuditPanelView({
           ) : (
             <p className="audit-muted">{t("auditPanel.noModule")}</p>
           ))}
-        {saved.tab === "modules" && (
+        {tab === "modules" && (
           <Modules map={map} focus={focus} onInspect={setInspected} />
         )}
-        {saved.tab === "ontology" && <Ontology map={map} focus={focus} />}
-        {saved.tab === "flows" && <Flows map={map} focus={focus} byId={byId} />}
+        {tab === "ontology" && <Ontology map={map} focus={focus} />}
+        {tab === "flows" && <Flows map={map} focus={focus} byId={byId} />}
       </div>
       <footer className="audit-foot">
         {t("auditPanel.counts", map.counts)}

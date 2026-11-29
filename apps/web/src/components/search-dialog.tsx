@@ -12,6 +12,7 @@ import {
   Building2,
   Clock,
   MessageSquare,
+  ScanSearch,
   Search,
   Settings,
   X,
@@ -20,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey, request } from "../lib/api";
+import { AUDIT_COMMAND_EVENT } from "../lib/audit-map";
 import { useCrmSearch } from "../lib/crm-queries";
 import { initials } from "../lib/initials";
 import { useWorkspaceAccess } from "../lib/queries";
@@ -29,7 +31,8 @@ import { Input } from "./ui/input";
 import { SheetDialog } from "./ui/sheet-dialog";
 import { StatusGlyph } from "./ui/status-glyph";
 
-const SETTINGS = [
+type SettingItem = { key: string; href?: string; command?: "audit" };
+const SETTINGS: SettingItem[] = [
   { key: "organization.title", href: "/orgs" },
   { key: "organization.team", href: "/orgs#team" },
   { key: "language", href: "/me#me-locale" },
@@ -37,6 +40,10 @@ const SETTINGS = [
   { key: "notifications.title", href: "/me/notifications" },
   { key: "mcp.title", href: "/me/mcp" },
   { key: "summary.nav", href: "/summaries" },
+];
+/** Commands only a system administrator is offered (spec TT-9.12). */
+const ADMIN_COMMANDS: SettingItem[] = [
+  { key: "auditPanel.command", command: "audit" },
 ];
 export function SearchDialog({ onClose }: { onClose: () => void }) {
   const { workspace, me, setWorkspaceId } = useWorkspace();
@@ -81,10 +88,13 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   );
   const settings =
     ["all", "settings"].includes(type) && deferred
-      ? SETTINGS.filter((item) =>
-          t(item.key)
-            .toLocaleLowerCase()
-            .includes(deferred.toLocaleLowerCase()),
+      ? [
+          ...SETTINGS,
+          ...(me.user.systemAdmin === true ? ADMIN_COMMANDS : []),
+        ].filter((item) =>
+          [t(item.key), item.command ?? ""].some((label) =>
+            label.toLocaleLowerCase().includes(deferred.toLocaleLowerCase()),
+          ),
         )
       : [];
   const hits = type === "settings" ? [] : (results.data ?? []);
@@ -483,12 +493,20 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
                             buttons.current[row] = node;
                           }}
                           tabIndex={-1}
-                          data-testid="search-setting"
+                          data-testid={
+                            item.command
+                              ? `search-command-${item.command}`
+                              : "search-setting"
+                          }
                           className="search-result"
                           onMouseEnter={() => setIndex(row)}
                           onClick={() => {
                             remember();
-                            router.push(item.href);
+                            if (item.command === "audit")
+                              window.dispatchEvent(
+                                new Event(AUDIT_COMMAND_EVENT),
+                              );
+                            else if (item.href) router.push(item.href);
                             onClose();
                           }}
                         >
@@ -496,7 +514,11 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
                             className="search-result-icon"
                             aria-hidden="true"
                           >
-                            <Settings size={16} strokeWidth={1.5} />
+                            {item.command ? (
+                              <ScanSearch size={16} strokeWidth={1.5} />
+                            ) : (
+                              <Settings size={16} strokeWidth={1.5} />
+                            )}
                           </span>
                           <span className="search-result-copy">
                             <span className="search-result-title">

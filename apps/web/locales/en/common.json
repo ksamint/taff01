@@ -1771,7 +1771,6 @@
   },
   "auditPanel": {
     "short": "Audit",
-    "open": "Open audit mode",
     "title": "Audit mode",
     "adminOnly": "Visible to system administrators only. Reads the architecture model; changes nothing.",
     "fold": "Fold the audit panel",
@@ -1836,6 +1835,9 @@
       "Person": "Person",
       "Agent": "Agent",
       "System": "System"
-    }
+    },
+    "unfold": "Unfold the audit panel",
+    "close": "Leave audit mode",
+    "command": "Audit mode (system administrators)"
   }
 }

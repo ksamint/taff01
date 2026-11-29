@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { type AuditMap, focusOf, markOf, pageOf } from "./audit-map";
+import {
+  type AuditMap,
+  focusOf,
+  isAuditShortcut,
+  markOf,
+  pageOf,
+} from "./audit-map";
 import committed from "./audit-map.generated.json";
 
 const me = vi.hoisted(() => ({ value: null as unknown }));
@@ -91,5 +97,28 @@ describe("GET /admin/audit-map", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect((await response.json()).counts).toEqual(map.counts);
+  });
+});
+
+describe("isAuditShortcut", () => {
+  const key = (over: Partial<Parameters<typeof isAuditShortcut>[0]>) => ({
+    key: "A",
+    shiftKey: true,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    ...over,
+  });
+  it("accepts Ctrl+Shift+A and Cmd+Shift+A", () => {
+    expect(isAuditShortcut(key({ ctrlKey: true }))).toBe(true);
+    expect(isAuditShortcut(key({ metaKey: true, key: "a" }))).toBe(true);
+  });
+  it("ignores select-all, plain typing and other chords", () => {
+    expect(isAuditShortcut(key({ ctrlKey: true, shiftKey: false }))).toBe(
+      false,
+    );
+    expect(isAuditShortcut(key({}))).toBe(false);
+    expect(isAuditShortcut(key({ ctrlKey: true, altKey: true }))).toBe(false);
+    expect(isAuditShortcut(key({ ctrlKey: true, key: "k" }))).toBe(false);
   });
 });

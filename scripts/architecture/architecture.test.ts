@@ -390,3 +390,19 @@ test("the audit map route sits behind the system-admin proxy", () => {
     "me.data.user.systemAdmin === true && <AuditPanel />",
   );
 });
+
+test("only a system administrator is offered the audit command", () => {
+  const search = readFileSync(
+    path.join(repoRoot, "apps/web/src/components/search-dialog.tsx"),
+    "utf8",
+  );
+  expect(search).toContain(
+    "...(me.user.systemAdmin === true ? ADMIN_COMMANDS : [])",
+  );
+  const panel = readFileSync(
+    path.join(repoRoot, "apps/web/src/components/audit-panel.tsx"),
+    "utf8",
+  );
+  // Off until commanded: no visible tab is rendered in the off state.
+  expect(panel).toContain('if (mode === "off" || !map.data) return null;');
+});
