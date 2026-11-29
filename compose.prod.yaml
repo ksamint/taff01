@@ -97,6 +97,7 @@ services:
       AUTH_URL: ${AUTH_URL}
       AUTH_SECRET: ${AUTH_SECRET}
       REDIS_URL: redis://valkey:6379
+      MCP_UPSTREAM_URL: http://api:3001
       API_RS_HOST: "0.0.0.0"
       API_RS_PORT: "3003"
     depends_on:

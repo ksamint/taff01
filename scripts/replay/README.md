@@ -153,6 +153,10 @@ uses the direct or fronted endpoint in each pass. The legacy flow uses the
 official client's 2025-11-25 negotiation. The modern pass sends the 2026-07-28
 headers and per-request metadata for every catalog and tool call.
 
+For the full local release check, set `MCP_INTERNAL_URL` to the loopback
+Caddy origin. The smoke command uses it for the MCP requests and uses
+`API_INTERNAL_URL` for the existing Node sign-in and OAuth endpoints.
+
 Each pass projects response status, content type, challenge and JSON-RPC
 result. Read calls compare stable values and all catalog data. Write calls
 compare status, error codes and response shape. Generated UUIDs get stable

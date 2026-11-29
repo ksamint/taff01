@@ -29,6 +29,10 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   tokens and tokens from archived home workspaces. Workspace resolution shall
   separately verify the requested workspace and its current binding.
 
+- AA-1.5 The Rust front shall forward `/mcp` and its subpaths to Node,
+  preserving the request, status, response headers and stream. Node shall
+  continue to authenticate each request, count it and record its call log once.
+
 ### Workspace grants (AA-2)
 
 - AA-2.1 A personal token shall reach another workspace only through an active
@@ -136,6 +140,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 
 | Requirement | Evidence |
 | --- | --- |
+| AA-1.5 | Local MCP wire replay, legacy and modern smoke through the Rust front |
 | AA-1, AA-2 | authorization.integration.test.ts; mcp-workspaces.test.ts |
 | AA-1.3, AA-1.4, AA-2.1, AA-3.2, AA-4.8 | [Node-to-Rust agent access replay](../../scripts/replay/agent-access-parity.mts) |
 | AA-3 | token-policy.test.ts; token-policy.integration.test.ts |

@@ -27,6 +27,9 @@ async fn main() -> Result<()> {
     if let Ok(url) = env::var("REDIS_URL") {
         state = state.with_redis(&url)?;
     }
+    if let Ok(url) = env::var("MCP_UPSTREAM_URL") {
+        state = state.with_mcp_upstream(&url)?;
+    }
     let listener = TcpListener::bind((host, port)).await?;
     let mut terminate = signal::unix::signal(signal::unix::SignalKind::terminate())?;
     axum::serve(listener, router().with_state(state))

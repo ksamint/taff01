@@ -2496,6 +2496,7 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "hmac",
+ "hyper-util",
  "percent-encoding",
  "redis",
  "serde",

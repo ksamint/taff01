@@ -119,7 +119,7 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/agent-token-workspaces/,
       /^\/api\/oauth/,
       /^\/\.well-known\//,
-      /^\/mcp$/,
+      /^\/mcp(\/|$)/,
       /^\/api\/mcp-calls/,
       /^\/api\/workspaces\/:id\/access/,
       /^\/api\/tasks\/:id\/access$/,
