@@ -85,7 +85,9 @@ export function AuditPanel() {
     };
     window.addEventListener(AUDIT_COMMAND_EVENT, toggle);
     window.addEventListener("keydown", key);
+    document.body.dataset.auditMode = "ready";
     return () => {
+      delete document.body.dataset.auditMode;
       window.removeEventListener(AUDIT_COMMAND_EVENT, toggle);
       window.removeEventListener("keydown", key);
     };

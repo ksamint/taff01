@@ -102,7 +102,7 @@ Status: implemented on main.
 
 | Requirement | Evidence |
 | --- | --- |
-| TT-9.12 | apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, 404 for members, guests and signed-out readers); scripts/architecture/architecture.test.ts (map is current, route behind the proxy, command offered only to system administrators); panel rendered in Chromium with no page error ([milestone 206](../milestones/206-admin-audit-panel.md)) |
+| TT-9.12 | apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, 404 for members, guests and signed-out readers); scripts/architecture/architecture.test.ts (map is current, route behind the proxy, command offered only to system administrators); e2e/audit-panel.spec.ts (member versus system administrator, in three locales) ([milestone 206](../milestones/206-admin-audit-panel.md)) |
 | TT-9 | scripts/architecture/architecture.test.ts (including route ownership); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
 
 ## Sources
