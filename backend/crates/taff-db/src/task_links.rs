@@ -77,7 +77,7 @@ async fn editable_task(
 
 impl Db {
     pub async fn task_links(&self, user_id: &str, task_id: Uuid) -> Result<Vec<TaskLink>> {
-        let mut transaction = self.pool.begin().await.map_err(database)?;
+        let mut transaction = self.begin().await?;
         let scope = editable_task(&mut transaction, user_id, task_id).await?;
         let rows = sqlx::query!(
             r#"

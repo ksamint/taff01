@@ -36,6 +36,8 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
   with a constant message instead of printing raw query errors to stderr.
 - RT-2.5 Production images shall retain non-root execution, readable migration
   and public assets, private mail mode 0700 and direct signal delivery to Node.
+- RT-2.6 When a Rust request is cancelled during transaction startup, its
+  PostgreSQL connection shall return to the pool without an open transaction.
 
 ### Browser realtime refresh (RT-3)
 
@@ -78,6 +80,7 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
 | RT-2.2, RT-2.4 | runtime-faults.mts; tracked dependency patches |
 | RT-2.3 | scripts/apuch-compose.test.ts; scripts/valkey-rehearsal.mts seven checks on 9.1.2; actual native RDB restore and cold AOF restart parity in [milestone 104](../milestones/104-v0.2.20.md) |
 | RT-2.5 | Dockerfiles; non-root image smoke; release closeout |
+| RT-2.6 | Rust transaction startup cancellation rehearsal; project health, margin and timeline browser cases |
 | RT-3 | apps/web/src/lib/realtime.test.ts: actual QueryObserver burst, independent read, trailing freshness, mutation, cleanup and immediate revocation cases; existing routing/first-open/reconnect cases |
 | RT-4 | `backend/crates/taff-api/tests/session_parity.rs` and the local port rehearsal |
 

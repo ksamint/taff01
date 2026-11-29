@@ -160,7 +160,7 @@ fn validate_text(text: &str) -> Result<()> {
 
 impl Db {
     pub async fn task_criteria(&self, user_id: &str, task_id: Uuid) -> Result<Vec<TaskCriterion>> {
-        let mut transaction = self.pool.begin().await.map_err(database_error)?;
+        let mut transaction = self.begin().await?;
         let task = lock_task(&mut transaction, task_id).await?;
         let (_, actor) = person(&mut transaction, user_id, task.workspace_id).await?;
         if !can(Some(&actor), Action::TaskEdit, &task.resource()) {

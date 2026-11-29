@@ -2851,7 +2851,7 @@
     "type": "requirement",
     "title": "RT-2 Database and queue recovery",
     "attrs": {
-     "statements": 5
+     "statements": 6
     }
    },
    {
@@ -3059,7 +3059,7 @@
     "type": "requirement",
     "title": "TT-4 UI capture drivers",
     "attrs": {
-     "statements": 7
+     "statements": 8
     }
    },
    {

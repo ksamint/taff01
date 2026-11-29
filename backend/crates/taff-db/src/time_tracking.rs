@@ -127,7 +127,7 @@ impl Db {
         scope: PersonalRecordsScope,
         task_id: Option<Uuid>,
     ) -> Result<TimeEntries> {
-        let mut tx = self.pool.begin().await.map_err(database_error)?;
+        let mut tx = self.begin().await?;
         let person = workspace_person(&mut tx, user_id, scope.workspace_id).await?;
         let person_id = person.resolve_filter(&scope)?;
         let entries = sqlx::query_as!(
@@ -238,7 +238,7 @@ impl Db {
         user_id: &str,
         scope: PersonalRecordsScope,
     ) -> Result<Vec<MemberRate>> {
-        let mut tx = self.pool.begin().await.map_err(database_error)?;
+        let mut tx = self.begin().await?;
         let person = workspace_person(&mut tx, user_id, scope.workspace_id).await?;
         let person_id = person.resolve_filter(&scope)?;
         let rates = sqlx::query_as!(

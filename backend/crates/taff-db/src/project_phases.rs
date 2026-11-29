@@ -50,7 +50,7 @@ impl Db {
         user_id: &str,
         project_id: Uuid,
     ) -> Result<Vec<ProjectPhase>> {
-        let mut tx = self.pool.begin().await.map_err(database_error)?;
+        let mut tx = self.begin().await?;
         let (workspace_id, _) =
             require_project(&mut tx, user_id, project_id, Action::WorkspaceRead).await?;
         let phases = sqlx::query_as!(

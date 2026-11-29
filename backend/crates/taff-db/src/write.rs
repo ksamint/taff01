@@ -38,7 +38,7 @@ impl Db {
             MutationActor::Person(user_id) => user_id.to_owned(),
             MutationActor::Agent(member_id) => format!("agent:{member_id}"),
         };
-        let mut transaction = self.pool.begin().await.map_err(database_error)?;
+        let mut transaction = self.begin().await?;
         sqlx::query!(
             "SELECT set_config('taff.actor_id', $1, true) AS actor_id, pg_advisory_xact_lock_shared(hashtextextended('taff:workspace-lifecycle', 0))::text AS lifecycle_lock",
             actor_id
