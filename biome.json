@@ -10,6 +10,7 @@
       "!!**/__fixtures__",
       "!!packages/schemas/generated",
       "!!architecture/omv.json",
+      "!!apps/web/src/lib/audit-map.generated.json",
       "!!docs/ui/prototype",
       "!!docs/ui/prototype-v2",
       "!!pnpm-lock.yaml",

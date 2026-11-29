@@ -1768,5 +1768,76 @@
     "noMindNodes": "此工作區暫無心智圖節點。",
     "moreNodes": "+{{count}} 個節點",
     "moreEdges": "+{{count}} 條連線"
+  },
+  "auditPanel": {
+    "short": "審計",
+    "title": "審計模式",
+    "adminOnly": "僅系統管理員可見。只讀架構模型，不作任何更改。",
+    "fold": "收起審計面板",
+    "thisPage": "目前頁面",
+    "noModule": "沒有模組負責此頁面。",
+    "inspecting": "正在查看 {{module}}",
+    "backToPage": "回到目前頁面",
+    "tabs": {
+      "page": "頁面",
+      "modules": "模組",
+      "ontology": "本體",
+      "flows": "流程"
+    },
+    "marks": {
+      "current": "目前模組",
+      "uses": "讀取自",
+      "usedBy": "被讀取"
+    },
+    "roles": {
+      "admin": "管理員",
+      "member": "成員",
+      "guest": "訪客",
+      "agent": "智能體"
+    },
+    "roleShort": {
+      "admin": "管",
+      "member": "員",
+      "guest": "客",
+      "agent": "智"
+    },
+    "functions": "功能",
+    "noFunctions": "此模組沒有權限操作。",
+    "functionCount_one": "{{count}} 個功能",
+    "functionCount_other": "{{count}} 個功能",
+    "connections": "關聯",
+    "surface": "所在位置",
+    "pages": "畫面",
+    "tables": "資料表",
+    "interfaces": "接口",
+    "interfaceCounts": "{{routes}} 個 REST 路由，{{tools}} 個 MCP 工具",
+    "specs": "規格",
+    "none": "無",
+    "inspect": "查看",
+    "takesPart": "目前模組參與",
+    "counts": "{{modules}} 個模組 · {{functions}} 個功能 · {{things}} 個概念 · {{flows}} 條流程 · {{pages}} 個頁面",
+    "kinds": {
+      "kind": "實體",
+      "role": "角色",
+      "relator": "關係",
+      "event": "事件",
+      "attribute": "屬性",
+      "rule": "規則",
+      "output": "產出",
+      "view": "視圖"
+    },
+    "states": {
+      "planned": "計劃中",
+      "missing": "未建模",
+      "view": "計算得出"
+    },
+    "lanes": {
+      "Person": "人",
+      "Agent": "智能體",
+      "System": "系統"
+    },
+    "unfold": "展開審計面板",
+    "close": "退出審計模式",
+    "command": "審計模式（系統管理員）"
   }
 }

@@ -837,6 +837,9 @@ GET /api/workspaces/{id}/view-image'
         page_orgs_audit = screen '/orgs/audit' {
           link ../../apps/web/app/orgs/audit/page.tsx
         }
+        audit_panel = screen 'audit-panel.tsx' {
+          link ../../apps/web/src/components/audit-panel.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
@@ -862,6 +865,18 @@ GET /api/admin/audit/trace/:trace_id'
         lib_realtime_ts = code 'realtime.ts' {
           description 'apps/web/src/lib/realtime.ts'
           link ../../apps/web/src/lib/realtime.ts
+        }
+        lib_audit_map_ts = code 'audit-map.ts' {
+          description 'apps/web/src/lib/audit-map.ts'
+          link ../../apps/web/src/lib/audit-map.ts
+        }
+        audit_map_route_ts = code 'route.ts' {
+          description 'apps/web/app/admin/audit-map/route.ts'
+          link ../../apps/web/app/admin/audit-map/route.ts
+        }
+        architecture_audit_map_ts = code 'audit-map.ts' {
+          description 'scripts/architecture/audit-map.ts'
+          link ../../scripts/architecture/audit-map.ts
         }
       }
       data = layer 'Tables' {

@@ -283,7 +283,14 @@ export const MODULES: ModuleMap[] = [
     routes: [/^\/api\/admin\/audit/, /^\/api\/realtime$/],
     tools: [],
     pages: [/^\/orgs\/audit$/],
-    sources: ["apps/api/src/realtime.ts", "apps/web/src/lib/realtime.ts"],
+    components: ["audit-panel.tsx"],
+    sources: [
+      "apps/api/src/realtime.ts",
+      "apps/web/src/lib/realtime.ts",
+      "apps/web/src/lib/audit-map.ts",
+      "apps/web/app/admin/audit-map/route.ts",
+      "scripts/architecture/audit-map.ts",
+    ],
   },
   {
     id: "identity",

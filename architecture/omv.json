@@ -2883,7 +2883,7 @@
     "type": "requirement",
     "title": "TT-9 Architecture model",
     "attrs": {
-     "statements": 11
+     "statements": 12
     }
    },
    {
@@ -5324,11 +5324,43 @@
     }
    },
    {
+    "id": "file:apps/web/src/lib/audit-map.ts",
+    "type": "file",
+    "title": "audit-map.ts",
+    "attrs": {
+     "path": "apps/web/src/lib/audit-map.ts"
+    }
+   },
+   {
+    "id": "file:apps/web/app/admin/audit-map/route.ts",
+    "type": "file",
+    "title": "route.ts",
+    "attrs": {
+     "path": "apps/web/app/admin/audit-map/route.ts"
+    }
+   },
+   {
+    "id": "file:scripts/architecture/audit-map.ts",
+    "type": "file",
+    "title": "audit-map.ts",
+    "attrs": {
+     "path": "scripts/architecture/audit-map.ts"
+    }
+   },
+   {
     "id": "screen:/orgs/audit",
     "type": "screen",
     "title": "/orgs/audit",
     "attrs": {
      "file": "apps/web/app/orgs/audit/page.tsx"
+    }
+   },
+   {
+    "id": "screen:audit-panel.tsx",
+    "type": "screen",
+    "title": "audit-panel.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/audit-panel.tsx"
     }
    },
    {
@@ -14629,7 +14661,27 @@
     "type": "belongs_to"
    },
    {
+    "from": "file:apps/web/src/lib/audit-map.ts",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:apps/web/app/admin/audit-map/route.ts",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:scripts/architecture/audit-map.ts",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:/orgs/audit",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:audit-panel.tsx",
     "to": "module:audit",
     "type": "belongs_to"
    },

@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { CATALOG } from "../../.claude/skills/func-map/catalogs/project-management.ts";
 import { check } from "../../.claude/skills/func-map/scripts/func-map.ts";
 import { tree, validate as validateOmv, view } from "../omv/omv.ts";
+import { AUDIT_MAP_PATH, auditMap, auditMapText } from "./audit-map.ts";
 import { ASSESSMENT } from "./benchmark.ts";
 import { known, taffMarkdown } from "./benchmark-doc.mts";
 import { focusModel } from "./focus-model.ts";
@@ -366,4 +367,42 @@ test("Taff's function map marks every catalog function and points at real object
     "function projects points at unknown concept:nothing",
     "function labels has no mark",
   ]);
+});
+
+// TT-9.12: the audit panel's map follows the model, and only admins reach it.
+test("the committed audit map is current", () => {
+  const { map, problems } = auditMap(found);
+  expect(problems).toEqual([]);
+  expect(readFileSync(path.join(repoRoot, AUDIT_MAP_PATH), "utf8")).toBe(
+    auditMapText(map),
+  );
+  expect(map.counts.pages).toBe(found.pages.length);
+});
+
+test("the audit map route sits behind the system-admin proxy", () => {
+  const proxy = readFileSync(path.join(repoRoot, "apps/web/proxy.ts"), "utf8");
+  expect(proxy).toContain('"/admin/audit-map"');
+  const shell = readFileSync(
+    path.join(repoRoot, "apps/web/src/components/app-shell.tsx"),
+    "utf8",
+  );
+  expect(shell).toContain(
+    "me.data.user.systemAdmin === true && <AuditPanel />",
+  );
+});
+
+test("only a system administrator is offered the audit command", () => {
+  const search = readFileSync(
+    path.join(repoRoot, "apps/web/src/components/search-dialog.tsx"),
+    "utf8",
+  );
+  expect(search).toContain(
+    "...(me.user.systemAdmin === true ? ADMIN_COMMANDS : [])",
+  );
+  const panel = readFileSync(
+    path.join(repoRoot, "apps/web/src/components/audit-panel.tsx"),
+    "utf8",
+  );
+  // Off until commanded: no visible tab is rendered in the off state.
+  expect(panel).toContain('if (mode === "off" || !map.data) return null;');
 });

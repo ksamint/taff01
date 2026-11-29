@@ -1,0 +1,2592 @@
+{
+ "version": 1,
+ "counts": {
+  "modules": 21,
+  "functions": 60,
+  "things": 78,
+  "flows": 5,
+  "pages": 29
+ },
+ "groups": [
+  {
+   "id": "work",
+   "title": "Work",
+   "modules": [
+    "tasks",
+    "projects",
+    "structure",
+    "planning",
+    "workflow",
+    "calendar"
+   ]
+  },
+  {
+   "id": "agents",
+   "title": "Agents and attention",
+   "modules": [
+    "agents",
+    "access",
+    "inbox"
+   ]
+  },
+  {
+   "id": "reporting",
+   "title": "Reporting",
+   "modules": [
+    "assistant",
+    "summaries",
+    "export"
+   ]
+  },
+  {
+   "id": "context",
+   "title": "People and context",
+   "modules": [
+    "crm",
+    "relations",
+    "mind",
+    "sectors",
+    "documents"
+   ]
+  },
+  {
+   "id": "platform",
+   "title": "Platform",
+   "modules": [
+    "orgs",
+    "identity",
+    "audit",
+    "kernel"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "tasks",
+   "title": "Tasks",
+   "summary": "Create, edit, assign, comment and change status; subtasks; labels; Quick Add; search; Today.",
+   "group": "work",
+   "functions": [
+    {
+     "action": "task:edit",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "task:owner",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "task:comment",
+     "roles": [
+      "admin",
+      "member",
+      "agent"
+     ]
+    },
+    {
+     "action": "task:create",
+     "roles": [
+      "admin",
+      "member",
+      "agent"
+     ]
+    },
+    {
+     "action": "task:assign",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "task:status",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "task:finish",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [
+    "/",
+    "/me/time",
+    "/tasks/:id"
+   ],
+   "screens": [
+    "quick-add-dialog.tsx",
+    "search-dialog.tsx"
+   ],
+   "tables": [
+    "member_rates",
+    "task_comments",
+    "task_criteria",
+    "task_links",
+    "tasks",
+    "time_entries"
+   ],
+   "routes": 28,
+   "tools": 10,
+   "specs": [
+    "time-tracking.md"
+   ],
+   "uses": [],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 4
+    },
+    {
+     "id": "agents",
+     "count": 3
+    },
+    {
+     "id": "assistant",
+     "count": 2
+    },
+    {
+     "id": "projects",
+     "count": 2
+    },
+    {
+     "id": "calendar",
+     "count": 1
+    },
+    {
+     "id": "crm",
+     "count": 1
+    },
+    {
+     "id": "inbox",
+     "count": 1
+    },
+    {
+     "id": "planning",
+     "count": 1
+    },
+    {
+     "id": "relations",
+     "count": 1
+    },
+    {
+     "id": "summaries",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "projects",
+   "title": "Projects and finance",
+   "summary": "Project profile, stage, person in charge, contract amount and payments.",
+   "group": "work",
+   "functions": [
+    {
+     "action": "project:manage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "project:stage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "finance:read",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "finance:manage",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [
+    "/projects",
+    "/projects/:id"
+   ],
+   "screens": [
+    "project-finance-panel.tsx"
+   ],
+   "tables": [
+    "project_budgets",
+    "project_payments",
+    "project_phases",
+    "project_updates",
+    "projects"
+   ],
+   "routes": 17,
+   "tools": 5,
+   "specs": [
+    "project-finance.md",
+    "projects.md"
+   ],
+   "uses": [
+    {
+     "id": "crm",
+     "count": 3
+    },
+    {
+     "id": "orgs",
+     "count": 3
+    },
+    {
+     "id": "tasks",
+     "count": 2
+    },
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "identity",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 2
+    },
+    {
+     "id": "planning",
+     "count": 2
+    },
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "assistant",
+     "count": 1
+    },
+    {
+     "id": "crm",
+     "count": 1
+    },
+    {
+     "id": "export",
+     "count": 1
+    },
+    {
+     "id": "relations",
+     "count": 1
+    },
+    {
+     "id": "summaries",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "structure",
+   "title": "Work structure",
+   "summary": "Planned teams, collections, goals, organization groups, further projects, fields and templates.",
+   "group": "work",
+   "functions": [],
+   "pages": [],
+   "screens": [],
+   "tables": [],
+   "routes": 0,
+   "tools": 0,
+   "specs": [
+    "work-structure.md"
+   ],
+   "uses": [],
+   "usedBy": []
+  },
+  {
+   "id": "planning",
+   "title": "Planning (Gantt)",
+   "summary": "Start and duration per task, milestones and dependencies. Computes the critical path, forecast and project risk on read.",
+   "group": "work",
+   "functions": [
+    {
+     "action": "dependency:edit",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [],
+   "screens": [
+    "timeline-view.tsx",
+    "timeline-scene.tsx"
+   ],
+   "tables": [
+    "milestones",
+    "task_dependencies",
+    "task_plans"
+   ],
+   "routes": 8,
+   "tools": 4,
+   "specs": [
+    "planning-time.md"
+   ],
+   "uses": [
+    {
+     "id": "agents",
+     "count": 2
+    },
+    {
+     "id": "orgs",
+     "count": 2
+    },
+    {
+     "id": "projects",
+     "count": 2
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 3
+    },
+    {
+     "id": "assistant",
+     "count": 1
+    },
+    {
+     "id": "relations",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "workflow",
+   "title": "Workflow",
+   "summary": "Planned named states, transition rules, reviews of people's work, automations and intake.",
+   "group": "work",
+   "functions": [],
+   "pages": [],
+   "screens": [],
+   "tables": [],
+   "routes": 0,
+   "tools": 0,
+   "specs": [
+    "workflow.md"
+   ],
+   "uses": [],
+   "usedBy": []
+  },
+  {
+   "id": "calendar",
+   "title": "Calendar",
+   "summary": "Time blocks for tasks, with recurrence, and the unscheduled tray.",
+   "group": "work",
+   "functions": [
+    {
+     "action": "task:schedule",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [
+    "/calendar"
+   ],
+   "screens": [],
+   "tables": [
+    "task_calendar"
+   ],
+   "routes": 4,
+   "tools": 3,
+   "specs": [],
+   "uses": [
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "orgs",
+     "count": 1
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "agents",
+   "title": "Agents, runs and review",
+   "summary": "An agent works a task as a run, records events and deliverables, and waits for a person to approve.",
+   "group": "agents",
+   "functions": [
+    {
+     "action": "task:review",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "run:start",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "run:control",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "run:submit",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "run:request_review",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "files:attach",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "agent:manage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "grant:request",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "grant:decide",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "review:comment",
+     "roles": [
+      "admin",
+      "member",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [
+    "/agents/:id",
+    "/tasks/:id/review"
+   ],
+   "screens": [
+    "run-panel.tsx"
+   ],
+   "tables": [
+    "agent_permissions",
+    "agent_profiles",
+    "approved_agent_receipts",
+    "grants",
+    "review_checks",
+    "review_comments",
+    "review_items",
+    "run_artifacts",
+    "run_events",
+    "runs",
+    "trusted_review_receipts"
+   ],
+   "routes": 17,
+   "tools": 8,
+   "specs": [
+    "agent-access.md"
+   ],
+   "uses": [
+    {
+     "id": "orgs",
+     "count": 3
+    },
+    {
+     "id": "tasks",
+     "count": 3
+    },
+    {
+     "id": "audit",
+     "count": 1
+    },
+    {
+     "id": "inbox",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 13
+    },
+    {
+     "id": "assistant",
+     "count": 3
+    },
+    {
+     "id": "access",
+     "count": 2
+    },
+    {
+     "id": "inbox",
+     "count": 2
+    },
+    {
+     "id": "planning",
+     "count": 2
+    },
+    {
+     "id": "calendar",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    },
+    {
+     "id": "relations",
+     "count": 1
+    },
+    {
+     "id": "summaries",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "access",
+   "title": "Access: tokens, OAuth and MCP",
+   "summary": "How an outside agent connects: OAuth approval, token scopes per organization, the permission function and the call log.",
+   "group": "agents",
+   "functions": [
+    {
+     "action": "token:policy",
+     "roles": []
+    },
+    {
+     "action": "token:grant",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "token:grant_revoke",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "token:manage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "token:connect",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "token:revoke",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "capability:use",
+     "roles": [
+      "admin",
+      "member",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [
+    "/admin/access",
+    "/me/mcp",
+    "/oauth/authorize",
+    "/orgs/access"
+   ],
+   "screens": [],
+   "tables": [
+    "agent_token_workspaces",
+    "agent_tokens",
+    "mcp_calls",
+    "oauth_clients",
+    "oauth_codes",
+    "oauth_refresh_history"
+   ],
+   "routes": 27,
+   "tools": 1,
+   "specs": [
+    "access-matrix.md",
+    "agent-access.md",
+    "permissions-matrix.md"
+   ],
+   "uses": [
+    {
+     "id": "orgs",
+     "count": 6
+    },
+    {
+     "id": "agents",
+     "count": 2
+    },
+    {
+     "id": "identity",
+     "count": 2
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 3
+    },
+    {
+     "id": "audit",
+     "count": 2
+    },
+    {
+     "id": "identity",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "inbox",
+   "title": "Inbox and notifications",
+   "summary": "Mentions, blocked agents and reviews; preferences; the personal daily digest.",
+   "group": "agents",
+   "functions": [
+    {
+     "action": "notification:read",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "notification:update",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "digest:read",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "inbox:read",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "inbox:update",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    }
+   ],
+   "pages": [
+    "/digests",
+    "/digests/:id",
+    "/inbox",
+    "/me/notifications"
+   ],
+   "screens": [],
+   "tables": [
+    "daily_digests",
+    "inbox_items",
+    "notification_preferences"
+   ],
+   "routes": 6,
+   "tools": 0,
+   "specs": [],
+   "uses": [
+    {
+     "id": "agents",
+     "count": 2
+    },
+    {
+     "id": "orgs",
+     "count": 2
+    },
+    {
+     "id": "identity",
+     "count": 1
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 2
+    },
+    {
+     "id": "agents",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "assistant",
+   "title": "AI brief, Ask and suggestions",
+   "summary": "Rule-based daily brief and answers, an optional model path per organization, and suggestions a person applies or undoes.",
+   "group": "reporting",
+   "functions": [
+    {
+     "action": "suggestion:create",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "suggestion:decide",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "suggestion:undo",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [
+    "/brief"
+   ],
+   "screens": [],
+   "tables": [
+    "suggestions"
+   ],
+   "routes": 9,
+   "tools": 2,
+   "specs": [
+    "brief.md"
+   ],
+   "uses": [
+    {
+     "id": "agents",
+     "count": 3
+    },
+    {
+     "id": "orgs",
+     "count": 3
+    },
+    {
+     "id": "tasks",
+     "count": 2
+    },
+    {
+     "id": "identity",
+     "count": 1
+    },
+    {
+     "id": "planning",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    }
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "summaries",
+   "title": "Shareholder summaries",
+   "summary": "A daily project summary per audience, as text and image, with expiring share links.",
+   "group": "reporting",
+   "functions": [
+    {
+     "action": "audience:read",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "audience:manage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "summary:read",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "summary:preview",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "summary:share",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "summary:revoke",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [
+    "/orgs/summaries",
+    "/s/:token",
+    "/summaries",
+    "/summaries/:id"
+   ],
+   "screens": [],
+   "tables": [
+    "audience_recipients",
+    "audience_tags",
+    "daily_summaries",
+    "project_audience_tags",
+    "summary_renders",
+    "summary_shares"
+   ],
+   "routes": 16,
+   "tools": 3,
+   "specs": [
+    "daily-summary.md"
+   ],
+   "uses": [
+    {
+     "id": "orgs",
+     "count": 2
+    },
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "audit",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "export",
+   "title": "Exported view images",
+   "summary": "Project, timeline, week, month, mind and relations as a watermarked PNG. Images are not stored.",
+   "group": "reporting",
+   "functions": [
+    {
+     "action": "view:export",
+     "roles": [
+      "admin",
+      "member",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [],
+   "screens": [
+    "view-export.tsx"
+   ],
+   "tables": [],
+   "routes": 2,
+   "tools": 1,
+   "specs": [
+    "view-export.md"
+   ],
+   "uses": [
+    {
+     "id": "audit",
+     "count": 1
+    },
+    {
+     "id": "orgs",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    }
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "crm",
+   "title": "Companies and contacts",
+   "summary": "Client and partner companies, people, and their roles on a company, project or task.",
+   "group": "context",
+   "functions": [
+    {
+     "action": "contact:read",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "contact:details",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "contact:manage",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "crm:archive",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "crm:audit",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [
+    "/companies",
+    "/companies/:id",
+    "/contacts",
+    "/contacts/:id"
+   ],
+   "screens": [
+    "crm/stakeholders-view.tsx"
+   ],
+   "tables": [
+    "companies",
+    "company_contacts",
+    "contact_roles",
+    "contacts",
+    "project_contacts",
+    "task_contacts"
+   ],
+   "routes": 14,
+   "tools": 3,
+   "specs": [],
+   "uses": [
+    {
+     "id": "orgs",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 6
+    },
+    {
+     "id": "relations",
+     "count": 4
+    },
+    {
+     "id": "projects",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "relations",
+   "title": "Relations graph",
+   "summary": "One picture of people, agents, tasks, projects, companies and contacts. A read model that stores nothing.",
+   "group": "context",
+   "functions": [],
+   "pages": [],
+   "screens": [
+    "relations-view.tsx"
+   ],
+   "tables": [],
+   "routes": 1,
+   "tools": 1,
+   "specs": [],
+   "uses": [
+    {
+     "id": "crm",
+     "count": 4
+    },
+    {
+     "id": "orgs",
+     "count": 2
+    },
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "planning",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    },
+    {
+     "id": "tasks",
+     "count": 1
+    }
+   ],
+   "usedBy": []
+  },
+  {
+   "id": "mind",
+   "title": "Mind map",
+   "summary": "Layered nodes with evidence sources; a node can link to a task.",
+   "group": "context",
+   "functions": [
+    {
+     "action": "mind:write",
+     "roles": [
+      "admin",
+      "member"
+     ]
+    },
+    {
+     "action": "mind:archive",
+     "roles": [
+      "admin"
+     ]
+    }
+   ],
+   "pages": [],
+   "screens": [
+    "mind-view.tsx"
+   ],
+   "tables": [
+    "mind_edges",
+    "mind_node_sources",
+    "mind_nodes",
+    "mind_sources"
+   ],
+   "routes": 11,
+   "tools": 0,
+   "specs": [],
+   "uses": [],
+   "usedBy": []
+  },
+  {
+   "id": "sectors",
+   "title": "Sectors (operation template)",
+   "summary": "Regroups tasks by six sector labels. A view over task labels; nothing is stored.",
+   "group": "context",
+   "functions": [],
+   "pages": [],
+   "screens": [],
+   "tables": [],
+   "routes": 0,
+   "tools": 0,
+   "specs": [
+    "operation-templates.md"
+   ],
+   "uses": [],
+   "usedBy": []
+  },
+  {
+   "id": "documents",
+   "title": "Documents",
+   "summary": "Planned versioned Markdown for organizations and projects.",
+   "group": "context",
+   "functions": [],
+   "pages": [],
+   "screens": [],
+   "tables": [],
+   "routes": 0,
+   "tools": 0,
+   "specs": [
+    "workflow.md"
+   ],
+   "uses": [],
+   "usedBy": []
+  },
+  {
+   "id": "orgs",
+   "title": "Organizations and members",
+   "summary": "Create, archive and restore an organization; invite people; set roles; the login default.",
+   "group": "platform",
+   "functions": [
+    {
+     "action": "workspace:archive",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "workspace:default",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "workspace:create",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "workspace:join",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "workspace:manage",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
+     "action": "workspace:read",
+     "roles": [
+      "admin",
+      "member",
+      "guest",
+      "agent"
+     ]
+    }
+   ],
+   "pages": [
+    "/admin",
+    "/orgs"
+   ],
+   "screens": [],
+   "tables": [
+    "members",
+    "workspace_invites",
+    "workspaces"
+   ],
+   "routes": 13,
+   "tools": 1,
+   "specs": [
+    "workspaces.md"
+   ],
+   "uses": [
+    {
+     "id": "identity",
+     "count": 3
+    },
+    {
+     "id": "audit",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "access",
+     "count": 6
+    },
+    {
+     "id": "kernel",
+     "count": 6
+    },
+    {
+     "id": "agents",
+     "count": 3
+    },
+    {
+     "id": "assistant",
+     "count": 3
+    },
+    {
+     "id": "projects",
+     "count": 3
+    },
+    {
+     "id": "identity",
+     "count": 2
+    },
+    {
+     "id": "inbox",
+     "count": 2
+    },
+    {
+     "id": "planning",
+     "count": 2
+    },
+    {
+     "id": "relations",
+     "count": 2
+    },
+    {
+     "id": "summaries",
+     "count": 2
+    },
+    {
+     "id": "audit",
+     "count": 1
+    },
+    {
+     "id": "calendar",
+     "count": 1
+    },
+    {
+     "id": "crm",
+     "count": 1
+    },
+    {
+     "id": "export",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "identity",
+   "title": "Sign-in and profile",
+   "summary": "Email, username, phone and SMS sign-in; locale and time zone.",
+   "group": "platform",
+   "functions": [
+    {
+     "action": "profile:read",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    },
+    {
+     "action": "profile:update",
+     "roles": [
+      "admin",
+      "member",
+      "guest"
+     ]
+    }
+   ],
+   "pages": [
+    "/me"
+   ],
+   "screens": [],
+   "tables": [
+    "accounts",
+    "sessions",
+    "sms_auth_challenges",
+    "sms_auth_limits",
+    "users",
+    "verifications"
+   ],
+   "routes": 10,
+   "tools": 0,
+   "specs": [],
+   "uses": [
+    {
+     "id": "orgs",
+     "count": 2
+    },
+    {
+     "id": "access",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "kernel",
+     "count": 3
+    },
+    {
+     "id": "orgs",
+     "count": 3
+    },
+    {
+     "id": "access",
+     "count": 2
+    },
+    {
+     "id": "assistant",
+     "count": 1
+    },
+    {
+     "id": "inbox",
+     "count": 1
+    },
+    {
+     "id": "projects",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "title": "Audit and realtime",
+   "summary": "Every write records who did what; a database notification tells open browsers what to refresh.",
+   "group": "platform",
+   "functions": [],
+   "pages": [
+    "/orgs/audit"
+   ],
+   "screens": [
+    "audit-panel.tsx"
+   ],
+   "tables": [
+    "activity"
+   ],
+   "routes": 3,
+   "tools": 0,
+   "specs": [
+    "audit.md"
+   ],
+   "uses": [
+    {
+     "id": "access",
+     "count": 2
+    },
+    {
+     "id": "orgs",
+     "count": 1
+    }
+   ],
+   "usedBy": [
+    {
+     "id": "agents",
+     "count": 1
+    },
+    {
+     "id": "export",
+     "count": 1
+    },
+    {
+     "id": "kernel",
+     "count": 1
+    },
+    {
+     "id": "orgs",
+     "count": 1
+    },
+    {
+     "id": "summaries",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "kernel",
+   "title": "Kernel",
+   "summary": "createCore wires every module and still holds the task, member and organization operations. Also migrations, seeds and health.",
+   "group": "platform",
+   "functions": [],
+   "pages": [],
+   "screens": [],
+   "tables": [],
+   "routes": 2,
+   "tools": 0,
+   "specs": [
+    "runtime.md"
+   ],
+   "uses": [
+    {
+     "id": "agents",
+     "count": 13
+    },
+    {
+     "id": "crm",
+     "count": 6
+    },
+    {
+     "id": "orgs",
+     "count": 6
+    },
+    {
+     "id": "tasks",
+     "count": 4
+    },
+    {
+     "id": "access",
+     "count": 3
+    },
+    {
+     "id": "identity",
+     "count": 3
+    },
+    {
+     "id": "planning",
+     "count": 3
+    },
+    {
+     "id": "inbox",
+     "count": 2
+    },
+    {
+     "id": "projects",
+     "count": 2
+    },
+    {
+     "id": "audit",
+     "count": 1
+    },
+    {
+     "id": "calendar",
+     "count": 1
+    }
+   ],
+   "usedBy": []
+  }
+ ],
+ "tiers": [
+  {
+   "id": 1,
+   "title": "Boundary and identity"
+  },
+  {
+   "id": 2,
+   "title": "Work"
+  },
+  {
+   "id": 3,
+   "title": "The agent loop"
+  },
+  {
+   "id": 4,
+   "title": "Control and trust"
+  },
+  {
+   "id": 5,
+   "title": "Time and money on work"
+  },
+  {
+   "id": 6,
+   "title": "Context"
+  },
+  {
+   "id": 7,
+   "title": "Messages and outputs"
+  },
+  {
+   "id": 8,
+   "title": "Views, not things"
+  }
+ ],
+ "things": [
+  {
+   "id": "system",
+   "title": "System",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "One installation of Taff. Holds users and organizations.",
+   "modules": [],
+   "state": "stored"
+  },
+  {
+   "id": "user",
+   "title": "User",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "A person who can sign in. May carry the system administrator flag.",
+   "modules": [
+    "identity"
+   ],
+   "partOf": "system",
+   "state": "stored"
+  },
+  {
+   "id": "org_group",
+   "title": "Group of organizations",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "A named roll-up of organizations filtered by the reader's memberships.",
+   "modules": [],
+   "partOf": "system",
+   "state": "planned"
+  },
+  {
+   "id": "organization",
+   "title": "Organization",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "Called workspace in code. The boundary of data and permission.",
+   "modules": [
+    "orgs"
+   ],
+   "partOf": "system",
+   "state": "stored"
+  },
+  {
+   "id": "member",
+   "title": "Member",
+   "tier": 1,
+   "kind": "role",
+   "summary": "A user or an agent inside one organization, with one role there.",
+   "modules": [
+    "orgs"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "team",
+   "title": "Team",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "A group of members that carries its own settings.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "agent",
+   "title": "Agent",
+   "tier": 1,
+   "kind": "kind",
+   "summary": "A member of kind agent, with a supervisor and a review policy.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "project",
+   "title": "Project",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "Stage, person in charge, saved progress, client company and phases.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "subproject",
+   "title": "Sub-project",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A project has no parent or child projects.",
+   "modules": [],
+   "partOf": "project",
+   "state": "missing"
+  },
+  {
+   "id": "project-phase",
+   "title": "Project phase",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A named span with inclusive start and end dates in the project timeline.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "task",
+   "title": "Task",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A unit of work with an owner and an optional worker. May sit directly in the organization.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "subtask",
+   "title": "Subtask",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A task whose parent is another task.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "collection",
+   "title": "Collection of projects (initiative or portfolio)",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A nested collection of projects with progress and risk roll-ups.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "goal",
+   "title": "Goal",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "An outcome measured by a unit, starting value, target and current value.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "task-project",
+   "title": "Task in a further project",
+   "tier": 2,
+   "kind": "relator",
+   "summary": "A link that shows a task in a further project while its home project retains authority and cost.",
+   "modules": [],
+   "partOf": "task",
+   "state": "planned"
+  },
+  {
+   "id": "field-definition",
+   "title": "Field definition",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A named, typed field for tasks or projects.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "field-value",
+   "title": "Field value",
+   "tier": 2,
+   "kind": "attribute",
+   "summary": "The typed value of a field on a task or project.",
+   "modules": [],
+   "partOf": "task",
+   "state": "planned"
+  },
+  {
+   "id": "project-template",
+   "title": "Project template",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A reusable blueprint for phases, milestones, tasks, dependencies and fields.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "workflow-state",
+   "title": "Named state",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A named state for a team or project within one of the four fixed task statuses.",
+   "modules": [],
+   "partOf": "team",
+   "state": "planned"
+  },
+  {
+   "id": "task-review",
+   "title": "Review of a person's work",
+   "tier": 2,
+   "kind": "relator",
+   "summary": "A task owner's review request and the named reviewer's decision.",
+   "modules": [],
+   "partOf": "task",
+   "state": "planned"
+  },
+  {
+   "id": "intake-form",
+   "title": "Request form",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A form built from field definitions for signed-in submitters.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "intake-request",
+   "title": "Request",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A submission a team member can accept into a task or decline.",
+   "modules": [],
+   "partOf": "intake-form",
+   "state": "planned"
+  },
+  {
+   "id": "comment",
+   "title": "Comment",
+   "tier": 2,
+   "kind": "event",
+   "summary": "What someone said on a task.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "acceptance-criterion",
+   "title": "Acceptance criterion",
+   "tier": 2,
+   "kind": "kind",
+   "summary": "A task requirement that a human reviewer can check.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "time-entry",
+   "title": "Time entry",
+   "tier": 3,
+   "kind": "event",
+   "summary": "A person records minutes of work on a task for one workspace-local day.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "member-rate",
+   "title": "Hourly rate",
+   "tier": 2,
+   "kind": "attribute",
+   "summary": "An hourly rate in one currency, starting on a civil date.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "member",
+   "state": "stored"
+  },
+  {
+   "id": "run",
+   "title": "Run",
+   "tier": 3,
+   "kind": "event",
+   "summary": "One attempt by an agent to do a task.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "run_event",
+   "title": "Run event",
+   "tier": 3,
+   "kind": "event",
+   "summary": "A step the agent took, with its cost and duration.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "run",
+   "state": "stored"
+  },
+  {
+   "id": "deliverable",
+   "title": "Deliverable",
+   "tier": 3,
+   "kind": "output",
+   "summary": "What the run produced, kept for review.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "run",
+   "state": "stored"
+  },
+  {
+   "id": "review",
+   "title": "Review decision",
+   "tier": 3,
+   "kind": "event",
+   "summary": "A person's approval or request for changes, with the checklist.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "run",
+   "state": "stored"
+  },
+  {
+   "id": "grant",
+   "title": "Permission request",
+   "tier": 3,
+   "kind": "relator",
+   "summary": "An agent asks to use a capability; a person allows or denies it.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "run",
+   "state": "stored"
+  },
+  {
+   "id": "suggestion",
+   "title": "Suggestion",
+   "tier": 3,
+   "kind": "event",
+   "summary": "A change an agent proposes; a person applies or undoes it.",
+   "modules": [
+    "assistant"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "role",
+   "title": "Organization role",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "Admin, member or guest. The first input of every permission check.",
+   "modules": [
+    "orgs"
+   ],
+   "partOf": "member",
+   "state": "stored"
+  },
+  {
+   "id": "capability",
+   "title": "Capability",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "What an agent may do: allow, ask or deny, per kind of action.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "agent",
+   "state": "stored"
+  },
+  {
+   "id": "token",
+   "title": "Token",
+   "tier": 4,
+   "kind": "relator",
+   "summary": "How an outside client acts as an agent, with scopes per organization.",
+   "modules": [
+    "access"
+   ],
+   "partOf": "agent",
+   "state": "stored"
+  },
+  {
+   "id": "tool_call",
+   "title": "Tool call",
+   "tier": 4,
+   "kind": "event",
+   "summary": "One MCP call and how it ended.",
+   "modules": [
+    "access"
+   ],
+   "partOf": "token",
+   "state": "stored"
+  },
+  {
+   "id": "workflow-rule",
+   "title": "Rule on a change of state",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "An additional condition on a state transition.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "automation",
+   "title": "Automation",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "An audited trigger, condition and action run with the enabling person's authority.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "audit_record",
+   "title": "Audit record",
+   "tier": 4,
+   "kind": "event",
+   "summary": "Who did what to which thing. Also drives live refresh.",
+   "modules": [
+    "audit"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "plan-baseline",
+   "title": "Plan baseline",
+   "tier": 5,
+   "kind": "output",
+   "summary": "A saved snapshot of the project plan for variance comparison.",
+   "modules": [],
+   "partOf": "project",
+   "state": "planned"
+  },
+  {
+   "id": "cycle",
+   "title": "Cycle",
+   "tier": 5,
+   "kind": "kind",
+   "summary": "A dated team iteration with task membership and carry-over.",
+   "modules": [],
+   "partOf": "team",
+   "state": "planned"
+  },
+  {
+   "id": "appetite",
+   "title": "Appetite",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "A time budget in days for a project or phase, with scope marked for cuts.",
+   "modules": [],
+   "partOf": "project",
+   "state": "planned"
+  },
+  {
+   "id": "hill-point",
+   "title": "Hill position",
+   "tier": 5,
+   "kind": "event",
+   "summary": "A person's recorded position for a phase or parent task, with history.",
+   "modules": [],
+   "partOf": "project-phase",
+   "state": "planned"
+  },
+  {
+   "id": "member-capacity",
+   "title": "Capacity",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "The member's available hours per week.",
+   "modules": [],
+   "partOf": "member",
+   "state": "planned"
+  },
+  {
+   "id": "scenario",
+   "title": "Scenario",
+   "tier": 5,
+   "kind": "kind",
+   "summary": "An isolated set of plan changes compared with the live project plan.",
+   "modules": [],
+   "partOf": "project",
+   "state": "planned"
+  },
+  {
+   "id": "due_date",
+   "title": "Due date",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "The deadline, an instant.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "schedule_block",
+   "title": "Scheduled block",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "A time block on the calendar, with optional repeat.",
+   "modules": [
+    "calendar"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "plan",
+   "title": "Plan",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "A start day and a number of days. The bar on the Gantt.",
+   "modules": [
+    "planning"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "dependency",
+   "title": "Dependency",
+   "tier": 5,
+   "kind": "relator",
+   "summary": "This cannot start or finish before that.",
+   "modules": [
+    "planning"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "task_link",
+   "title": "Task link",
+   "tier": 5,
+   "kind": "relator",
+   "summary": "A related or duplicate connection between tasks.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "milestone",
+   "title": "Milestone",
+   "tier": 5,
+   "kind": "kind",
+   "summary": "A named date on a project.",
+   "modules": [
+    "planning"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "contract",
+   "title": "Contract",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "The agreed amount and currency.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "payment",
+   "title": "Payment",
+   "tier": 5,
+   "kind": "event",
+   "summary": "Money received. Append-only.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "project-budget",
+   "title": "Project budget",
+   "tier": 5,
+   "kind": "attribute",
+   "summary": "An amount in currency micros for comparison with actual costs.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "project-margin",
+   "title": "Project margin",
+   "tier": 5,
+   "kind": "view",
+   "summary": "Payments received minus actual costs in the same currency.",
+   "modules": [],
+   "partOf": "project",
+   "state": "view"
+  },
+  {
+   "id": "project_health_update",
+   "title": "Project health update",
+   "tier": 5,
+   "kind": "event",
+   "summary": "An append-only health statement from the project lead or an admin.",
+   "modules": [
+    "projects"
+   ],
+   "partOf": "project",
+   "state": "stored"
+  },
+  {
+   "id": "document",
+   "title": "Document",
+   "tier": 6,
+   "kind": "kind",
+   "summary": "Versioned Markdown in an organization or project, linked from tasks.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "company",
+   "title": "Company",
+   "tier": 6,
+   "kind": "kind",
+   "summary": "A client or partner.",
+   "modules": [
+    "crm"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "contact",
+   "title": "Contact",
+   "tier": 6,
+   "kind": "kind",
+   "summary": "A person outside the organization.",
+   "modules": [
+    "crm"
+   ],
+   "partOf": "company",
+   "state": "stored"
+  },
+  {
+   "id": "stakeholder",
+   "title": "Stakeholder role",
+   "tier": 6,
+   "kind": "role",
+   "summary": "What a contact is to a company, a project or a task.",
+   "modules": [
+    "crm"
+   ],
+   "partOf": "contact",
+   "state": "stored"
+  },
+  {
+   "id": "mind_node",
+   "title": "Mind-map node",
+   "tier": 6,
+   "kind": "kind",
+   "summary": "An idea on the mind map, with links to others.",
+   "modules": [
+    "mind"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "source",
+   "title": "Evidence source",
+   "tier": 6,
+   "kind": "kind",
+   "summary": "Where a mind-map node's claim comes from.",
+   "modules": [
+    "mind"
+   ],
+   "partOf": "mind_node",
+   "state": "stored"
+  },
+  {
+   "id": "label",
+   "title": "Label",
+   "tier": 6,
+   "kind": "attribute",
+   "summary": "Free tags on a task. Six of them name the sectors.",
+   "modules": [
+    "tasks"
+   ],
+   "partOf": "task",
+   "state": "stored"
+  },
+  {
+   "id": "inbox_item",
+   "title": "Inbox item",
+   "tier": 7,
+   "kind": "output",
+   "summary": "Something that needs a person: a mention, a blocked agent, a review.",
+   "modules": [
+    "inbox"
+   ],
+   "partOf": "member",
+   "state": "stored"
+  },
+  {
+   "id": "notification_setting",
+   "title": "Notification setting",
+   "tier": 7,
+   "kind": "attribute",
+   "summary": "What a person wants to be told, and when.",
+   "modules": [
+    "inbox"
+   ],
+   "partOf": "user",
+   "state": "stored"
+  },
+  {
+   "id": "digest",
+   "title": "Daily digest",
+   "tier": 7,
+   "kind": "output",
+   "summary": "A person's own daily summary.",
+   "modules": [
+    "inbox"
+   ],
+   "partOf": "member",
+   "state": "stored"
+  },
+  {
+   "id": "audience",
+   "title": "Audience",
+   "tier": 7,
+   "kind": "relator",
+   "summary": "Which recipients get the summary of which projects.",
+   "modules": [
+    "summaries"
+   ],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "summary",
+   "title": "Shareholder summary",
+   "tier": 7,
+   "kind": "output",
+   "summary": "A stored snapshot of project progress, as text and image.",
+   "modules": [
+    "summaries"
+   ],
+   "partOf": "audience",
+   "state": "stored"
+  },
+  {
+   "id": "share_link",
+   "title": "Share link",
+   "tier": 7,
+   "kind": "relator",
+   "summary": "An expiring link to one summary.",
+   "modules": [
+    "summaries"
+   ],
+   "partOf": "summary",
+   "state": "stored"
+  },
+  {
+   "id": "exported_image",
+   "title": "Exported image",
+   "tier": 7,
+   "kind": "output",
+   "summary": "A watermarked PNG of a view. Not stored; each export is audited.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "multi-timeline",
+   "title": "Timeline over several projects",
+   "tier": 8,
+   "kind": "view",
+   "summary": "A Gantt view computed from the projects the reader can see.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "workload",
+   "title": "Workload by week",
+   "tier": 8,
+   "kind": "view",
+   "summary": "Weekly load computed from planned tasks and logged time.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "board",
+   "title": "Board, list and Today",
+   "tier": 8,
+   "kind": "view",
+   "summary": "The same tasks, sorted and filtered.",
+   "modules": [],
+   "state": "view"
+  },
+  {
+   "id": "gantt",
+   "title": "Gantt model",
+   "tier": 8,
+   "kind": "view",
+   "summary": "Spans, critical path, forecast and risk, computed from plans and dependencies.",
+   "modules": [],
+   "state": "view"
+  },
+  {
+   "id": "completion",
+   "title": "Task completion and risk",
+   "tier": 8,
+   "kind": "view",
+   "summary": "Progress computed from leaf tasks; the project's risk level.",
+   "modules": [],
+   "state": "view"
+  },
+  {
+   "id": "relations_graph",
+   "title": "Relations graph",
+   "tier": 8,
+   "kind": "view",
+   "summary": "People, agents, tasks, projects, companies and contacts as one graph.",
+   "modules": [],
+   "state": "view"
+  },
+  {
+   "id": "sectors",
+   "title": "Sectors",
+   "tier": 8,
+   "kind": "view",
+   "summary": "Tasks regrouped by six labels.",
+   "modules": [],
+   "state": "view"
+  },
+  {
+   "id": "brief",
+   "title": "AI brief",
+   "tier": 8,
+   "kind": "view",
+   "summary": "A daily reading of risk, finance and what needs a person.",
+   "modules": [],
+   "state": "view"
+  }
+ ],
+ "flows": [
+  {
+   "id": "handoff",
+   "title": "A person hands work to an agent and approves it",
+   "steps": [
+    {
+     "lane": "Person",
+     "module": "tasks",
+     "title": "Task",
+     "text": "A person creates a task and sets an agent as worker."
+    },
+    {
+     "lane": "Agent",
+     "module": "agents",
+     "title": "Run",
+     "text": "The agent starts a run; events and deliverables are recorded."
+    },
+    {
+     "lane": "System",
+     "module": "access",
+     "title": "Permission",
+     "text": "Each step is checked against scopes and capabilities. An “ask” capability pauses the run."
+    },
+    {
+     "lane": "Person",
+     "module": "inbox",
+     "title": "Inbox",
+     "text": "The request, and later the finished work, reach the supervisor's inbox."
+    },
+    {
+     "lane": "Person",
+     "module": "agents",
+     "title": "Review",
+     "text": "The owner or supervisor approves or asks for changes in the review workspace."
+    },
+    {
+     "lane": "Person",
+     "module": "tasks",
+     "title": "Done",
+     "text": "Only a person moves the task to done."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "title": "A plan becomes a risk line and a report",
+   "steps": [
+    {
+     "lane": "Person",
+     "module": "tasks",
+     "title": "Tasks",
+     "text": "Status, due dates and subtasks."
+    },
+    {
+     "lane": "Person",
+     "module": "planning",
+     "title": "Plan",
+     "text": "Start, duration, milestones and dependencies; the model computes critical path, forecast and risk."
+    },
+    {
+     "lane": "System",
+     "module": "assistant",
+     "title": "Brief",
+     "text": "The AI brief reports risk and finance per project."
+    },
+    {
+     "lane": "System",
+     "module": "summaries",
+     "title": "Summary",
+     "text": "The shareholder summary reuses the same model."
+    },
+    {
+     "lane": "System",
+     "module": "export",
+     "title": "Image",
+     "text": "The timeline exports as a watermarked PNG."
+    }
+   ]
+  },
+  {
+   "id": "shareholder",
+   "title": "A project reaches a shareholder",
+   "steps": [
+    {
+     "lane": "Person",
+     "module": "projects",
+     "title": "Project",
+     "text": "Progress, stage, contract and payments are kept on the project."
+    },
+    {
+     "lane": "Person",
+     "module": "summaries",
+     "title": "Audience",
+     "text": "An admin creates an audience tag, adds recipients and tags projects."
+    },
+    {
+     "lane": "System",
+     "module": "summaries",
+     "title": "Snapshot",
+     "text": "At each recipient's delivery time the worker stores a snapshot with a content hash."
+    },
+    {
+     "lane": "System",
+     "module": "export",
+     "title": "Render",
+     "text": "Text in core, PNG from the Rust renderer, both watermarked."
+    },
+    {
+     "lane": "Person",
+     "module": "identity",
+     "title": "Read",
+     "text": "The recipient signs in to read it, or an admin shares an expiring link."
+    }
+   ]
+  },
+  {
+   "id": "connect",
+   "title": "An outside agent gets access",
+   "steps": [
+    {
+     "lane": "Agent",
+     "module": "access",
+     "title": "Connect",
+     "text": "The agent's client opens the OAuth flow at /mcp."
+    },
+    {
+     "lane": "Person",
+     "module": "orgs",
+     "title": "Role cap",
+     "text": "An admin approves scopes, never above their own role in that organization."
+    },
+    {
+     "lane": "System",
+     "module": "access",
+     "title": "Token",
+     "text": "The token is tied to one agent member, with grants per organization."
+    },
+    {
+     "lane": "Agent",
+     "module": "tasks",
+     "title": "Call",
+     "text": "Each tool call runs as that member through the same rules as a person."
+    },
+    {
+     "lane": "System",
+     "module": "audit",
+     "title": "Record",
+     "text": "The call is logged and the write is audited."
+    }
+   ]
+  },
+  {
+   "id": "refresh",
+   "title": "A change appears on another screen",
+   "steps": [
+    {
+     "lane": "Person",
+     "module": "tasks",
+     "title": "Write",
+     "text": "REST or MCP calls core inside one transaction."
+    },
+    {
+     "lane": "System",
+     "module": "kernel",
+     "title": "Core",
+     "text": "The mutation helper applies the rule and the version check."
+    },
+    {
+     "lane": "System",
+     "module": "audit",
+     "title": "Audit",
+     "text": "A trigger writes the activity row and sends a notification with ids only."
+    },
+    {
+     "lane": "System",
+     "module": "audit",
+     "title": "Socket",
+     "text": "The API forwards it to that organization's open browsers, which refetch what changed."
+    }
+   ]
+  }
+ ]
+}

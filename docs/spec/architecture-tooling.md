@@ -9,6 +9,7 @@ Status: implemented on main.
 | Role | Can |
 | --- | --- |
 | Developer | Regenerate and inspect the architecture model |
+| System administrator | Open the audit panel on any page of the app |
 
 ## Requirements
 
@@ -71,14 +72,37 @@ Status: implemented on main.
   when a catalog function has no mark, when a partial mark has no note, or
   when the committed table is stale. The table states what the reading
   material says about other products; it does not claim to have tested them.
-- TT-9.5 The model describes the code; it grants nothing and no runtime reads
-  it. A sub-project level and a level above the organization appear in
+- TT-9.12 `pnpm arch:map` shall also write
+  `apps/web/src/lib/audit-map.generated.json` from the same inventory: every
+  module with its lane, functions and the roles that may use them, pages,
+  screens, tables, route and tool counts, specifications and the modules it
+  reads from and is read by; every ontology concept with its tier, kind,
+  state and owning modules; and every flow. Audit mode shall be off until a system
+  administrator commands it, on any signed-in page, with the search command
+  "Audit mode" or Ctrl/Cmd+Shift+A; nobody else is offered the command or
+  has a listener for it, and the same command turns it off. While on, the
+  panel folds to an edge tab and unfolds, Escape folds it, its close button
+  ends audit mode, and the mode lasts for the browser tab. Unfolded,
+  it shall name the current page's route and owning module and show four
+  tabs: the module's functions, connections and where it lives; all modules
+  by lane; the ontology by tier; and the flows. The current module, the
+  modules it reads from and the modules that read it shall be marked in each
+  tab, and any module may be inspected without leaving the page. The panel's
+  code shall load only for a system administrator, and `/admin/audit-map`
+  shall answer 404 with no body to anyone else, both in the proxy and in the
+  route. The unit tests shall fail when the committed map is stale, when a
+  page maps to the wrong module, or when the route serves a person who is
+  not a system administrator.
+- TT-9.5 The model describes the code; it grants nothing. The only runtime
+  reader is the audit panel (TT-9.12), which displays a generated snapshot to
+  system administrators and decides no access. A sub-project level and a level above the organization appear in
   `domain.c4` marked `not_modelled` until the owner decides them.
 
 ## Acceptance
 
 | Requirement | Evidence |
 | --- | --- |
+| TT-9.12 | apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, 404 for members, guests and signed-out readers); scripts/architecture/architecture.test.ts (map is current, route behind the proxy, command offered only to system administrators); e2e/audit-panel.spec.ts (member versus system administrator, in three locales) ([milestone 206](../milestones/206-admin-audit-panel.md)) |
 | TT-9 | scripts/architecture/architecture.test.ts (including route ownership); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
 
 ## Sources
