@@ -17,6 +17,4 @@ serde_json.workspace = true
 thiserror.workspace = true
 taff-contract = { path = "../taff-contract", default-features = false }
 taff-domain = { path = "../taff-domain" }
-
-[dev-dependencies]
 tokio.workspace = true

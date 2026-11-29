@@ -284,11 +284,17 @@ test("an admin tags, previews, shares and revokes a shareholder summary", async 
       .getByTestId("summary-share-row")
       .filter({ has: page.getByTestId("summary-share-revoke") });
     await row.getByTestId("summary-share-revoke").click();
+    const revoked = page.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        new URL(response.url()).pathname.startsWith("/api/summary-shares/"),
+    );
     await page.getByTestId("summary-share-revoke-confirm").click();
     await expect(page.getByTestId("summary-share-row")).toHaveAttribute(
       "data-status",
       "revoked",
     );
+    expect((await revoked).status()).toBe(200);
     await outside.reload();
     await expect(outside.getByTestId("share-unavailable")).toContainText(
       messages.en.summary.unavailableTitle,

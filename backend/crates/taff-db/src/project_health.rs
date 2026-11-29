@@ -89,7 +89,7 @@ impl Db {
         project_id: Uuid,
         before: Option<Uuid>,
     ) -> Result<ProjectHealthPage> {
-        let mut transaction = self.pool.begin().await.map_err(database)?;
+        let mut transaction = self.begin().await?;
         let (workspace, _) =
             require_project(&mut transaction, user_id, project_id, Action::WorkspaceRead).await?;
         let rows = sqlx::query_as!(

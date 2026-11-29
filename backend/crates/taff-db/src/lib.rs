@@ -33,13 +33,25 @@ pub struct Db {
 }
 
 impl Db {
-    async fn read_snapshot(&self) -> Result<Transaction<'_, Postgres>> {
-        let mut tx = self.pool.begin().await.map_err(write::database_error)?;
-        sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            .execute(&mut *tx)
+    async fn read_snapshot(&self) -> Result<Transaction<'static, Postgres>> {
+        self.start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
             .await
-            .map_err(write::database_error)?;
-        Ok(tx)
+    }
+
+    async fn begin(&self) -> Result<Transaction<'static, Postgres>> {
+        self.start_transaction("BEGIN").await
+    }
+
+    async fn start_transaction(
+        &self,
+        statement: &'static str,
+    ) -> Result<Transaction<'static, Postgres>> {
+        let pool = self.pool.clone();
+        // Let SQLx finish BEGIN so cancellation always drops a tracked transaction.
+        tokio::spawn(async move { pool.begin_with(statement).await })
+            .await
+            .map_err(|error| CoreError::Other(error.into()))?
+            .map_err(write::database_error)
     }
 
     /// Connects with a bounded pool and an independent 20 s read deadline.
