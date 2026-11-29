@@ -8,6 +8,13 @@
 - Docs only: `docs/benchmark/` keeps research on other project-management products as reading material, and a generated table of 86 functions by group and category with whether Taff has each today (48 yes, 8 partly, 30 no).
 - Decided (owner, 2026-11-15; ADR 0032): from v0.2.27 new backend behaviour is written in Rust and the TypeScript backend takes fixes only. The plan is `docs/plans/0001-rust-backend-port.md`.
 
+## v0.2.30 — Gantt phase editing
+
+- Archived project phases stay visible, with editing disabled.
+- Click or tap a phase bar to edit it. A touch starting on the bar can scroll the Gantt.
+- Cancelling a Rust API request during transaction startup leaves the database connection ready for the next request.
+- The architecture map places member routes under Organizations and member rates under Tasks.
+
 ## v0.2.29 — Rust timeline reads and project phases
 
 - Timeline, milestone and payment reads now use the Rust API. Existing milestone and payment writes continue through Node.
