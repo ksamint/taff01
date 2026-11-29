@@ -3291,3 +3291,16 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
   read-only live acceptance. v0.2.29 remains the rollback source.
 - The private receipt and independent lock probe capture checks 7–8 after
   this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
+
+### Rust Gantt exports v0.2.31 checkpoint
+
+- Source `8bac44f44dd69afbf7fb1e667a18aa7427d99e25`, tree
+  `4cbcc7612da672b237c4ed405e8302e743122c43`. The [release source PR](https://github.com/ksamint/taff01/pull/152)
+  records the exact full local check. The annotated tag resolves to its source.
+- The [milestone](milestones/191-v0.2.31.md) records session renewal, Gantt
+  image parity and the local Caddy rehearsal. The
+  [deploy report](../deploy/reports/20261129T045503Z-4cbcc7612da6.md) records
+  the receiver checksum, scoped matcher reload, journal 50 and live
+  acceptance. v0.2.30 remains the rollback source.
+- The private receipt and independent lock probe capture checks 7–8 after
+  this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).

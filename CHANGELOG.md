@@ -8,6 +8,11 @@
 - Docs only: `docs/benchmark/` keeps research on other project-management products as reading material, and a generated table of 86 functions by group and category with whether Taff has each today (48 yes, 8 partly, 30 no).
 - Decided (owner, 2026-11-15; ADR 0032): from v0.2.27 new backend behaviour is written in Rust and the TypeScript backend takes fixes only. The plan is `docs/plans/0001-rust-backend-port.md`.
 
+## v0.2.31 — Gantt image exports
+
+- Gantt images render in Rust and include project phases in their saved order.
+- A Gantt-only visit renews an aged browser session through the existing Me request.
+
 ## v0.2.30 — Gantt phase editing
 
 - Archived project phases stay visible, with editing disabled.
