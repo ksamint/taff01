@@ -1,10 +1,11 @@
 # 0004 · Agent queue: close function-map gaps, new backend in Rust
 
-- **Status:** F, R and N1–N8 are done and in production as v0.2.29
-  ([milestone 184](../milestones/184-v0.2.29.md)). Open: release v0.2.30 and
-  the queue under "Decisions of 2026-11-28" below. The agent goal is
-  [v0.2.27](../agent-goal-v0.2.27-function-map-in-rust.md); it holds the
-  prompt, the design per task, and the execution mode.
+- **Status:** Both queues shipped. F, R and N1–N8 reached production in
+  [v0.2.29](../milestones/184-v0.2.29.md). The November 28 queue finished
+  with [v0.2.33](../milestones/198-v0.2.33.md). The agent goals
+  [v0.2.27](../agent-goal-v0.2.27-function-map-in-rust.md) and
+  [v0.2.30 to v0.2.33](../agent-goal-v0.2.30-agent-reads-and-export.md)
+  hold the designs and execution mode.
 - **Who executes:** the local dev agent on the operator machine. The planner
   (Claude) updates this file on a branch, and the agent adopts it in its own PRs.
 - **Reads first:** `AGENTS.md`, [plan 0001](0001-rust-backend-port.md),
@@ -119,9 +120,9 @@ to dev with no gate to complete current pr and plan". PR 114 is closed;
 The agent goal is
 [v0.2.30 to v0.2.33](../agent-goal-v0.2.30-agent-reads-and-export.md). It
 holds the prompt, the design per task and the stops. The execution mode of
-the v0.2.27 goal continues: no decision stops, fast checks per PR, one full
-`pnpm check` per release head. Production stays on v0.2.29 until the owner
-pastes that prompt.
+the v0.2.27 goal continued for this queue with fast checks per PR and one
+passing full `pnpm check` on each release head. The owner started the queue
+by pasting the goal prompt.
 
 | ID | Task | Language | Acceptance | Release |
 | --- | --- | --- | --- | --- |

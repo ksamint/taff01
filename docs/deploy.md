@@ -3317,3 +3317,16 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
   live acceptance. v0.2.31 remains the rollback source.
 - The private receipt and independent lock probe capture checks 7–8 after
   this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
+
+### Scoped agent reads and phased Gantt v0.2.33 checkpoint
+
+- Source `44206e225e033e031df691b14b162a6167d61ef9`, tree
+  `10d2b4636917115e569acee0422adbd61f62d698`. The [source PR](https://github.com/ksamint/taff01/pull/159)
+  records the exact full local check. The annotated tag resolves to this
+  source.
+- The [milestone](milestones/198-v0.2.33.md) records the four Rust reads and
+  agent Gantt export. The [deploy report](../deploy/reports/20261129T082951Z-10d2b4636917.md)
+  records receiver checksums, the unchanged journal and live acceptance.
+  v0.2.32 remains the rollback source.
+- The private receipt and independent lock probe capture checks 7–8 after
+  this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).

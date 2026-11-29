@@ -1,6 +1,7 @@
 # v0.2.30 to v0.2.33 — Ship the review fix, export and agent reads in Rust
 
-Status: open. Production is v0.2.29 `90062e4` ([milestone 184](milestones/184-v0.2.29.md)).
+Status: complete. The queue reached production with v0.2.33 `44206e2`
+([milestone 198](milestones/198-v0.2.33.md)).
 Plan: [0004](plans/0004-function-map-gaps-in-rust.md), "Decisions of
 2026-11-28", which holds the task table. This file is the prompt and the
 design for each task. Source of the tasks: the planner's review of `main` at

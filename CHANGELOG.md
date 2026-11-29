@@ -8,6 +8,11 @@
 - Docs only: `docs/benchmark/` keeps research on other project-management products as reading material, and a generated table of 86 functions by group and category with whether Taff has each today (48 yes, 8 partly, 30 no).
 - Decided (owner, 2026-11-15; ADR 0032): from v0.2.27 new backend behaviour is written in Rust and the TypeScript backend takes fixes only. The plan is `docs/plans/0001-rust-backend-port.md`.
 
+## v0.2.33 — Scoped agent reads and phased Gantt exports
+
+- Four new MCP tools read task criteria, task links, project phases and project health updates through Rust. The catalog now has 42 tools.
+- Agent Gantt images include saved project phases and retain their existing read scopes, watermark, quota and export audit.
+
 ## v0.2.32 — Rust MCP front
 
 - MCP requests pass through Rust to the existing Node handlers. Node still authenticates, applies limits and records calls.
