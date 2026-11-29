@@ -1768,5 +1768,74 @@
     "noMindNodes": "This workspace has no mind map nodes.",
     "moreNodes": "+{{count}} more nodes",
     "moreEdges": "+{{count}} more edges"
+  },
+  "auditPanel": {
+    "short": "Audit",
+    "open": "Open audit mode",
+    "title": "Audit mode",
+    "adminOnly": "Visible to system administrators only. Reads the architecture model; changes nothing.",
+    "fold": "Fold the audit panel",
+    "thisPage": "This page",
+    "noModule": "No module owns this page.",
+    "inspecting": "Inspecting {{module}}",
+    "backToPage": "Back to this page",
+    "tabs": {
+      "page": "Page",
+      "modules": "Modules",
+      "ontology": "Ontology",
+      "flows": "Flows"
+    },
+    "marks": {
+      "current": "This module",
+      "uses": "Reads from",
+      "usedBy": "Read by"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Member",
+      "guest": "Guest",
+      "agent": "Agent"
+    },
+    "roleShort": {
+      "admin": "A",
+      "member": "M",
+      "guest": "G",
+      "agent": "Ag"
+    },
+    "functions": "Functions",
+    "noFunctions": "No permission action belongs to this module.",
+    "functionCount_one": "{{count}} function",
+    "functionCount_other": "{{count}} functions",
+    "connections": "Connections",
+    "surface": "Where it lives",
+    "pages": "Screens",
+    "tables": "Tables",
+    "interfaces": "Interfaces",
+    "interfaceCounts": "{{routes}} REST routes, {{tools}} MCP tools",
+    "specs": "Specifications",
+    "none": "None",
+    "inspect": "Inspect",
+    "takesPart": "This module takes part",
+    "counts": "{{modules}} modules · {{functions}} functions · {{things}} concepts · {{flows}} flows · {{pages}} pages",
+    "kinds": {
+      "kind": "kind",
+      "role": "role",
+      "relator": "relator",
+      "event": "event",
+      "attribute": "attribute",
+      "rule": "rule",
+      "output": "output",
+      "view": "view"
+    },
+    "states": {
+      "planned": "planned",
+      "missing": "not modelled",
+      "view": "computed"
+    },
+    "lanes": {
+      "Person": "Person",
+      "Agent": "Agent",
+      "System": "System"
+    }
   }
 }

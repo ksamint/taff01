@@ -65,6 +65,11 @@ const NotificationAlerts = dynamic(
     import("./notification-alerts").then((module) => module.NotificationAlerts),
   { ssr: false },
 );
+// Only a system administrator downloads the audit panel (TT-9.12).
+const AuditPanel = dynamic(
+  () => import("./audit-panel").then((module) => module.AuditPanel),
+  { ssr: false },
+);
 const Sidebar = dynamic(
   () => import("./sidebar").then((module) => module.Sidebar),
   { loading: () => null },
@@ -473,6 +478,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
               <Plus size={22} aria-hidden="true" />
             </Button>
           )}
+          {confirmed && me.data.user.systemAdmin === true && <AuditPanel />}
         </WorkspaceContext.Provider>
       ) : (
         <main className="loading">{t("noWorkspace")}</main>
