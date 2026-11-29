@@ -41,7 +41,8 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
 
 ### Browser realtime refresh (RT-3)
 
-- RT-3.1 When matching workspace or user events arrive during a refresh, the browser shall coalesce them into a trailing refresh instead of starting another concurrent batch of reads. Existing active reads shall be joined, with a later refresh to avoid retaining data read before the change.
+- RT-3.1 When matching workspace or user events arrive, the browser shall refresh each query family without starting a second concurrent read of the same query. A read already in flight shall be joined and read once more after it settles, so data read before the change is not retained. Each query is tracked on its own: a slow read (such as the cross-organization brief in a large organization) shall not delay the refresh of any other query.
+- RT-3.4 In an organization with 2,000 tasks, a task created in one browser shall appear in another signed-in browser on Today within one second (`e2e/realtime.spec.ts`).
 - RT-3.2 When an optimistic mutation is pending, ordinary event refreshes shall wait until it settles. Socket authentication revocation shall immediately clear session data and revalidate Me, independently of pending writes or ordinary refreshes.
 - RT-3.3 On the first socket open, even during a pending mutation, the browser shall revalidate Me and mark other query families stale without queuing their reads or discarding a pending ordinary change. Reconnection shall refresh the families; stopping the connection shall prevent queued trailing refreshes and stale socket callbacks.
 
@@ -86,6 +87,7 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
 | RT-2.5 | Dockerfiles; non-root image smoke; release closeout |
 | RT-2.6 | Rust transaction startup cancellation rehearsal; project health, margin and timeline browser cases |
 | RT-3 | apps/web/src/lib/realtime.test.ts: actual QueryObserver burst, independent read, trailing freshness, mutation, cleanup and immediate revocation cases; existing routing/first-open/reconnect cases |
+| RT-3.1, RT-3.4 | apps/web/src/lib/realtime.test.ts ("refreshes other families at once while one slow read is still in flight"); e2e/realtime.spec.ts against 2,000 tasks ([milestone 208](../milestones/208-realtime-large-orgs.md)) |
 | RT-4.1–4.3 | `backend/crates/taff-api/tests/session_parity.rs` and the local port rehearsal |
 | RT-4.4 | `e2e/ssr-session.spec.ts`, aged session opened directly on the Gantt |
 
