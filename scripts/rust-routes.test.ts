@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, it } from "vitest";
+import {
+  isRustPath,
+  RUST_PATH_PREFIXES,
+  rustRewrites,
+} from "../apps/web/rust-routes.ts";
+import { repoRoot, routes } from "./architecture/inventory.ts";
+import { rustApiEnv } from "./rust-api.ts";
+
+// Spec docs/spec/tooling.md TT-12: local dev, e2e and the release stack send
+// the Rust-only paths to the Rust API, as deploy/Caddyfile does.
+const caddy = readFileSync(path.join(repoRoot, "deploy/Caddyfile"), "utf8");
+
+/** Plain path matchers of every Caddy handle that proxies to api-rs. */
+function caddyRustPaths(): string[] {
+  const named = new Map<string, string[]>();
+  for (const [, name, paths] of caddy.matchAll(/^\s*@(\w+) path (.+)$/gm))
+    named.set(name!, paths!.trim().split(/\s+/));
+  const found: string[] = [];
+  for (const [, matcher, body] of caddy.matchAll(
+    /^\s*handle (\S+) \{\n([^}]*)\}/gm,
+  )) {
+    if (!body!.includes("reverse_proxy api-rs:")) continue;
+    if (matcher!.startsWith("@"))
+      found.push(...(named.get(matcher!.slice(1)) ?? []));
+    else found.push(matcher!);
+  }
+  return found.map((value) => value.replace(/\/\*$/, ""));
+}
+
+it("covers every plain /api path Caddy sends to the Rust API", () => {
+  const paths = caddyRustPaths().filter((value) => value.startsWith("/api/"));
+  expect(paths.length).toBeGreaterThan(0);
+  for (const value of paths) expect(isRustPath(value), value).toBe(true);
+  // No stale entry: every prefix is one Caddy really sends to api-rs.
+  for (const prefix of RUST_PATH_PREFIXES)
+    expect(
+      paths.some((value) => value === prefix || value.startsWith(`${prefix}/`)),
+      prefix,
+    ).toBe(true);
+});
+
+it("covers every route only the Rust API declares", () => {
+  const normalize = (value: string) => value.replace(/\{\*?(\w+)\}/g, ":$1");
+  const all = routes();
+  const node = new Set(
+    all
+      .filter((route) => !route.file.startsWith("backend/"))
+      .map((route) => `${route.method} ${route.path}`),
+  );
+  const rustOnly = all
+    .filter((route) => route.file.startsWith("backend/"))
+    .map((route) => ({ ...route, path: normalize(route.path) }))
+    .filter((route) => !node.has(`${route.method} ${route.path}`))
+    // /mcp stays on Node locally; Caddy's /mcp front is tested by mcp:smoke.
+    .filter((route) => route.path.startsWith("/api/"));
+  expect(rustOnly.length).toBeGreaterThan(0);
+  for (const route of rustOnly)
+    expect(isRustPath(route.path), `${route.method} ${route.path}`).toBe(true);
+});
+
+it("rewrites the Rust-only paths only when a Rust API is configured", () => {
+  expect(rustRewrites(undefined)).toEqual([]);
+  const rewrites = rustRewrites("http://127.0.0.1:3003/");
+  expect(rewrites).toContainEqual({
+    source: "/api/project-phases",
+    destination: "http://127.0.0.1:3003/api/project-phases",
+  });
+  expect(rewrites).toContainEqual({
+    source: "/api/costs/:path+",
+    destination: "http://127.0.0.1:3003/api/costs/:path+",
+  });
+  expect(isRustPath("/api/projects")).toBe(false);
+  expect(isRustPath("/api/costsheet")).toBe(false);
+});
+
+it("runs the Rust API on loopback only", () => {
+  expect(rustApiEnv("http://127.0.0.1:3003", "http://127.0.0.1:3001/")).toEqual(
+    {
+      API_RS_HOST: "127.0.0.1",
+      API_RS_PORT: "3003",
+      MCP_UPSTREAM_URL: "http://127.0.0.1:3001",
+    },
+  );
+  expect(() =>
+    rustApiEnv("http://10.0.0.5:3003", "http://127.0.0.1:3001"),
+  ).toThrow();
+});

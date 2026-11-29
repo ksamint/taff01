@@ -1,4 +1,8 @@
 import { spawn } from "node:child_process";
+import path from "node:path";
+import { rustApiEnv, rustApiRun } from "./rust-api.ts";
+
+const backendDir = path.resolve(import.meta.dirname, "../backend");
 
 const children = ["@taff/web", "@taff/api", "@taff/worker"].map((name) =>
   spawn("pnpm", ["--filter", name, "dev"], {
@@ -7,6 +11,23 @@ const children = ["@taff/web", "@taff/api", "@taff/worker"].map((name) =>
     detached: process.platform !== "win32",
   }),
 );
+// The Rust API serves the paths in apps/web/rust-routes.ts, as in production.
+const rustUrl = process.env.API_RS_INTERNAL_URL;
+if (rustUrl)
+  children.push(
+    spawn("cargo", rustApiRun, {
+      cwd: backendDir,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        ...rustApiEnv(
+          rustUrl,
+          process.env.API_INTERNAL_URL ?? "http://127.0.0.1:3001",
+        ),
+      },
+      detached: process.platform !== "win32",
+    }),
+  );
 let stopping = false;
 function stop(code: number) {
   if (stopping) return;

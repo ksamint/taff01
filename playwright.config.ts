@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
+import { definedEnv, rustApiEnv, rustApiRun } from "./scripts/rust-api";
 
 // Offline emulation and routing reach service-worker fetches only with this
 // flag; without it the offline shell test sees the worker fetch the real page.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ??= "1";
 const apiUrl = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:3001";
 const reuseExistingServer = !process.env.CI;
+// The Rust API serves the paths in apps/web/rust-routes.ts, as in production.
+const rustUrl = process.env.API_RS_INTERNAL_URL;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -44,5 +47,19 @@ export default defineConfig({
       reuseExistingServer,
       timeout: 120_000,
     },
+    ...(rustUrl
+      ? [
+          {
+            command: `cargo ${rustApiRun.join(" ")}`,
+            // Relative to this config file.
+            cwd: "backend",
+            env: definedEnv(rustApiEnv(rustUrl, apiUrl)),
+            url: `${rustUrl}/api/health`,
+            reuseExistingServer,
+            // A cold release build of the Rust API takes several minutes.
+            timeout: 900_000,
+          },
+        ]
+      : []),
   ],
 });

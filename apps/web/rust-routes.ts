@@ -1,0 +1,32 @@
+// REST paths that only the Rust API serves (ADR 0032). In production
+// deploy/Caddyfile sends them to api-rs. Local dev, e2e and the release stack
+// send them to API_RS_INTERNAL_URL through these rewrites, so a browser sees
+// the same split as in production. scripts/rust-routes.test.ts keeps this list
+// in step with the Caddyfile and with the routes the Rust API declares.
+export const RUST_PATH_PREFIXES = [
+  "/api/costs",
+  "/api/member-rates",
+  "/api/project-phases",
+  "/api/project-updates",
+  "/api/task-criteria",
+  "/api/task-links",
+  "/api/time-entries",
+] as const;
+
+export function isRustPath(pathname: string): boolean {
+  return RUST_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+/** Next rewrites for the Rust-only paths; none without a Rust API origin. */
+export function rustRewrites(
+  origin: string | undefined,
+): { source: string; destination: string }[] {
+  if (!origin) return [];
+  const base = new URL(origin).origin;
+  return RUST_PATH_PREFIXES.flatMap((prefix) => [
+    { source: prefix, destination: `${base}${prefix}` },
+    { source: `${prefix}/:path+`, destination: `${base}${prefix}/:path+` },
+  ]);
+}

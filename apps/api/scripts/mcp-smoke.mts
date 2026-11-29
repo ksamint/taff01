@@ -146,7 +146,9 @@ if (
   const catalog = process.env.MCP_CATALOG ?? "front";
   if (catalog !== "front" && catalog !== "node")
     throw new Error("MCP_CATALOG must be front or node");
-  const mcpOrigin = process.env.MCP_INTERNAL_URL;
+  // The front catalog is the Rust API's /mcp; the release stack runs it locally.
+  const mcpOrigin =
+    process.env.MCP_INTERNAL_URL ?? process.env.API_RS_INTERNAL_URL;
   let failures = 0;
   await runMcpSmoke(
     {
