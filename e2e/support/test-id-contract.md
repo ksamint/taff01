@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (516 distinct, 2408 uses)
+## Test ids (522 distinct, 2421 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -70,6 +70,16 @@ several do). “Also rendered by” lists the other files.
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `share-page` | 1 |  | summaries.spec.ts |
+
+### audit-panel.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `audit-close` | 1 |  | audit-panel.spec.ts |
+| `audit-fold` | 1 |  | audit-panel.spec.ts |
+| `audit-folded` | 3 |  | audit-panel.spec.ts |
+| `audit-panel` | 3 |  | audit-panel.spec.ts |
+| `audit-unfold` | 1 |  | audit-panel.spec.ts |
 
 ### audit-view.tsx
 
@@ -628,7 +638,8 @@ several do). “Also rendered by” lists the other files.
 
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
-| `search-input` | 12 |  | live/release/checklist.spec.ts, planning.spec.ts, release/checklist.spec.ts, search-hint.spec.ts, summaries.spec.ts, ui-v2.spec.ts |
+| `search-command-audit` | 2 |  | audit-panel.spec.ts |
+| `search-input` | 13 |  | audit-panel.spec.ts, live/release/checklist.spec.ts, planning.spec.ts, release/checklist.spec.ts, search-hint.spec.ts, summaries.spec.ts, ui-v2.spec.ts |
 | `search-result` | 5 |  | live/release/checklist.spec.ts, planning.spec.ts, release/checklist.spec.ts |
 | `search-setting` | 2 |  | planning.spec.ts, summaries.spec.ts |
 | `search-type-comment` | 1 |  | planning.spec.ts |
@@ -810,7 +821,7 @@ several do). “Also rendered by” lists the other files.
 | `assignment-select` | 7 |  | accessibility.spec.ts, today.spec.ts |
 | `task-card` | 17 |  | accessibility.spec.ts, agent-creation.spec.ts, live/release/checklist.spec.ts, operation-templates.spec.ts, release/checklist.spec.ts, ssr-session.spec.ts, today.spec.ts, ui-v2.spec.ts |
 | `today-agent-work` | 1 |  | today.spec.ts |
-| `today-heading` | 71 |  | agent-review.spec.ts, audit.spec.ts, brief.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, mcp.spec.ts, mind.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, persistence.spec.ts, planning.spec.ts, project-finance.spec.ts, project-profile.spec.ts, realtime.spec.ts, release/checklist.spec.ts, release/support.ts, scripts/perf-lcp.mts, sms-auth.spec.ts, ssr-session.spec.ts, summaries.spec.ts, support/account.ts, support/demo-session.ts, timeline.spec.ts, today.spec.ts, username-auth.spec.ts |
+| `today-heading` | 72 |  | agent-review.spec.ts, audit-panel.spec.ts, audit.spec.ts, brief.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, mcp.spec.ts, mind.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, persistence.spec.ts, planning.spec.ts, project-finance.spec.ts, project-profile.spec.ts, realtime.spec.ts, release/checklist.spec.ts, release/support.ts, scripts/perf-lcp.mts, sms-auth.spec.ts, ssr-session.spec.ts, summaries.spec.ts, support/account.ts, support/demo-session.ts, timeline.spec.ts, today.spec.ts, username-auth.spec.ts |
 | `today-needs-item` | 1 |  | ui-v2.spec.ts |
 | `today-undated` | 5 |  | accessibility.spec.ts, operation-templates.spec.ts, support/tasks.ts, today.spec.ts, ui-v2.spec.ts |
 
@@ -1196,6 +1207,7 @@ read (`data-event-id`, `data-date`).
 | `a[href="/me"]:visible` | 1 | support/preferences.ts |
 | `a[href="/tasks/*"]` | 2 | access.spec.ts, accessibility.spec.ts |
 | `aside.sidebar` | 6 | today.spec.ts, ui-v2.spec.ts |
+| `body[data-audit-mode]` | 3 | audit-panel.spec.ts |
 | `dd[data-status="rate_limited"]` | 2 | live/release/checklist.spec.ts, release/checklist.spec.ts |
 | `dialog.confirm-dialog` | 7 | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `dialog.task-detail-sheet` | 2 | calendar.spec.ts, planning.spec.ts |
