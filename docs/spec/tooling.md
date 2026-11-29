@@ -158,6 +158,18 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   write status and shape with generated identifiers masked. Each route family
   needs a zero-diff fixture replay before proxy cutover.
 
+### Rust routes in the local stack (TT-12)
+
+- TT-12.1 When `API_RS_INTERNAL_URL` is set, `pnpm dev`, `pnpm e2e` and the
+  release stack shall run the Rust API (`taff-api`) on that loopback origin,
+  and the web app shall send it the paths in `apps/web/rust-routes.ts`, as
+  `deploy/Caddyfile` sends them to api-rs in production. Without it the
+  rewrites are unchanged. `pnpm mcp:smoke` shall use it as the MCP front when
+  `MCP_INTERNAL_URL` is unset.
+- TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
+  api-rs, or a route only the Rust API declares, is missing from that list, or
+  when the list names a path Caddy does not send to api-rs.
+
 ## Non-functional
 
 - No new dependency name; web declares the same esbuild version already used
@@ -173,6 +185,7 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 
 | Requirement | Evidence |
 | --- | --- |
+| TT-12 | `scripts/rust-routes.test.ts`; `e2e/timeline.spec.ts` and `e2e/optimistic-m4.spec.ts` against the local Rust API ([milestone 207](../milestones/207-local-rust-routes.md)) |
 | TT-8 | `pnpm perf:budget`, `e2e/font-loading.spec.ts`, `scripts/ui/fonts.test.ts` |
 | TT-11 | `scripts/replay/replay.test.ts`, `scripts/replay/mcp-wire.test.ts` and [MCP smoke replay](../../scripts/replay/README.md#mcp-smoke-parity) |
 | TT-10 | `apps/api/scripts/rest-contracts.test.ts`, `apps/api/src/mcp-tool-args.test.ts`, and `backend/crates/taff-contract/tests/round_trip.rs` |

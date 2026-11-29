@@ -3111,6 +3111,14 @@
     }
    },
    {
+    "id": "requirement:TT-12",
+    "type": "requirement",
+    "title": "TT-12 Rust routes in the local stack",
+    "attrs": {
+     "statements": 2
+    }
+   },
+   {
     "id": "flow:handoff",
     "type": "flow",
     "title": "A person hands work to an agent and approves it"
@@ -12166,6 +12174,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "product:taff",
+    "to": "requirement:TT-12",
+    "type": "must_satisfy"
+   },
+   {
     "from": "requirement:PF-1",
     "to": "spec:project-finance.md",
     "type": "stated_in"
@@ -12632,6 +12645,11 @@
    },
    {
     "from": "requirement:TT-11",
+    "to": "spec:tooling.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:TT-12",
     "to": "spec:tooling.md",
     "type": "stated_in"
    },

@@ -26,6 +26,7 @@ import {
 } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
+import { rustApiBinary, rustApiBuild, rustApiEnv } from "./rust-api.ts";
 
 const args = new Set(process.argv.slice(2));
 const root = resolve(import.meta.dirname, "..");
@@ -62,6 +63,16 @@ if (!rewrites.includes(`${apiUrl}/mcp`))
   throw new Error(
     `The web build rewrites /api and /mcp to another API; rebuild with API_INTERNAL_URL=${apiUrl} (--build)`,
   );
+// The Rust API serves apps/web/rust-routes.ts paths, as api-rs does behind Caddy.
+const rustUrl = process.env.API_RS_INTERNAL_URL;
+const backendDir = resolve(root, "backend");
+const rustBinary = rustApiBinary(backendDir);
+if (rustUrl && !rewrites.includes(new URL(rustUrl).origin))
+  throw new Error(
+    `The web build does not send Rust-only paths to ${rustUrl}; rebuild with API_RS_INTERNAL_URL set (--build)`,
+  );
+if (rustUrl && (args.has("--build") || !existsSync(rustBinary)))
+  run("cargo", rustApiBuild, { cwd: backendDir, env });
 
 // Same layout as deploy/Dockerfile.web: static files and public assets sit
 // beside the standalone server.
@@ -115,6 +126,18 @@ process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
 start("api", [apiBundle], { MIGRATIONS_DIR: migrations });
+if (rustUrl) {
+  const child = spawn(rustBinary, [], {
+    cwd: backendDir,
+    env: { ...prod, ...rustApiEnv(rustUrl, apiUrl) },
+    stdio: ["ignore", "inherit", "inherit"],
+  });
+  child.on("exit", (code, signal) => {
+    console.error(`[release-stack] api-rs exited (${signal ?? code})`);
+    stop(code ?? 1);
+  });
+  children.push(child);
+}
 if (args.has("--worker"))
   start("worker", [resolve(root, "dist/runtime/worker/worker.mjs")], {});
 start(
@@ -135,6 +158,7 @@ async function waitFor(url: string) {
 }
 try {
   await waitFor(`${apiUrl}/api/health`);
+  if (rustUrl) await waitFor(`${rustUrl}/api/health`);
   await waitFor(`http://127.0.0.1:${webPort}/api/health`);
   console.log(
     `[release-stack] ready: web http://localhost:${webPort} → API ${apiUrl}`,
