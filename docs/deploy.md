@@ -3304,3 +3304,16 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
   acceptance. v0.2.30 remains the rollback source.
 - The private receipt and independent lock probe capture checks 7–8 after
   this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
+
+### Rust MCP front v0.2.32 checkpoint
+
+- Source `a052bcb9832d1a87f220d943ca32e19786c02f0c`, tree
+  `7d3a9cd84e6d91facc968fa27579ddcffa156155`. The [source PR](https://github.com/ksamint/taff01/pull/156)
+  records the exact full local check. The annotated tag resolves to this
+  source.
+- The [milestone](milestones/195-v0.2.32.md) records MCP parity and the
+  local check. The [deploy report](../deploy/reports/20261129T062741Z-7d3a9cd84e6d.md)
+  records the receiver checksum, MCP matcher reload, unchanged journal and
+  live acceptance. v0.2.31 remains the rollback source.
+- The private receipt and independent lock probe capture checks 7–8 after
+  this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
