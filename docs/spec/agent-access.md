@@ -25,6 +25,9 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   credential when organization policy changes.
 - AA-1.3 Each call shall enforce the resolved agent's current membership,
   capabilities, review policy and effective workspace scopes.
+- AA-1.4 Bearer authentication shall refuse unknown, expired and revoked
+  tokens and tokens from archived home workspaces. Workspace resolution shall
+  separately verify the requested workspace and its current binding.
 
 ### Workspace grants (AA-2)
 
@@ -134,6 +137,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 | Requirement | Evidence |
 | --- | --- |
 | AA-1, AA-2 | authorization.integration.test.ts; mcp-workspaces.test.ts |
+| AA-1.3, AA-1.4, AA-2.1, AA-3.2, AA-4.8 | [Node-to-Rust agent access replay](../../scripts/replay/agent-access-parity.mts) |
 | AA-3 | token-policy.test.ts; token-policy.integration.test.ts |
 | AA-4 | authorization.integration.test.ts; oauth integration tests |
 | AA-4.4–4.6 | oauth.integration.test.ts; authorization.integration.test.ts; MCP OAuth refresh-family smoke |

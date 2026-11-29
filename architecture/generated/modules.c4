@@ -349,6 +349,10 @@ GET /api/workspaces/:id/access-matrix'
         token_policy_ts = code 'token-policy.ts' {
           link ../../packages/core/src/token-policy.ts
         }
+        src_agent_access_rs = code 'agent_access.rs' {
+          description 'backend/crates/taff-db/src/agent_access.rs'
+          link ../../backend/crates/taff-db/src/agent_access.rs
+        }
       }
       data = layer 'Tables' {
         #db

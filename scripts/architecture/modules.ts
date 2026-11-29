@@ -113,6 +113,7 @@ export const MODULES: ModuleMap[] = [
       "mcp_calls",
     ],
     core: ["oauth.ts", "token-policy.ts", "access-matrix.ts", "permissions.ts"],
+    sources: ["backend/crates/taff-db/src/agent_access.rs"],
     routes: [
       /^\/api\/agent-tokens/,
       /^\/api\/agent-token-workspaces/,

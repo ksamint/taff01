@@ -2,7 +2,9 @@
 //! `can(actor, action, resource)`. Mirrors the TypeScript logic exactly so a
 //! parity test can assert identical decisions.
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+use uuid::Uuid;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize, serde::Serialize)]
 pub enum MemberKind {
     #[default]
     #[serde(rename = "person")]
@@ -11,7 +13,18 @@ pub enum MemberKind {
     Agent,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, serde::Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Default,
+    serde::Deserialize,
+    serde::Serialize,
+)]
 pub enum Role {
     #[serde(rename = "admin")]
     Admin,
@@ -22,7 +35,7 @@ pub enum Role {
     Guest,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum Scope {
     #[serde(rename = "tasks:read")]
     TasksRead,
@@ -50,7 +63,7 @@ pub enum TaskStatus {
     Done,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum Capability {
     #[serde(rename = "tasks.read")]
     TasksRead,
@@ -86,7 +99,7 @@ pub enum Capability {
     CrmContactDetails,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum PermissionDecision {
     #[serde(rename = "allow")]
     Allow,
@@ -96,7 +109,7 @@ pub enum PermissionDecision {
     Deny,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize, serde::Serialize)]
 pub enum ReviewPolicy {
     #[default]
     #[serde(rename = "always_review")]
@@ -107,7 +120,7 @@ pub enum ReviewPolicy {
 
 /// An actor: a workspace member (person or agent), possibly carrying an agent
 /// token's scopes, permissions and grants.
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize, serde::Serialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Actor {
     pub id: String,
@@ -123,7 +136,24 @@ pub struct Actor {
     pub review_policy: ReviewPolicy,
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
+/// Agent identity established by bearer authentication or by workspace resolution.
+/// The scope and membership of an authenticated bearer still need resolution.
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentPrincipal {
+    pub token_id: Uuid,
+    pub member_id: Uuid,
+    pub workspace_id: String,
+    pub scopes: Vec<Scope>,
+}
+
+/// The workspace principal and current data needed by the shared permission gate.
+pub struct ResolvedAgent {
+    pub principal: AgentPrincipal,
+    pub actor: Actor,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Grant {
     pub capability: Capability,
@@ -133,7 +163,7 @@ pub struct Grant {
     pub expires_at_ms: Option<i64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub enum GrantStatus {
     #[serde(rename = "allowed")]
     Allowed,
