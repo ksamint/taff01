@@ -1,10 +1,14 @@
-use crate::{Db, MutationActor, project_phases::read_project_phases, write::database_error};
+use crate::{
+    Db, MutationActor, agent_access::current_agent_actor, project_phases::read_project_phases,
+    write::database_error,
+};
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
 use taff_contract::ProjectPhase;
 use taff_domain::{
-    Action, Actor, CivilDateTime, CoreError, Resource, Result, Role, TaskStatus, Zone, can,
+    Action, Actor, CivilDateTime, CoreError, ResolvedAgent, Resource, Result, Role, TaskStatus,
+    Zone, can,
     plan_model::{
         EndKind, PlanDependency, PlanEnd, PlanFinance, PlanInput, PlanMilestone, PlanTask,
         TaskPlan, build_plan_model,
@@ -165,6 +169,36 @@ fn end(task_id: Option<Uuid>, milestone_id: Option<Uuid>) -> Result<PlanEnd> {
             "invalid timeline dependency end"
         ))),
     }
+}
+
+async fn insert_timeline_export(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+    actor_id: &str,
+    project_id: &str,
+    locale: &str,
+    content_hash: &str,
+    channel: &str,
+) -> std::result::Result<(), sqlx::Error> {
+    let details = json!({
+        "scope": "timeline",
+        "locale": locale,
+        "contentHash": content_hash,
+        "projectCount": 1,
+        "finance": false,
+        "channel": channel,
+    });
+    sqlx::query!(
+        "INSERT INTO activity (workspace_id, actor_id, action, resource_id, details)
+                 VALUES ($1, $2, 'view.export', $3, $4)",
+        workspace_id,
+        actor_id,
+        project_id,
+        details,
+    )
+    .execute(connection)
+    .await?;
+    Ok(())
 }
 
 impl Db {
@@ -393,6 +427,76 @@ impl Db {
         })
     }
 
+    pub async fn agent_timeline_export_snapshot(
+        &self,
+        agent: &ResolvedAgent,
+        project_id: Uuid,
+        instant: DateTime<Utc>,
+    ) -> Result<(TimelineExportSnapshot, String)> {
+        let mut tx = self.read_snapshot().await?;
+        let actor = current_agent_actor(&mut tx, agent).await?;
+        let resource = Resource {
+            workspace_id: Some(agent.principal.workspace_id.clone()),
+            ..Resource::default()
+        };
+        if !can(Some(&actor), Action::ViewExport, &resource) {
+            return Err(CoreError::Forbidden);
+        }
+        let issuer = sqlx::query!(
+            r#"SELECT users.locale, users.tz AS time_zone
+               FROM agent_tokens
+               JOIN members ON members.id = agent_tokens.created_by
+                           AND members.workspace_id = agent_tokens.workspace_id
+               JOIN users ON users.id = members.user_id
+               WHERE agent_tokens.id = $1"#,
+            agent.principal.token_id,
+        )
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(database_error)?
+        .ok_or(CoreError::Unauthorized)?;
+        let workspace_id =
+            Uuid::parse_str(&actor.workspace_id).map_err(|error| CoreError::Other(error.into()))?;
+        let project = sqlx::query!(
+            r#"SELECT workspaces.name AS workspace_name, projects.name AS project_name
+               FROM projects JOIN workspaces ON workspaces.id = projects.workspace_id
+               WHERE projects.id = $1 AND projects.workspace_id = $2"#,
+            project_id,
+            workspace_id,
+        )
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(database_error)?
+        .ok_or(CoreError::NotFound)?;
+        if !can(Some(&actor), Action::WorkspaceRead, &resource) {
+            return Err(CoreError::Forbidden);
+        }
+        let exporter = actor.name.clone();
+        let scope = ProjectScope {
+            workspace_id,
+            actor,
+            resource,
+            contract_amount: None,
+            currency: None,
+        };
+        let timeline =
+            Self::timeline_model(&mut tx, project_id, scope, &issuer.time_zone, false).await?;
+        let phases = read_project_phases(&mut tx, workspace_id, project_id).await?;
+        tx.commit().await.map_err(database_error)?;
+        Ok((
+            TimelineExportSnapshot {
+                workspace_name: project.workspace_name,
+                project_name: project.project_name,
+                exporter,
+                civil: profile_zone(&issuer.time_zone)?.civil(&instant),
+                time_zone: issuer.time_zone,
+                timeline,
+                phases,
+            },
+            issuer.locale,
+        ))
+    }
+
     pub async fn record_timeline_export(
         &self,
         user_id: &str,
@@ -402,23 +506,42 @@ impl Db {
         content_hash: &str,
     ) -> Result<()> {
         self.mutate(MutationActor::Person(user_id), async move |connection| {
-            let details = json!({
-                "scope": "timeline",
-                "locale": locale,
-                "contentHash": content_hash,
-                "projectCount": 1,
-                "finance": false,
-                "channel": "web",
-            });
-            sqlx::query!(
-                "INSERT INTO activity (workspace_id, actor_id, action, resource_id, details)
-                 VALUES ($1, $2, 'view.export', $3, $4)",
+            insert_timeline_export(
+                connection,
                 workspace_id,
                 user_id,
                 project_id,
-                details,
+                locale,
+                content_hash,
+                "web",
             )
-            .execute(connection)
+            .await?;
+            Ok(())
+        })
+        .await
+    }
+
+    pub async fn record_agent_timeline_export(
+        &self,
+        agent: &ResolvedAgent,
+        project_key: &str,
+        locale: &str,
+        content_hash: &str,
+    ) -> Result<()> {
+        let workspace_id = Uuid::parse_str(&agent.actor.workspace_id)
+            .map_err(|error| CoreError::Other(error.into()))?;
+        let member_id = agent.principal.member_id;
+        let actor_id = member_id.to_string();
+        self.mutate(MutationActor::Agent(member_id), async move |connection| {
+            insert_timeline_export(
+                connection,
+                workspace_id,
+                &actor_id,
+                project_key,
+                locale,
+                content_hash,
+                "mcp",
+            )
             .await?;
             Ok(())
         })

@@ -199,3 +199,11 @@ The Rust layout preserves the phase-free image. It adds the saved phase
 spans when the project has phases and includes their order in the content
 hash. The existing timeline image contains no risk panel, so project health
 stays on the screen. The remaining exports keep their existing adapters.
+
+## Amendment — Plan 0004 A3
+
+The MCP front handles `views.image` when the selected view is the timeline.
+It uses the same Rust layout as the browser export and checks the agent's
+current grant and both required read scopes. The image keeps the agent
+attribution, issuer locale and time zone, shared quota and audit. The
+remaining image views continue through the existing Node handler.

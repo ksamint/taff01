@@ -65,22 +65,31 @@ impl Db {
     }
 }
 
-pub(crate) async fn require_current_agent_reader(
+pub(crate) async fn current_agent_actor(
     connection: &mut PgConnection,
     agent: &ResolvedAgent,
 ) -> Result<Actor> {
     let current = resolve_agent_workspace_in(connection, &agent.principal, None).await?;
-    let workspace = Resource {
-        workspace_id: Some(current.actor.workspace_id.clone()),
-        ..Resource::default()
-    };
     // The request and its audit must keep the same member if a binding changed.
-    if current.principal.member_id != agent.principal.member_id
-        || !can(Some(&current.actor), Action::WorkspaceRead, &workspace)
-    {
+    if current.principal.member_id != agent.principal.member_id {
         return Err(CoreError::Forbidden);
     }
     Ok(current.actor)
+}
+
+pub(crate) async fn require_current_agent_reader(
+    connection: &mut PgConnection,
+    agent: &ResolvedAgent,
+) -> Result<Actor> {
+    let actor = current_agent_actor(connection, agent).await?;
+    let workspace = Resource {
+        workspace_id: Some(actor.workspace_id.clone()),
+        ..Resource::default()
+    };
+    if !can(Some(&actor), Action::WorkspaceRead, &workspace) {
+        return Err(CoreError::Forbidden);
+    }
+    Ok(actor)
 }
 
 async fn resolve_agent_workspace_in<'e>(

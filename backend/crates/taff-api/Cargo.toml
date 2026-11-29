@@ -15,6 +15,7 @@ hmac = "0.12"
 hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
 jsonschema.workspace = true
 percent-encoding = "2"
+regex = "1"
 redis = { version = "0.32.7", default-features = false, features = ["tokio-comp"] }
 serde.workspace = true
 serde_json.workspace = true
@@ -25,6 +26,7 @@ taff-domain = { path = "../taff-domain" }
 taff-render = { path = "../taff-render" }
 tokio.workspace = true
 tracing.workspace = true
+unicode-normalization = "0.1"
 url = "2"
 uuid.workspace = true
 

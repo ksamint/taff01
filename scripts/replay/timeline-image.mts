@@ -21,7 +21,7 @@ const headers = [
   "x-taff-content-hash",
 ] as const;
 
-function validatePng(bytes: Buffer, hash: string) {
+export function validatePng(bytes: Buffer, hash: string) {
   assert(bytes.length >= 33 && bytes.length <= 400 * 1024);
   assert(bytes.subarray(0, 8).equals(pngSignature));
   assert.equal(bytes.readUInt32BE(8), 13);
