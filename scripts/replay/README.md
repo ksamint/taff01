@@ -61,8 +61,8 @@ why. The CLI exits nonzero on any mismatch or an empty comparison.
 | `mcpCatalog` | The 2026-07-28 catalog tool names, boolean annotations and cache controls |
 
 An authenticated catalog read can write the Node API's normal local audit
-record. Run it only against a disposable local target or a test double with
-the audit sink replaced. No business mutations or MCP tool calls are replayed.
+record. Run `compare` against a disposable local target or a test double with
+the audit sink replaced. The recipes above replay the listed reads.
 
 Objects compare in sorted key order. Arrays keep their order. RFC 3339
 offsets are converted to UTC without losing fractional precision. Reported
@@ -123,3 +123,46 @@ refusals, the shared ten-export quota and fixed window, and the effect of
 adding and reordering saved phases on the Rust image. The report prints
 aggregate counts and dimensions. Audit comparison masks only its generated
 ID and timestamp. The fixture bearer and session cookies stay in memory.
+
+## MCP smoke parity
+
+Set `TEST_DATABASE_URL` to a writable loopback PostgreSQL database whose name
+ends in `_test`. The command starts the Node API, seeds a disposable database,
+and clones that seed for each smoke pass. Each pass runs the same smoke flow as
+`pnpm mcp:smoke`, with a fixed request fixture time, a deterministic per-token
+rate window, and a PNG fixture delayed by 1.1 seconds.
+
+```sh
+pnpm exec tsx scripts/replay/mcp-smoke-parity.mts
+```
+
+The default comparison uses a transparent local HTTP front. For A1b, start
+the Rust API on a separate loopback port with `MCP_UPSTREAM_URL` pointing at
+the Node fixture port. Supply the usual Rust startup settings using the
+disposable test database and synthetic authentication values.
+
+```sh
+# Rust: API_RS_PORT=38002 MCP_UPSTREAM_URL=http://127.0.0.1:38001
+# With the Rust process running
+pnpm exec tsx scripts/replay/mcp-smoke-parity.mts 38001 http://127.0.0.1:38002
+```
+
+A loopback handshake proves that the supplied front reaches the disposable
+Node fixture. OAuth exchanges and human sign-in use the Node API. MCP traffic
+uses the direct or fronted endpoint in each pass. The legacy flow uses the
+official client's 2025-11-25 negotiation. The modern pass sends the 2026-07-28
+headers and per-request metadata for every catalog and tool call.
+
+Each pass projects response status, content type, challenge and JSON-RPC
+result. Read calls compare stable values and all catalog data. Write calls
+compare status, error codes and response shape. Generated UUIDs get stable
+aliases across a pass. The fixture normalizes server-generated timestamps,
+run timing measurements and image metadata derived from fixture IDs.
+Relations graph edges sort by their projected key because the service sorts
+them using generated task IDs. Other arrays retain their wire order.
+
+Projections live in memory. Sensitive values are masked and other strings use
+a per-run digest. The report contains only counts, tool names and pointers,
+with no raw requests, credentials or response values. It fails on a missing
+read tool, a wire difference or a failed smoke check. Temporary databases
+are dropped after each pass and at exit.
