@@ -12,5 +12,5 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: ["/admin", "/admin/access", "/admin/audit-map"],
+  matcher: ["/admin", "/admin/access"],
 };

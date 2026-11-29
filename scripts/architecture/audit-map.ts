@@ -5,7 +5,8 @@ import type { Inventory } from "./inventory.ts";
 import { assign } from "./model.ts";
 import { ontology } from "./ontology-model.ts";
 
-export const AUDIT_MAP_PATH = "apps/web/src/lib/audit-map.generated.json";
+// Compiled into the Rust API, which serves it to system administrators only.
+export const AUDIT_MAP_PATH = "backend/crates/taff-api/assets/audit-map.json";
 
 export function auditMap(inventory: Inventory): {
   map: AuditMap;

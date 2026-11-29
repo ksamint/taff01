@@ -25,10 +25,10 @@ test("audit mode opens only on a system administrator's command", async ({
   await searchCommand(page);
   await expect(page.getByTestId("search-command-audit")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  const denied = await page.request.get("/admin/audit-map");
+  const denied = await page.request.get("/api/admin/audit-map");
   expect(denied.status()).toBe(404);
-  expect(denied.headers()["content-type"] ?? "").not.toContain("json");
-  expect(await denied.text()).not.toContain('"counts"');
+  // The Rust module answers anyone but a system administrator with no body.
+  expect(await denied.text()).toBe("");
 
   await setLocalTestSystemAdmin(process.env.DATABASE_URL!, me.user.id, true);
   try {
@@ -43,7 +43,7 @@ test("audit mode opens only on a system administrator's command", async ({
     await expect(page.getByTestId("today-heading")).toBeVisible();
     // The admin-only panel code has loaded and listens for the command.
     await expect(page.locator("body[data-audit-mode]")).toHaveCount(1);
-    const map = await page.request.get("/admin/audit-map");
+    const map = await page.request.get("/api/admin/audit-map");
     expect(map.status()).toBe(200);
     expect(map.headers()["cache-control"]).toBe("private, no-store");
 

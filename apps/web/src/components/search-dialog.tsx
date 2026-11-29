@@ -21,7 +21,7 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey, request } from "../lib/api";
-import { AUDIT_COMMAND_EVENT } from "../lib/audit-map";
+import { AUDIT_COMMAND_EVENT } from "../lib/audit-command";
 import { useCrmSearch } from "../lib/crm-queries";
 import { initials } from "../lib/initials";
 import { useWorkspaceAccess } from "../lib/queries";
@@ -43,7 +43,7 @@ const SETTINGS: SettingItem[] = [
 ];
 /** Commands only a system administrator is offered (spec TT-9.12). */
 const ADMIN_COMMANDS: SettingItem[] = [
-  { key: "auditPanel.command", command: "audit" },
+  { key: "auditCommand", command: "audit" },
 ];
 export function SearchDialog({ onClose }: { onClose: () => void }) {
   const { workspace, me, setWorkspaceId } = useWorkspace();

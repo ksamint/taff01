@@ -57,8 +57,10 @@ test("all three locales' CJK strings have a bundled glyph range", () => {
     ),
   );
   for (const locale of ["en", "zh-CN", "zh-HK"]) {
-    const dictionary = JSON.parse(
-      readFileSync(`apps/web/locales/${locale}/common.json`, "utf8"),
+    const dictionary = ["common", "audit"].map((file) =>
+      JSON.parse(
+        readFileSync(`apps/web/locales/${locale}/${file}.json`, "utf8"),
+      ),
     );
     const values = (value: unknown): string[] =>
       typeof value === "string"

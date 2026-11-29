@@ -2859,7 +2859,7 @@
     "type": "requirement",
     "title": "RT-3 Browser realtime refresh",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {
@@ -5284,6 +5284,14 @@
     "title": "activity"
    },
    {
+    "id": "route:GET /api/admin/audit-map",
+    "type": "route",
+    "title": "GET /api/admin/audit-map",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "route:GET /api/admin/audit/search",
     "type": "route",
     "title": "GET /api/admin/audit/search",
@@ -5340,11 +5348,19 @@
     }
    },
    {
-    "id": "file:apps/web/app/admin/audit-map/route.ts",
+    "id": "file:apps/web/src/lib/audit-command.ts",
     "type": "file",
-    "title": "route.ts",
+    "title": "audit-command.ts",
     "attrs": {
-     "path": "apps/web/app/admin/audit-map/route.ts"
+     "path": "apps/web/src/lib/audit-command.ts"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-api/src/audit_map.rs",
+    "type": "file",
+    "title": "audit_map.rs",
+    "attrs": {
+     "path": "backend/crates/taff-api/src/audit_map.rs"
     }
    },
    {
@@ -14649,6 +14665,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/admin/audit-map",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
     "from": "route:GET /api/admin/audit/search",
     "to": "module:audit",
     "type": "belongs_to"
@@ -14684,7 +14705,12 @@
     "type": "belongs_to"
    },
    {
-    "from": "file:apps/web/app/admin/audit-map/route.ts",
+    "from": "file:apps/web/src/lib/audit-command.ts",
+    "to": "module:audit",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-api/src/audit_map.rs",
     "to": "module:audit",
     "type": "belongs_to"
    },

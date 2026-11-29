@@ -1,6 +1,7 @@
 // The audit map: a read-only snapshot of the architecture model that the
 // system-admin audit panel shows (spec architecture-tooling.md TT-9.12).
-// `pnpm arch:map` writes it from scripts/architecture; it decides no access.
+// `pnpm arch:map` writes it into the Rust API (backend/crates/taff-api/assets),
+// which serves it to system administrators only; it decides no access.
 
 export type AuditRole = "admin" | "member" | "guest" | "agent";
 export type AuditFunction = { action: string; roles: AuditRole[] };
@@ -108,24 +109,4 @@ export function markOf(focus: AuditFocus, moduleId: string): AuditMark {
   if (focus.uses.has(moduleId)) return "uses";
   if (focus.usedBy.has(moduleId)) return "usedBy";
   return "none";
-}
-
-/** Off until a system administrator commands it; then folded or open. */
-export type AuditMode = "off" | "folded" | "open";
-/** Window event the admin-only search command sends to toggle audit mode. */
-export const AUDIT_COMMAND_EVENT = "taff:audit-mode";
-/** Ctrl+Shift+A, or Cmd+Shift+A on a Mac, toggles audit mode. */
-export function isAuditShortcut(event: {
-  key: string;
-  shiftKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  altKey: boolean;
-}): boolean {
-  return (
-    event.shiftKey &&
-    (event.ctrlKey || event.metaKey) &&
-    !event.altKey &&
-    event.key.toLowerCase() === "a"
-  );
 }
