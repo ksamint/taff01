@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.workspace_id, p.lead_id FROM projects p\n           JOIN workspaces w ON w.id = p.workspace_id AND w.archived_at IS NULL\n           WHERE p.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "workspace_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "lead_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": ["Uuid"]
+    },
+    "nullable": [false, true]
+  },
+  "hash": "fbd87c1f3e0ed13a6ef2c6b3f30f86f87fa3a601498d2152413a334ce4d78ec1"
+}

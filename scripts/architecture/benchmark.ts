@@ -40,7 +40,12 @@ export const ASSESSMENT: Assessment = {
     projects: { status: "yes", where: ["concept:project", "module:projects"] },
     "phases-sections-inside-project": {
       status: "yes",
-      where: ["concept:project-phase", "module:projects"],
+      where: [
+        "concept:project-phase",
+        "module:projects",
+        "tool:projects.phases.list",
+      ],
+      note: "Agents read saved phases with tasks:read.",
     },
     "milestones-checkpoints": {
       status: "yes",
@@ -78,7 +83,12 @@ export const ASSESSMENT: Assessment = {
     },
     "other-task-links-related": {
       status: "yes",
-      where: ["concept:task_link", "route:GET /api/task-links"],
+      where: [
+        "concept:task_link",
+        "route:GET /api/task-links",
+        "tool:tasks.links.list",
+      ],
+      note: "Agent reads require tasks:read and task edit authority.",
     },
     "due-dates": { status: "yes", where: ["concept:due_date"] },
     "calendar-blocks-repeat": {
@@ -225,7 +235,12 @@ export const ASSESSMENT: Assessment = {
     },
     "acceptance-criteria-stated-task": {
       status: "yes",
-      where: ["concept:acceptance-criterion", "concept:review"],
+      where: [
+        "concept:acceptance-criterion",
+        "concept:review",
+        "tool:tasks.criteria.list",
+      ],
+      note: "Agent reads require tasks:read and task edit authority.",
     },
     "cost-time-limit-agent": {
       status: "yes",
@@ -259,7 +274,9 @@ export const ASSESSMENT: Assessment = {
       where: [
         "concept:project_health_update",
         "route:POST /api/project-updates",
+        "tool:projects.updates.list",
       ],
+      note: "Agents read the newest health updates with tasks:read.",
     },
     "risk-computed-plan": {
       status: "yes",

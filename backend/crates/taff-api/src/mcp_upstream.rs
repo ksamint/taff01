@@ -92,8 +92,11 @@ fn remove_hop_headers(headers: &mut HeaderMap) {
 }
 
 pub(crate) async fn forward(State(state): State<AppState>, request: Request) -> Response {
-    match &state.mcp_upstream {
-        Some(upstream) => upstream.send(request).await,
-        None => StatusCode::BAD_GATEWAY.into_response(),
+    match (&state.mcp_upstream, &state.mcp_reads) {
+        (Some(upstream), Some(settings)) => {
+            crate::mcp_read_tools::dispatch(&state, settings, upstream, request).await
+        }
+        (Some(upstream), None) => upstream.send(request).await,
+        (None, _) => StatusCode::BAD_GATEWAY.into_response(),
     }
 }

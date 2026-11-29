@@ -38,6 +38,24 @@ test("every table, core file, route, tool and page belongs to one module", () =>
 });
 
 test.each([
+  ["tasks.criteria.list", "tasks"],
+  ["tasks.links.list", "tasks"],
+  ["projects.phases.list", "projects"],
+  ["projects.updates.list", "projects"],
+])("Rust tool %s belongs to %s", (name, owner) => {
+  const matches = found.tools.filter((tool) => tool.name === name);
+  expect(matches).toHaveLength(1);
+  expect(matches[0]?.file).toBe(
+    "backend/crates/taff-api/src/mcp_read_tools.rs",
+  );
+  expect(
+    assignment.modules.find(({ tools }) =>
+      tools.some((tool) => tool.name === name),
+    )?.module.id,
+  ).toBe(owner);
+});
+
+test.each([
   ["/api/members", "orgs"],
   ["/api/member-rates", "tasks"],
 ])("%s belongs to %s", (path, moduleId) => {

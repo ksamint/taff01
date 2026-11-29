@@ -1,5 +1,6 @@
 mod agent_access;
 mod costs;
+mod mcp_calls;
 mod project_actual;
 mod project_health;
 mod project_margin;

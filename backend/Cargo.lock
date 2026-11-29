@@ -2497,6 +2497,7 @@ dependencies = [
  "chrono",
  "hmac",
  "hyper-util",
+ "jsonschema",
  "percent-encoding",
  "redis",
  "serde",
@@ -2509,6 +2510,7 @@ dependencies = [
  "taff-render",
  "tokio",
  "tower",
+ "tracing",
  "url",
  "uuid",
 ]

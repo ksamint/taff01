@@ -33,6 +33,17 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   preserving the request, status, response headers and stream. Node shall
   continue to authenticate each request, count it and record its call log once.
 
+- AA-1.6 The Rust front shall list four additional read tools. Each shall
+  accept an optional workspaceId and require the active agent's tasks:read
+  scope and WorkspaceRead permission. Project phase and health reads use
+  the existing project read check. Criteria and links keep the existing
+  task-level read checks, including TaskEdit where required. A tool shall
+  return the same body as the corresponding authorized REST read.
+- AA-1.7 Each Rust read tool shall use one hit in Node's per-token Valkey
+  bucket and record one call with the resolved workspace on completion.
+  Missing, expired or revoked credentials shall receive the existing HTTP
+  challenge. Lost workspace access and foreign resource ids shall be refused.
+
 ### Workspace grants (AA-2)
 
 - AA-2.1 A personal token shall reach another workspace only through an active
@@ -141,6 +152,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 | Requirement | Evidence |
 | --- | --- |
 | AA-1.5 | Local MCP wire replay, legacy and modern smoke through the Rust front |
+| AA-1.6–1.7 | MCP smoke catalog and Rust read authority replay |
 | AA-1, AA-2 | authorization.integration.test.ts; mcp-workspaces.test.ts |
 | AA-1.3, AA-1.4, AA-2.1, AA-3.2, AA-4.8 | [Node-to-Rust agent access replay](../../scripts/replay/agent-access-parity.mts) |
 | AA-3 | token-policy.test.ts; token-policy.integration.test.ts |

@@ -3,6 +3,7 @@
 // drives every tool with the official v2 client, observes the rate limit and
 // checks that a revoked token is refused. Callers supply the person's side
 // (`McpHumanActions`) and never pass the token to `check` or a log line.
+import { isDeepStrictEqual } from "node:util";
 import {
   Client,
   type FetchLike,
@@ -43,11 +44,13 @@ import {
   taskSchema,
   timelineSchema,
 } from "@taff/schemas";
+import { mcpRustReadNames, mcpRustReads } from "@taff/schemas/mcp-rust-reads";
 
 import { MCP_TOOL_ARGS, type McpToolName } from "../src/mcp-tool-args";
 
-/** Every tool the MCP server lists, sorted. */
+/** The Node catalog, also used by the direct-Node replay. */
 export const MCP_TOOLS = Object.keys(MCP_TOOL_ARGS).sort() as McpToolName[];
+export const MCP_FRONT_TOOLS = [...MCP_TOOLS, ...mcpRustReadNames].sort();
 
 /** Tools that only read; every other tool changes data (ADR 0021 follow-up). */
 export const MCP_READ_ONLY_TOOLS = [
@@ -133,6 +136,8 @@ export type McpRoundTripOptions = {
   /** Wire adapter and timestamp for replaying the same fixture. */
   fetch?: FetchLike;
   fixtureTime?: number;
+  /** Include the read tools served by the Rust MCP front. */
+  rustReads?: boolean;
 };
 
 export const ROUND_TRIP_SCOPES = [
@@ -167,6 +172,10 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   const text = toolJson;
   const send = options.fetch ?? fetch;
   const now = () => options.fixtureTime ?? Date.now();
+  const expectedTools = options.rustReads ? MCP_FRONT_TOOLS : MCP_TOOLS;
+  const expectedReadOnly = options.rustReads
+    ? [...MCP_READ_ONLY_TOOLS, ...mcpRustReadNames].sort()
+    : MCP_READ_ONLY_TOOLS;
   const clientInfo = {
     name: options.clientName ?? "taff-smoke",
     version: "0.1.0",
@@ -181,7 +190,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   const tools = toolList.map((tool) => tool.name).sort();
   check(
     "lists every task, calendar, timeline, project, search, draft, run, grant, file, CRM, relations, brief and suggestion tool",
-    JSON.stringify(tools) === JSON.stringify(MCP_TOOLS),
+    JSON.stringify(tools) === JSON.stringify(expectedTools),
     tools,
   );
   const readOnly = toolList
@@ -194,7 +203,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       (tool) =>
         tool.annotations?.openWorldHint === false &&
         typeof tool.annotations.destructiveHint === "boolean",
-    ) && JSON.stringify(readOnly) === JSON.stringify(MCP_READ_ONLY_TOOLS),
+    ) && JSON.stringify(readOnly) === JSON.stringify(expectedReadOnly),
     readOnly,
   );
   // The official client negotiates 2025-11-25; probe the 2026-07-28
@@ -233,7 +242,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   })();
   check(
     "protocol 2026-07-28 lists every tool without initialize",
-    modern.status === 200 && modernTools?.length === MCP_TOOLS.length,
+    modern.status === 200 && modernTools?.length === expectedTools.length,
     { status: modern.status, count: modernTools?.length },
   );
   const context = mcpContextSchema.parse(
@@ -327,6 +336,50 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
   );
   const taskId = String(created?.id);
   await options.onTaskCreated?.({ id: taskId, title: String(created?.title) });
+  if (options.rustReads) {
+    // Keep the original round trip inside its 60-request token budget.
+    const readToken = await human.createAgentToken({
+      workspaceId: workspace.id,
+      memberId: agentId,
+      name: "Smoke Rust reads",
+      scopes: ["tasks:read", "tasks:write"],
+    });
+    const readClient = new Client(clientInfo);
+    try {
+      await readClient.connect(
+        new StreamableHTTPClientTransport(apiUrl, {
+          authProvider: { token: async () => readToken.token },
+          fetch: send,
+        }),
+      );
+      for (const name of mcpRustReadNames) {
+        const arguments_ = name.startsWith("tasks.")
+          ? { taskId, workspaceId: workspace.id }
+          : { projectId: project.id, workspaceId: workspace.id };
+        const reply = await readClient.callTool({
+          name,
+          arguments: arguments_,
+        });
+        const raw = text(reply);
+        const structured = reply.structuredContent;
+        check(
+          `${name} returns the REST read shape`,
+          reply.isError !== true &&
+            mcpRustReads[name].result.safeParse(raw).success &&
+            !!structured &&
+            typeof structured === "object" &&
+            "result" in structured &&
+            isDeepStrictEqual(structured.result, raw),
+        );
+      }
+    } finally {
+      try {
+        await readClient.close();
+      } finally {
+        await human.revokeAgentToken(readToken.id);
+      }
+    }
+  }
   const initialView = calendarViewDataSchema.parse(
     text(
       await client.callTool({

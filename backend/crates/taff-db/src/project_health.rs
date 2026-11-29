@@ -1,8 +1,8 @@
-use crate::{Db, MutationActor};
+use crate::{Db, MutationActor, agent_access::require_current_agent_reader};
 use chrono::{DateTime, Utc};
 use sqlx::PgConnection;
 use taff_contract::{ProjectHealth, ProjectHealthInput, ProjectHealthPage, ProjectHealthUpdate};
-use taff_domain::{Action, Actor, CoreError, Resource, Result, Role, can};
+use taff_domain::{Action, Actor, CoreError, ResolvedAgent, Resource, Result, Role, can};
 use uuid::Uuid;
 
 struct UpdateRow {
@@ -82,19 +82,41 @@ pub(crate) async fn require_project(
     Ok((scope.workspace_id, scope.member_id))
 }
 
-impl Db {
-    pub async fn project_health(
-        &self,
-        user_id: &str,
-        project_id: Uuid,
-        before: Option<Uuid>,
-    ) -> Result<ProjectHealthPage> {
-        let mut transaction = self.begin().await?;
-        let (workspace, _) =
-            require_project(&mut transaction, user_id, project_id, Action::WorkspaceRead).await?;
-        let rows = sqlx::query_as!(
-            UpdateRow,
-            r#"
+pub(crate) async fn require_agent_project(
+    connection: &mut PgConnection,
+    actor: &Actor,
+    project_id: Uuid,
+) -> Result<Uuid> {
+    let project = sqlx::query!(
+        r#"SELECT p.workspace_id, p.lead_id FROM projects p
+           JOIN workspaces w ON w.id = p.workspace_id AND w.archived_at IS NULL
+           WHERE p.id = $1"#,
+        project_id,
+    )
+    .fetch_optional(connection)
+    .await
+    .map_err(database)?
+    .ok_or(CoreError::Forbidden)?;
+    let resource = Resource {
+        workspace_id: Some(project.workspace_id.to_string()),
+        lead_id: project.lead_id.map(|id| id.to_string()),
+        ..Resource::default()
+    };
+    if !can(Some(actor), Action::WorkspaceRead, &resource) {
+        return Err(CoreError::Forbidden);
+    }
+    Ok(project.workspace_id)
+}
+
+async fn read_project_health(
+    connection: &mut PgConnection,
+    workspace: Uuid,
+    project_id: Uuid,
+    before: Option<Uuid>,
+) -> Result<ProjectHealthPage> {
+    let rows = sqlx::query_as!(
+        UpdateRow,
+        r#"
             SELECT id, workspace_id, project_id, author_id, health::text AS "health!", body, created_at
             FROM project_updates
             WHERE workspace_id = $1 AND project_id = $2
@@ -105,24 +127,51 @@ impl Db {
             ORDER BY created_at DESC, id DESC
             LIMIT 21
             "#,
-            workspace,
-            project_id,
-            before
-        )
-        .fetch_all(&mut *transaction)
-        .await
-        .map_err(database)?;
+        workspace,
+        project_id,
+        before
+    )
+    .fetch_all(connection)
+    .await
+    .map_err(database)?;
+    let next_cursor = (rows.len() > 20).then(|| rows[19].id);
+    let updates = rows
+        .into_iter()
+        .take(20)
+        .map(update)
+        .collect::<Result<_>>()?;
+    Ok(ProjectHealthPage {
+        updates,
+        next_cursor,
+    })
+}
+
+impl Db {
+    pub async fn project_health(
+        &self,
+        user_id: &str,
+        project_id: Uuid,
+        before: Option<Uuid>,
+    ) -> Result<ProjectHealthPage> {
+        let mut transaction = self.begin().await?;
+        let (workspace, _) =
+            require_project(&mut transaction, user_id, project_id, Action::WorkspaceRead).await?;
+        let page = read_project_health(&mut transaction, workspace, project_id, before).await?;
         transaction.commit().await.map_err(database)?;
-        let next_cursor = (rows.len() > 20).then(|| rows[19].id);
-        let updates = rows
-            .into_iter()
-            .take(20)
-            .map(update)
-            .collect::<Result<_>>()?;
-        Ok(ProjectHealthPage {
-            updates,
-            next_cursor,
-        })
+        Ok(page)
+    }
+
+    pub async fn agent_project_health(
+        &self,
+        agent: &ResolvedAgent,
+        project_id: Uuid,
+    ) -> Result<ProjectHealthPage> {
+        let mut transaction = self.read_snapshot().await?;
+        let actor = require_current_agent_reader(&mut transaction, agent).await?;
+        let workspace = require_agent_project(&mut transaction, &actor, project_id).await?;
+        let page = read_project_health(&mut transaction, workspace, project_id, None).await?;
+        transaction.commit().await.map_err(database)?;
+        Ok(page)
     }
 
     pub async fn post_project_health(

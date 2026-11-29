@@ -2515,7 +2515,7 @@
     "type": "requirement",
     "title": "AA-1 Tokens",
     "attrs": {
-     "statements": 5
+     "statements": 7
     }
    },
    {
@@ -5858,6 +5858,22 @@
     }
    },
    {
+    "id": "tool:projects.phases.list",
+    "type": "tool",
+    "title": "projects.phases.list",
+    "attrs": {
+     "title": "Read project phases"
+    }
+   },
+   {
+    "id": "tool:projects.updates.list",
+    "type": "tool",
+    "title": "projects.updates.list",
+    "attrs": {
+     "title": "Read project health updates"
+    }
+   },
+   {
     "id": "file:packages/core/src/planning.ts",
     "type": "file",
     "title": "planning.ts",
@@ -6184,11 +6200,27 @@
     }
    },
    {
+    "id": "tool:tasks.criteria.list",
+    "type": "tool",
+    "title": "tasks.criteria.list",
+    "attrs": {
+     "title": "Read task acceptance criteria"
+    }
+   },
+   {
     "id": "tool:tasks.edit",
     "type": "tool",
     "title": "tasks.edit",
     "attrs": {
      "title": "Edit task fields"
+    }
+   },
+   {
+    "id": "tool:tasks.links.list",
+    "type": "tool",
+    "title": "tasks.links.list",
+    "attrs": {
+     "title": "Read task links"
     }
    },
    {
@@ -14957,6 +14989,16 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.phases.list",
+    "to": "module:projects",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.updates.list",
+    "to": "module:projects",
+    "type": "belongs_to"
+   },
+   {
     "from": "file:packages/core/src/planning.ts",
     "to": "module:projects",
     "type": "belongs_to"
@@ -15172,7 +15214,17 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.criteria.list",
+    "to": "module:tasks",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:tasks.edit",
+    "to": "module:tasks",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.links.list",
     "to": "module:tasks",
     "type": "belongs_to"
    },

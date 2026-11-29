@@ -98,6 +98,8 @@ services:
       AUTH_SECRET: ${AUTH_SECRET}
       REDIS_URL: redis://valkey:6379
       MCP_UPSTREAM_URL: http://api:3001
+      TOKEN_PEPPER: ${TOKEN_PEPPER:?Set TOKEN_PEPPER}
+      MCP_RATE_LIMIT: ${MCP_RATE_LIMIT:-60}
       API_RS_HOST: "0.0.0.0"
       API_RS_PORT: "3003"
     depends_on:

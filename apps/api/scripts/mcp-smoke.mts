@@ -14,6 +14,7 @@ export type McpSmokeOptions = Parameters<typeof createCore>[0] & {
   rateLimit: number;
   fixtureTime?: number;
   fetch?: FetchLike;
+  rustReads?: boolean;
 };
 
 export async function runMcpSmoke(
@@ -71,6 +72,7 @@ export async function runMcpSmoke(
       check,
       fetch: send,
       fixtureTime: options.fixtureTime,
+      rustReads: options.rustReads,
       revokeToken: async () => {
         await core.revokeAgentToken(asUser, issued.id);
       },
@@ -102,6 +104,7 @@ export async function runMcpSmoke(
     await runMcpOAuthRoundTrip({
       endpoint: apiUrl,
       check,
+      rustReads: options.rustReads,
       trustAdvertisedResource: true,
       fetch: (input, init) => {
         const url = new URL(input);
@@ -140,14 +143,18 @@ if (
     if (!value) throw new Error(`${name} is required`);
     return value;
   };
-  let failures = 0;
+  const catalog = process.env.MCP_CATALOG ?? "front";
+  if (catalog !== "front" && catalog !== "node")
+    throw new Error("MCP_CATALOG must be front or node");
   const mcpOrigin = process.env.MCP_INTERNAL_URL;
+  let failures = 0;
   await runMcpSmoke(
     {
       apiOrigin: new URL(
         process.env.API_INTERNAL_URL ?? "http://127.0.0.1:3001",
       ),
       ...(mcpOrigin ? { mcpOrigin: new URL(mcpOrigin) } : {}),
+      rustReads: catalog === "front",
       rateLimit: Number(process.env.MCP_RATE_LIMIT ?? 60),
       databaseUrl: env("DATABASE_URL"),
       authUrl: env("AUTH_URL"),

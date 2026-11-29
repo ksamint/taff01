@@ -1385,6 +1385,7 @@ test("[item 8] MCP", async ({ page, context }, info) => {
     check,
     human: httpHuman(page.request, workspace.id),
     clientName: "taff-release",
+    rustReads: process.env.MCP_CATALOG !== "node",
     ...(process.env.RELEASE_SKIP_RATE_LIMIT
       ? { skipRateLimit: "RELEASE_SKIP_RATE_LIMIT is set" }
       : {}),
@@ -1432,6 +1433,7 @@ test("[item 8] MCP", async ({ page, context }, info) => {
   await runMcpOAuthRoundTrip({
     endpoint: new URL("/mcp", baseURL),
     check,
+    rustReads: process.env.MCP_CATALOG !== "node",
     approve: async (authorizationUrl) => {
       const response = await page.request.post("/api/oauth/consent", {
         data: {

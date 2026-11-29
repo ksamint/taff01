@@ -1,20 +1,22 @@
-use crate::{Db, MutationActor, write::database_error};
+use crate::{Db, MutationActor, agent_access::require_current_agent_reader, write::database_error};
 use sqlx::PgConnection;
 use std::collections::HashSet;
 use taff_contract::{TaskCriteriaReorder, TaskCriterion, TaskCriterionInput};
-use taff_domain::{Action, Actor, CoreError, Resource, Result, Role, can};
+use taff_domain::{
+    Action, Actor, CoreError, MemberKind, ResolvedAgent, Resource, Result, Role, can,
+};
 use uuid::Uuid;
 
-struct TaskScope {
+pub(crate) struct TaskScope {
     task_id: Uuid,
-    workspace_id: Uuid,
+    pub(crate) workspace_id: Uuid,
     owner_id: Uuid,
     worker_id: Option<Uuid>,
     status: String,
 }
 
 impl TaskScope {
-    fn resource(&self) -> Resource {
+    pub(crate) fn resource(&self) -> Resource {
         Resource {
             workspace_id: Some(self.workspace_id.to_string()),
             task_id: Some(self.task_id.to_string()),
@@ -37,6 +39,21 @@ async fn lock_task(connection: &mut PgConnection, id: Uuid) -> Result<TaskScope>
     .await
     .map_err(database_error)?
     .ok_or(CoreError::NotFound)
+}
+
+pub(crate) async fn read_task(
+    connection: &mut PgConnection,
+    id: Uuid,
+) -> Result<Option<TaskScope>> {
+    sqlx::query_as!(
+        TaskScope,
+        r#"SELECT id AS task_id, workspace_id, owner_id, worker_id, status::text AS "status!"
+           FROM tasks WHERE id = $1 AND archived_at IS NULL"#,
+        id,
+    )
+    .fetch_optional(connection)
+    .await
+    .map_err(database_error)
 }
 
 async fn criterion_task(connection: &mut PgConnection, id: Uuid) -> Result<TaskScope> {
@@ -133,6 +150,26 @@ async fn review_scope(connection: &mut PgConnection, task: &TaskScope) -> Result
     Ok((resource, active))
 }
 
+async fn require_criteria_reader(
+    connection: &mut PgConnection,
+    actor: &Actor,
+    task: &TaskScope,
+) -> Result<()> {
+    if can(Some(actor), Action::TaskEdit, &task.resource()) {
+        return Ok(());
+    }
+    // TaskReview can only authorize people, so agent reads need no review locks.
+    if actor.kind == MemberKind::Agent {
+        return Err(CoreError::Forbidden);
+    }
+    let (resource, active) = review_scope(connection, task).await?;
+    if active && can(Some(actor), Action::TaskReview, &resource) {
+        Ok(())
+    } else {
+        Err(CoreError::Forbidden)
+    }
+}
+
 async fn list(connection: &mut PgConnection, task: &TaskScope) -> Result<Vec<TaskCriterion>> {
     sqlx::query_as!(
         TaskCriterion,
@@ -163,12 +200,23 @@ impl Db {
         let mut transaction = self.begin().await?;
         let task = lock_task(&mut transaction, task_id).await?;
         let (_, actor) = person(&mut transaction, user_id, task.workspace_id).await?;
-        if !can(Some(&actor), Action::TaskEdit, &task.resource()) {
-            let (resource, active) = review_scope(&mut transaction, &task).await?;
-            if !active || !can(Some(&actor), Action::TaskReview, &resource) {
-                return Err(CoreError::Forbidden);
-            }
-        }
+        require_criteria_reader(&mut transaction, &actor, &task).await?;
+        let criteria = list(&mut transaction, &task).await?;
+        transaction.commit().await.map_err(database_error)?;
+        Ok(criteria)
+    }
+
+    pub async fn agent_task_criteria(
+        &self,
+        agent: &ResolvedAgent,
+        task_id: Uuid,
+    ) -> Result<Vec<TaskCriterion>> {
+        let mut transaction = self.read_snapshot().await?;
+        let actor = require_current_agent_reader(&mut transaction, agent).await?;
+        let task = read_task(&mut transaction, task_id)
+            .await?
+            .ok_or(CoreError::NotFound)?;
+        require_criteria_reader(&mut transaction, &actor, &task).await?;
         let criteria = list(&mut transaction, &task).await?;
         transaction.commit().await.map_err(database_error)?;
         Ok(criteria)
