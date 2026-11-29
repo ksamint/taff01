@@ -55,6 +55,10 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
   and cookie unchanged.
 - RT-4.3 The Rust API shall return the same machine error and HTTP status
   as Node for 400, 401, 403, 404 and 409.
+- RT-4.4 When a signed-in person opens the Gantt with a session due for renewal,
+  the browser shall confirm the session through Node's `GET /api/me`, which
+  shall extend the stored expiry and return the renewed cookie. Rust reads
+  shall remain read-only for sessions.
 
 ## Non-functional
 
@@ -82,7 +86,8 @@ Status: API/worker recovery shipped in v0.2.20, source `596272a`; persisted Valk
 | RT-2.5 | Dockerfiles; non-root image smoke; release closeout |
 | RT-2.6 | Rust transaction startup cancellation rehearsal; project health, margin and timeline browser cases |
 | RT-3 | apps/web/src/lib/realtime.test.ts: actual QueryObserver burst, independent read, trailing freshness, mutation, cleanup and immediate revocation cases; existing routing/first-open/reconnect cases |
-| RT-4 | `backend/crates/taff-api/tests/session_parity.rs` and the local port rehearsal |
+| RT-4.1–4.3 | `backend/crates/taff-api/tests/session_parity.rs` and the local port rehearsal |
+| RT-4.4 | `e2e/ssr-session.spec.ts`, aged session opened directly on the Gantt |
 
 ## Open decisions
 

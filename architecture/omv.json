@@ -2867,7 +2867,7 @@
     "type": "requirement",
     "title": "RT-4 Local Rust API",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {

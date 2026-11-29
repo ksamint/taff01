@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (515 distinct, 2407 uses)
+## Test ids (516 distinct, 2408 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -785,6 +785,7 @@ several do). “Also rendered by” lists the other files.
 | `timeline-dependency` | 6 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-dependency-hit` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-duration` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
+| `timeline-empty` | 1 |  | ssr-session.spec.ts |
 | `timeline-finance` | 9 |  | finance-visibility.spec.ts, live/platform.spec.ts, timeline.spec.ts |
 | `timeline-finance-toggle` | 8 |  | agent-cost.spec.ts, project-budget-actual.spec.ts, project-finance.spec.ts, project-margin.spec.ts, timeline.spec.ts |
 | `timeline-footer` | 4 |  | live/timeline.spec.ts, timeline.spec.ts |

@@ -1,9 +1,11 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
+import { connectDatabase } from "../packages/db/src/index";
 import { meSchema } from "../packages/schemas/src/base";
 import {
   calendarCivilTime,
   calendarWallToInstant,
 } from "../packages/schemas/src/calendar";
+import { projectSchema } from "../packages/schemas/src/index";
 import { messages, type TestLocale } from "./support/account";
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -41,6 +43,69 @@ async function account(
   ).toBe(200);
   return meSchema.parse(await (await request.get("/api/me")).json());
 }
+
+test("opening only the Gantt renews an aged browser session", async ({
+  page,
+}, info) => {
+  const databaseUrl = new URL(process.env.DATABASE_URL!);
+  const origin = new URL(process.env.AUTH_URL!);
+  const loopback = ["localhost", "127.0.0.1", "[::1]"];
+  if (
+    !loopback.includes(databaseUrl.hostname) ||
+    !loopback.includes(origin.hostname)
+  ) {
+    throw new Error(
+      "Session aging requires a local browser stack and database",
+    );
+  }
+
+  const {
+    user,
+    workspaces: [workspace],
+  } = await account(
+    page.request,
+    info.project.name as TestLocale,
+    "Gantt session renewal",
+  );
+  const created = await page.request.post(
+    `/api/projects?workspaceId=${workspace.id}`,
+    { data: { name: "Gantt session renewal" } },
+  );
+  expect(created.status()).toBe(201);
+  const project = projectSchema.parse(await created.json());
+
+  const { client, close } = connectDatabase(databaseUrl.href);
+  try {
+    const aged = await client<{ expiry: number }[]>`
+      update sessions
+      set updated_at = updated_at - interval '2 days',
+          expires_at = expires_at - interval '2 days'
+      where user_id = ${user.id}
+      returning extract(epoch from expires_at)::float8 as expiry
+    `;
+    expect(aged).toHaveLength(1);
+    const agedExpiry = aged[0].expiry;
+    expect(agedExpiry).toBeGreaterThan(Date.now() / 1000);
+
+    const confirmation = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/me",
+    );
+    await page.goto(`/projects/${project.id}?view=timeline`, {
+      waitUntil: "domcontentloaded",
+    });
+    const meResponse = await confirmation;
+    expect(meResponse.ok()).toBe(true);
+    expect(Boolean(await meResponse.headerValue("set-cookie"))).toBe(true);
+    await expect(page.getByTestId("timeline-empty")).toBeVisible();
+    const [current] = await client<{ expiry: number }[]>`
+      select extract(epoch from expires_at)::float8 as expiry
+      from sessions where user_id = ${user.id}
+    `;
+    expect(current.expiry).toBeGreaterThan(agedExpiry);
+  } finally {
+    await close();
+  }
+});
 
 // Next dev emits no-store; the production gate separately requires private.
 test("production SSR HTML is private on authenticated app routes", async ({
