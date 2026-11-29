@@ -13,6 +13,8 @@
   `API_RS_INTERNAL_URL` set (now in `.env.example`), Next rewrites them to
   the Rust API, and `pnpm dev`, Playwright and the release stack start
   `taff-api` there. `pnpm mcp:smoke` falls back to it as the MCP front.
+  `turbo.json` passes `API_RS_INTERNAL_URL` to the build, since Next bakes
+  rewrites into the production build the release stack serves.
   `scripts/rust-routes.test.ts` keeps the list in step with the Caddyfile and
   with the routes the Rust API declares.
 - Spec: tooling.md TT-12.
