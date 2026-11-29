@@ -3279,3 +3279,15 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
 - The private receiver receipt and independent lock probe capture checks 7–8
   after the docs checkpoint. Pending account-only checks are listed under
   [Owner checks](owner-checks.md).
+
+### Gantt phase editing and transaction recovery v0.2.30 checkpoint
+
+- Source `37d80af846c46f3b258ebcc7606fac266203bb4f`, tree
+  `e2223d066c4b9931a6f81c8a6578d407f6ee38f6`. The [release source PR](https://github.com/ksamint/taff01/pull/149)
+  records the full local check. The annotated tag resolves to its source.
+- The [milestone](milestones/188-v0.2.30.md) records the Gantt correction,
+  transaction startup fix and validation. The [deploy report](../deploy/reports/20261129T031428Z-e2223d066c4b.md)
+  records receiver checksums, journal 50, container preservation and
+  read-only live acceptance. v0.2.29 remains the rollback source.
+- The private receipt and independent lock probe capture checks 7–8 after
+  this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
