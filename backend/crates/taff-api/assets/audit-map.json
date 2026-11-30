@@ -512,9 +512,11 @@
     "/tasks/:id/review"
    ],
    "screens": [
-    "run-panel.tsx"
+    "run-panel.tsx",
+    "agent-memory.tsx"
    ],
    "tables": [
+    "agent_memories",
     "agent_permissions",
     "agent_profiles",
     "approved_agent_receipts",
@@ -527,8 +529,8 @@
     "runs",
     "trusted_review_receipts"
    ],
-   "routes": 17,
-   "tools": 8,
+   "routes": 22,
+   "tools": 9,
    "specs": [
     "agent-access.md"
    ],
@@ -2339,10 +2341,12 @@
    "title": "Agent memory note",
    "tier": 3,
    "kind": "kind",
-   "summary": "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
-   "modules": [],
+   "summary": "A note about one agent; its later runs read it once the supervisor or an admin approved it.",
+   "modules": [
+    "agents"
+   ],
    "partOf": "agent",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "agent_definition",

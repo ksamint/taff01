@@ -1,3 +1,4 @@
+mod agent_memory;
 pub mod audit_map;
 mod mcp_read_tools;
 mod mcp_upstream;
@@ -196,6 +197,18 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/health", get(health))
         .route("/api/admin/audit-map", get(audit_map::map))
+        .route(
+            "/api/agent-memory",
+            get(agent_memory::list).post(agent_memory::propose),
+        )
+        .route(
+            "/api/agent-memory/{id}",
+            patch(agent_memory::edit).delete(agent_memory::forget),
+        )
+        .route(
+            "/api/agent-memory/{id}/approve",
+            post(agent_memory::approve),
+        )
         .route("/mcp", any(mcp_upstream::forward))
         .route("/mcp/", any(mcp_upstream::forward))
         .route("/mcp/{*path}", any(mcp_upstream::forward))

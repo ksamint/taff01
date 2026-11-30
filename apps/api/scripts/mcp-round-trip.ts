@@ -353,9 +353,12 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
         }),
       );
       for (const name of mcpRustReadNames) {
-        const arguments_ = name.startsWith("tasks.")
-          ? { taskId, workspaceId: workspace.id }
-          : { projectId: project.id, workspaceId: workspace.id };
+        // Agent-scoped reads (plan 0006 G1) take only the organization.
+        const arguments_ = name.startsWith("agents.")
+          ? { workspaceId: workspace.id }
+          : name.startsWith("tasks.")
+            ? { taskId, workspaceId: workspace.id }
+            : { projectId: project.id, workspaceId: workspace.id };
         const reply = await readClient.callTool({
           name,
           arguments: arguments_,
@@ -738,6 +741,12 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       brief.projects.every((item) => item.risk.finance === null),
     brief,
   );
+  // Compare with the plan before the call: a fixed date can equal the
+  // smoke task's own start (it starts tomorrow; on 2026-11-30 that was the
+  // proposed 2026-12-01).
+  const before = (await human.getTimeline(project.id)).items.find(
+    (item) => item.id === taskId,
+  )?.start;
   const proposal = suggestionSchema.parse(
     text(
       await client.callTool({
@@ -759,8 +768,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     "suggestions.create records a pending proposal and changes nothing",
     proposal.status === "pending" &&
       proposal.createdBy === agentId &&
-      unchanged.items.find((item) => item.id === taskId)?.start !==
-        "2026-12-01",
+      unchanged.items.find((item) => item.id === taskId)?.start === before,
     proposal,
   );
   const dismissed = await human.dismissSuggestion(proposal.id, {

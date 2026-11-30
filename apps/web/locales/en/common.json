@@ -1769,5 +1769,25 @@
     "moreNodes": "+{{count}} more nodes",
     "moreEdges": "+{{count}} more edges"
   },
-  "auditCommand": "Audit mode (system administrators)"
+  "auditCommand": "Audit mode (system administrators)",
+  "agentMemory": {
+    "title": "Memory",
+    "hint": "Notes this agent reads in later runs. A note counts only once the agent's supervisor or an admin approves it.",
+    "empty": "No notes yet.",
+    "propose": "Suggest a note",
+    "add": "Add a note",
+    "placeholder": "For example: the owner prefers short pull requests.",
+    "send": "Send for approval",
+    "save": "Save note",
+    "approve": "Approve",
+    "edit": "Edit",
+    "saveApprove": "Save and approve",
+    "forget": "Forget",
+    "withdraw": "Withdraw",
+    "cancel": "Cancel",
+    "status": {
+      "proposed": "Waiting for approval",
+      "approved": "Approved"
+    }
+  }
 }

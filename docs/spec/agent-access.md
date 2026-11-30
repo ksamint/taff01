@@ -136,6 +136,24 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   Agents cannot accept their own work. The review decision keeps its three
   fixed checks.
 
+### Agent memory (AM-1, plan 0006 G1)
+
+- AM-1.1 A member or admin of an organization shall propose a memory note
+  (1–500 characters) for one of its agents. A guest shall not. A note from
+  the agent's supervisor or an admin shall be saved approved; any other note
+  shall wait as proposed.
+- AM-1.2 Only the agent's current supervisor or an organization admin
+  (the `grant:decide` authority) shall approve, edit or forget a note. An
+  edit counts as their approval. The proposer may withdraw a note while it is
+  proposed. A supervisor removed from the agent loses this authority at once.
+- AM-1.3 Every person in the organization shall read the agent's notes; no
+  one outside it shall. The Rust API serves `/api/agent-memory` (Caddy
+  routes it to api-rs) and every write is audited.
+- AM-1.4 The `agents.memory.list` read tool shall return only the calling
+  agent's approved notes, newest first, under the AA-1.6 scope and
+  WorkspaceRead checks. It shall never return proposals or another agent's
+  notes. An agent has no write path to memory.
+
 ## Non-functional
 
 - Mutations use one transaction, actor audit and PostgreSQL change notification.
@@ -151,6 +169,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 
 | Requirement | Evidence |
 | --- | --- |
+| AM-1 | backend/crates/taff-api/tests/agent_memory.rs (roles, withdraw, supervisor loss, audit); e2e/agent-memory.spec.ts (screen, and an agent token reading only approved notes through the Rust MCP front) |
 | AA-1.5 | Local MCP wire replay, legacy and modern smoke through the Rust front |
 | AA-1.6–1.7 | MCP smoke catalog and Rust read authority replay |
 | AA-1, AA-2 | authorization.integration.test.ts; mcp-workspaces.test.ts |

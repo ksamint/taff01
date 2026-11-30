@@ -153,9 +153,20 @@ PATCH /api/tasks/:id/schedule'
         run_panel = screen 'run-panel.tsx' {
           link ../../apps/web/src/components/run-panel.tsx
         }
+        agent_memory = screen 'agent-memory.tsx' {
+          link ../../apps/web/src/components/agent-memory.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
+        api_agent_memory = routes '/api/agent-memory (5)' {
+          description 'GET /api/agent-memory
+POST /api/agent-memory
+DELETE /api/agent-memory/{id}
+PATCH /api/agent-memory/{id}
+POST /api/agent-memory/{id}/approve'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
         api_agents = routes '/api/agents (4)' {
           description 'GET /api/agents/:id
 PATCH /api/agents/:id
@@ -191,6 +202,10 @@ POST /api/trusted-reviews/status'
       }
       mcp = layer 'MCP tools' {
         #mcp
+        agents_memory_list = tool 'agents.memory.list' {
+          description 'Read my approved memory notes'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         files_attach = tool 'files.attach' {
           description 'Attach deliverable'
           link ../../apps/api/src/mcp.ts
@@ -241,6 +256,7 @@ POST /api/trusted-reviews/status'
       }
       data = layer 'Tables' {
         #db
+        agent_memories = table 'agent_memories'
         agent_permissions = table 'agent_permissions'
         agent_profiles = table 'agent_profiles'
         approved_agent_receipts = table 'approved_agent_receipts'

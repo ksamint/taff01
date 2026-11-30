@@ -5,6 +5,7 @@
 // in step with the Caddyfile and with the routes the Rust API declares.
 export const RUST_PATH_PREFIXES = [
   "/api/admin/audit-map",
+  "/api/agent-memory",
   "/api/costs",
   "/api/member-rates",
   "/api/project-phases",

@@ -1,0 +1,183 @@
+{
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "body": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "body"
+    ],
+    "title": "AgentMemoryEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "agentId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "body": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "agentId",
+      "body"
+    ],
+    "title": "AgentMemoryInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "AgentMemory": {
+        "additionalProperties": false,
+        "properties": {
+          "agentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "approvedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvedBy": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "proposedBy": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/definitions/AgentMemoryStatus"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agentId",
+          "body",
+          "createdAt",
+          "id",
+          "proposedBy",
+          "status",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "AgentMemoryStatus": {
+        "description": "Plan 0006 G1: one note an agent's later runs may read once a person approved it.",
+        "enum": [
+          "proposed",
+          "approved"
+        ],
+        "type": "string"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/AgentMemory"
+    },
+    "title": "Array_of_AgentMemory",
+    "type": "array"
+  },
+  "memory": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "AgentMemoryStatus": {
+        "description": "Plan 0006 G1: one note an agent's later runs may read once a person approved it.",
+        "enum": [
+          "proposed",
+          "approved"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "agentId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "approvedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "approvedBy": {
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "body": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "createdAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "proposedBy": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/AgentMemoryStatus"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "agentId",
+      "body",
+      "createdAt",
+      "id",
+      "proposedBy",
+      "status",
+      "workspaceId"
+    ],
+    "title": "AgentMemory",
+    "type": "object"
+  }
+}

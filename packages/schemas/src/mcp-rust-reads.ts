@@ -1,4 +1,5 @@
 import { optional, strictObject } from "zod/mini";
+import { agentMemoryListSchema } from "./agent-memory";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
@@ -42,6 +43,13 @@ export const mcpRustReads = {
       "Read the newest page of a project's health updates. Requires tasks:read.",
     args: projectArgs,
     result: projectHealthUpdateListSchema,
+  },
+  "agents.memory.list": {
+    title: "Read my approved memory notes",
+    description:
+      "List the notes a person approved for the calling agent, newest first. Proposals are never returned. Requires tasks:read.",
+    args: strictObject({ workspaceId: optional(idSchema) }),
+    result: agentMemoryListSchema,
   },
 } as const;
 

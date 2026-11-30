@@ -463,7 +463,7 @@
     "attrs": {
      "tier": 1,
      "kind": "role",
-     "dependents": 19,
+     "dependents": 20,
      "stored": [
       "members"
      ]
@@ -1371,13 +1371,14 @@
     "id": "concept:agent_memory",
     "type": "concept",
     "title": "Agent memory note",
-    "summary": "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
+    "summary": "A note about one agent; its later runs read it once the supervisor or an admin approved it.",
     "attrs": {
      "tier": 3,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0006",
-     "task": "G1"
+     "stored": [
+      "agent_memories"
+     ]
     }
    },
    {
@@ -3736,6 +3737,11 @@
     }
    },
    {
+    "id": "table:agent_memories",
+    "type": "table",
+    "title": "agent_memories"
+   },
+   {
     "id": "table:agent_permissions",
     "type": "table",
     "title": "agent_permissions"
@@ -3789,6 +3795,46 @@
     "id": "table:trusted_review_receipts",
     "type": "table",
     "title": "trusted_review_receipts"
+   },
+   {
+    "id": "route:GET /api/agent-memory",
+    "type": "route",
+    "title": "GET /api/agent-memory",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-memory",
+    "type": "route",
+    "title": "POST /api/agent-memory",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/agent-memory/{id}",
+    "type": "route",
+    "title": "DELETE /api/agent-memory/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/agent-memory/{id}",
+    "type": "route",
+    "title": "PATCH /api/agent-memory/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-memory/{id}/approve",
+    "type": "route",
+    "title": "POST /api/agent-memory/{id}/approve",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
    },
    {
     "id": "route:GET /api/agents/:id",
@@ -3927,6 +3973,14 @@
     }
    },
    {
+    "id": "tool:agents.memory.list",
+    "type": "tool",
+    "title": "agents.memory.list",
+    "attrs": {
+     "title": "Read my approved memory notes"
+    }
+   },
+   {
     "id": "tool:files.attach",
     "type": "tool",
     "title": "files.attach",
@@ -4044,6 +4098,14 @@
     "title": "run-panel.tsx",
     "attrs": {
      "file": "apps/web/src/components/run-panel.tsx"
+    }
+   },
+   {
+    "id": "screen:agent-memory.tsx",
+    "type": "screen",
+    "title": "agent-memory.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/agent-memory.tsx"
     }
    },
    {
@@ -6638,6 +6700,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
     "from": "concept:audience",
     "to": "concept:member",
     "type": "requires"
@@ -7446,6 +7513,11 @@
     "from": "concept:agent_memory",
     "to": "concept:agent",
     "type": "part_of"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "module:agents",
+    "type": "kept_by"
    },
    {
     "from": "concept:agent_definition",
@@ -9208,6 +9280,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "function:task:review",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:task:review",
     "type": "may_do"
@@ -9259,6 +9336,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:run:start",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "function:run:start",
     "type": "has_function"
    },
@@ -9323,6 +9405,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "function:run:control",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:run:control",
     "type": "may_do"
@@ -9379,6 +9466,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "function:run:submit",
     "type": "has_function"
    },
@@ -9443,6 +9535,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "function:run:request_review",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:run:request_review",
     "type": "may_do"
@@ -9499,6 +9596,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:files:attach",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "function:files:attach",
     "type": "has_function"
    },
@@ -9563,6 +9665,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "function:agent:manage",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:agent:manage",
     "type": "may_do"
@@ -9614,6 +9721,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:grant:request",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "function:grant:request",
     "type": "has_function"
    },
@@ -9678,6 +9790,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "function:grant:decide",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:grant:decide",
     "type": "may_do"
@@ -9729,6 +9846,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:review:comment",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "function:review:comment",
     "type": "has_function"
    },
@@ -9823,6 +9945,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "requirement:AA-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:agents",
     "to": "requirement:AA-2",
     "type": "must_satisfy"
@@ -9863,6 +9990,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "requirement:AA-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:agents",
     "to": "requirement:AA-3",
     "type": "must_satisfy"
@@ -9903,6 +10035,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "requirement:AA-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:agents",
     "to": "requirement:AA-4",
     "type": "must_satisfy"
@@ -9943,6 +10080,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "requirement:AA-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:agents",
     "to": "requirement:AA-5",
     "type": "must_satisfy"
@@ -9979,6 +10121,11 @@
    },
    {
     "from": "concept:capability",
+    "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent_memory",
     "to": "requirement:AA-5",
     "type": "must_satisfy"
    },
@@ -13000,6 +13147,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "flow:handoff",
+    "type": "in_flow"
+   },
+   {
     "from": "module:access",
     "to": "flow:handoff",
     "type": "in_flow"
@@ -13745,6 +13897,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:agent_memories",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:agent_permissions",
     "to": "module:agents",
     "type": "belongs_to"
@@ -13796,6 +13953,31 @@
    },
    {
     "from": "table:trusted_review_receipts",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/agent-memory",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-memory",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/agent-memory/{id}",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/agent-memory/{id}",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-memory/{id}/approve",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -13885,6 +14067,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:agents.memory.list",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:files.attach",
     "to": "module:agents",
     "type": "belongs_to"
@@ -13956,6 +14143,11 @@
    },
    {
     "from": "screen:run-panel.tsx",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:agent-memory.tsx",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -16575,6 +16767,11 @@
     "type": "refers_to"
    },
    {
+    "from": "table:agent_memories",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
     "from": "table:agent_permissions",
     "to": "table:members",
     "type": "refers_to"
@@ -17352,6 +17549,11 @@
    {
     "from": "concept:share_link",
     "to": "table:summary_shares",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "table:agent_memories",
     "type": "stored_in"
    }
   ]

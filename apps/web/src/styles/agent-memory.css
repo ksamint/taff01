@@ -1,0 +1,63 @@
+/* Agent memory on the agent page (plan 0006 G1). */
+.agent-memory-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.agent-memory-list > li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+}
+.agent-memory-list > li[data-status="proposed"] {
+  border-style: dashed;
+}
+.agent-memory-list p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.agent-memory-meta,
+.agent-memory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.agent-memory-meta {
+  justify-content: space-between;
+}
+.agent-memory-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.agent-memory-status.is-approved {
+  color: var(--success);
+}
+.agent-memory-status.is-proposed {
+  color: var(--warning);
+}
+.agent-memory-add,
+.agent-memory-edit {
+  display: grid;
+  gap: 6px;
+}
+.agent-memory-add textarea,
+.agent-memory-edit textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.agent-memory-add button {
+  justify-self: start;
+}

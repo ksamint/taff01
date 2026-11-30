@@ -1769,5 +1769,25 @@
     "moreNodes": "+{{count}} 個節點",
     "moreEdges": "+{{count}} 條連線"
   },
-  "auditCommand": "審計模式（系統管理員）"
+  "auditCommand": "審計模式（系統管理員）",
+  "agentMemory": {
+    "title": "筆記",
+    "hint": "此智能體在之後的運行中會讀取這些筆記。筆記需要經其主管或管理員批准後才生效。",
+    "empty": "暫無筆記。",
+    "propose": "建議一條筆記",
+    "add": "新增筆記",
+    "placeholder": "例如：負責人偏好簡短的拉取請求。",
+    "send": "提交審批",
+    "save": "儲存筆記",
+    "approve": "批准",
+    "edit": "編輯",
+    "saveApprove": "儲存並批准",
+    "forget": "刪除",
+    "withdraw": "撤回",
+    "cancel": "取消",
+    "status": {
+      "proposed": "等待批准",
+      "approved": "已批准"
+    }
+  }
 }

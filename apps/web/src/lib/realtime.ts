@@ -25,6 +25,7 @@ const FAMILIES = [
   "time-entries",
   "member-rates",
   "task-criteria",
+  "agent-memory",
   "projects",
   "search",
   "invites",

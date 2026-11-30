@@ -1769,5 +1769,25 @@
     "moreNodes": "+{{count}} 个节点",
     "moreEdges": "+{{count}} 条连线"
   },
-  "auditCommand": "审计模式（系统管理员）"
+  "auditCommand": "审计模式（系统管理员）",
+  "agentMemory": {
+    "title": "笔记",
+    "hint": "此智能体在之后的运行中会读取这些笔记。笔记需要经其主管或管理员批准后才生效。",
+    "empty": "暂无笔记。",
+    "propose": "建议一条笔记",
+    "add": "添加笔记",
+    "placeholder": "例如：负责人偏好简短的拉取请求。",
+    "send": "提交审批",
+    "save": "保存笔记",
+    "approve": "批准",
+    "edit": "编辑",
+    "saveApprove": "保存并批准",
+    "forget": "删除",
+    "withdraw": "撤回",
+    "cancel": "取消",
+    "status": {
+      "proposed": "等待批准",
+      "approved": "已批准"
+    }
+  }
 }
