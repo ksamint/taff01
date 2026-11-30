@@ -90,6 +90,9 @@ gate") under the same mode and the same hard limits.
 Plan 0005 (`docs/plans/0005-work-structure-planning-execution.md`; owner,
 2026-11-28: "no gate") runs under the same mode and the same hard limits;
 its Wave A goal is `docs/agent-goal-plan-0005-wave-a-architecture.md`.
+Plan 0006 (`docs/plans/0006-function-map-remaining-gaps.md`; owner,
+2026-11-30: "yes plan the 5") places the five functions no earlier plan
+covered and runs in plan 0005's mode once each task's dependency has landed.
 
 Architecture model (owner, 2026-11-20; ADR 0033, spec `architecture-tooling.md` TT-9):
 - `pnpm arch:map` builds the OMV map (O defines, M holds, V views; method in

@@ -46,7 +46,9 @@ export function auditMap(inventory: Inventory): {
     tier: thing.tier,
     kind: thing.kind,
     summary: thing.summary,
-    modules: thing.modules ?? [],
+    modules: [
+      ...new Set([...(thing.modules ?? []), ...(thing.computedIn ?? [])]),
+    ],
     ...(thing.partOf ? { partOf: thing.partOf } : {}),
     state: thing.planned
       ? ("planned" as const)

@@ -259,8 +259,16 @@ export const ASSESSMENT: Assessment = {
       note: "MCP with OAuth; the same permission function as a person.",
     },
     "log-agent-call": { status: "yes", where: ["concept:tool_call"] },
-    "agent-memory-carries-across": { status: "no" },
-    "building-agents-triggers-without": { status: "no" },
+    "agent-memory-carries-across": {
+      status: "no",
+      where: ["concept:agent_memory"],
+      note: "Planned: plan 0006, G1.",
+    },
+    "building-agents-triggers-without": {
+      status: "no",
+      where: ["concept:agent_definition", "concept:agent_trigger"],
+      note: "Planned: plan 0006, G2, after plan 0005 E5.",
+    },
     "daily-brief-questions-about": {
       status: "yes",
       where: ["concept:brief", "module:assistant"],
@@ -284,8 +292,8 @@ export const ASSESSMENT: Assessment = {
     },
     "dashboards-across-projects": {
       status: "partial",
-      where: ["concept:brief"],
-      note: "The brief shows totals; there is no configurable dashboard.",
+      where: ["concept:brief", "concept:dashboard"],
+      note: "The brief shows totals; there is no configurable dashboard. Planned: plan 0006, G5.",
     },
     "personal-daily-digest": { status: "yes", where: ["concept:digest"] },
     "scheduled-summaries-stakeholders-share": {
@@ -337,13 +345,21 @@ export const ASSESSMENT: Assessment = {
       status: "yes",
       where: ["concept:time-entry", "concept:member-rate"],
     },
-    "staffing-utilization-forecast": { status: "no" },
+    "staffing-utilization-forecast": {
+      status: "no",
+      where: ["concept:utilization"],
+      note: "Planned: plan 0006, G3, after plan 0005 T6.",
+    },
     "profit-margin-project": {
       status: "yes",
       where: ["concept:project-margin", "module:projects"],
     },
     invoicing: { status: "no" },
-    "deciding-which-work-fund": { status: "no" },
+    "deciding-which-work-fund": {
+      status: "no",
+      where: ["concept:funding_proposal"],
+      note: "Planned: plan 0006, G4, after plan 0005 W2 and W3.",
+    },
     "rest-interface": { status: "yes", where: ["module:kernel"] },
     "tool-interface-agents": { status: "yes", where: ["module:access"] },
     "live-updates-open-screen": { status: "yes", where: ["module:audit"] },

@@ -159,6 +159,15 @@ export const RELATION_TYPES: RelationType[] = [
     derived: true,
   },
   {
+    id: "computed_in",
+    out: "is computed in",
+    in: "computes",
+    meaning:
+      "The module whose code computes a view on read; a view is not stored.",
+    from: ["concept"],
+    to: ["module"],
+  },
+  {
     id: "refers_to",
     out: "cannot exist without",
     in: "is needed by",
@@ -260,7 +269,7 @@ export const QUESTIONS: Question[] = [
     id: "resource",
     title: "Resource",
     ask: "What does it take: code, data, entry points?",
-    follows: ["kept_by", "stored_in", "belongs_to"],
+    follows: ["kept_by", "computed_in", "stored_in", "belongs_to"],
     form: "groups",
   },
   {
