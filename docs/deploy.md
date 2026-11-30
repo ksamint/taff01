@@ -3330,3 +3330,10 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
   v0.2.32 remains the rollback source.
 - The private receipt and independent lock probe capture checks 7–8 after
   this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
+
+### Audit mode and faster live updates v0.2.34 (prepared)
+
+- Prepared on `main`; not yet deployed. The [milestone](milestones/210-v0.2.34.md)
+  lists the changed images (web, api-rs), the one new Caddy matcher, the
+  added live checks and the rollback. The checkpoint (source, tree, tag and
+  deploy report) is recorded here after the deploy.
