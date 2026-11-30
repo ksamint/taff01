@@ -99,6 +99,12 @@ Status: implemented on main.
   label. The tests shall fail when the committed map is stale, when a page
   maps to the wrong module, when the route serves a person who is not a
   system administrator, or when panel code or strings enter shared files.
+- TT-9.13 Every view (a concept computed on read and not stored) shall name
+  the modules whose code computes it (`COMPUTED_IN` in
+  `scripts/architecture/ontology.ts`), and the OMV document shall link each
+  with a `computed_in` relation. The unit tests shall fail when a view names
+  no module, when a non-view names one, or when a named module does not
+  exist.
 - TT-9.5 The model describes the code; it grants nothing. The only runtime
   reader is the audit panel (TT-9.12), which displays a generated snapshot to
   system administrators and decides no access. A sub-project level and a level above the organization appear in
@@ -108,6 +114,7 @@ Status: implemented on main.
 
 | Requirement | Evidence |
 | --- | --- |
+| TT-9.13 | scripts/architecture/architecture.test.ts ("every view is linked to the module that computes it") |
 | TT-9.12 | backend/crates/taff-api/tests/audit_map.rs (map for a system administrator; empty 404 for a member, a forged cookie, an unknown session and no session); apps/web/src/lib/audit-map.test.ts (page to module, marks, shortcut, strings in every locale); scripts/architecture/architecture.test.ts (map is current, served only by the Rust module, nothing in shared code or common.json, command offered only to system administrators); e2e/audit-panel.spec.ts (member versus system administrator, in three locales) ([milestone 206](../milestones/206-admin-audit-panel.md)) |
 | TT-9 | scripts/architecture/architecture.test.ts (including route ownership); eight questions exercised from three centres in Chromium ([milestone 160](../milestones/160-omv-map.md)); function map opened in Chromium at 1440 and 400 px with no page error ([milestone 158](../milestones/158-function-map.md)); `pnpm arch:check` valid on LikeC4 1.60.0 ([milestone 157](../milestones/157-architecture-model.md)) |
 

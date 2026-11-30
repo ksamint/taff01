@@ -23,6 +23,8 @@ export type Thing = {
   partOf?: string;
   /** Asked about, but not in the data. */
   missing?: boolean;
+  /** For a view (computed on read, not stored): the modules whose code computes it. */
+  computedIn?: string[];
   /** Decided and assigned to a plan task, with no storage yet. */
   planned?: { plan: string; task: string };
   /** Derived: how many other stored things cannot exist without it. */
@@ -107,9 +109,15 @@ export function validate(doc: Ontology): string[] {
       }
       at = doc.things.find((item) => item.id === at)?.partOf;
     }
-    for (const id of thing.modules ?? [])
+    for (const id of [...(thing.modules ?? []), ...(thing.computedIn ?? [])])
       if (!modules.has(id))
         problems.push(`thing ${thing.id} names unknown module ${id}`);
+    if (thing.kind === "view" && !thing.computedIn?.length)
+      problems.push(`view ${thing.id} names no module that computes it`);
+    if (thing.kind !== "view" && thing.computedIn?.length)
+      problems.push(
+        `thing ${thing.id} is not a view but names computing modules`,
+      );
   }
   for (const role of doc.rolesAt)
     for (const id of [role.at, role.heldBy])

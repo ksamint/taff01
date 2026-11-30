@@ -245,13 +245,28 @@ test("planned concepts identify their plan task and appear under their proposed 
   const planned = built.doc.m.objects.filter(
     (item) => item.attrs?.kind === "planned",
   );
-  expect(planned).toHaveLength(23);
+  expect(planned).toHaveLength(29);
   expect(
     planned.every(
       (item) =>
-        item.attrs?.plan === "0005" && item.attrs.task && !item.attrs.stored,
+        ["0005", "0006"].includes(String(item.attrs?.plan)) &&
+        item.attrs?.task &&
+        !item.attrs.stored,
     ),
   ).toBe(true);
+  // Plan 0006 places the five functions no earlier plan covered.
+  const sixth = planned.filter((item) => item.attrs?.plan === "0006");
+  expect(sixth.map((item) => item.id).sort()).toEqual([
+    "concept:agent_definition",
+    "concept:agent_memory",
+    "concept:agent_trigger",
+    "concept:dashboard",
+    "concept:funding_proposal",
+    "concept:utilization",
+  ]);
+  expect(sixth.every((item) => /^G[1-5]$/.test(String(item.attrs?.task)))).toBe(
+    true,
+  );
   expect(
     planned.find((item) => item.id === "concept:org_group")?.attrs?.task,
   ).toBe("W4");
@@ -419,4 +434,23 @@ test("only a system administrator is offered the audit command", () => {
   );
   // Off until commanded: no visible tab is rendered in the off state.
   expect(panel).toContain('if (mode === "off" || !map.data) return null;');
+});
+
+// TT-9.13: every view (computed on read, not stored) names the module that computes it.
+test("every view is linked to the module that computes it", () => {
+  const { doc, problems } = ontology(found);
+  expect(problems).toEqual([]);
+  const views = doc.things.filter((thing) => thing.kind === "view");
+  expect(views.length).toBeGreaterThan(0);
+  for (const view of views)
+    expect(view.computedIn?.length, view.id).toBeGreaterThan(0);
+  expect(
+    validate({ ...doc, things: [{ ...views[0]!, computedIn: [] }] }),
+  ).toContain(`view ${views[0]!.id} names no module that computes it`);
+  const links = omv(found).doc.m.relations.filter(
+    (relation) => relation.type === "computed_in",
+  );
+  expect(links.length).toBe(
+    views.reduce((sum, view) => sum + (view.computedIn?.length ?? 0), 0),
+  );
 });

@@ -236,6 +236,18 @@
     "derived": true
    },
    {
+    "id": "computed_in",
+    "out": "is computed in",
+    "in": "computes",
+    "meaning": "The module whose code computes a view on read; a view is not stored.",
+    "from": [
+     "concept"
+    ],
+    "to": [
+     "module"
+    ]
+   },
+   {
     "id": "refers_to",
     "out": "cannot exist without",
     "in": "is needed by",
@@ -1356,6 +1368,71 @@
     }
    },
    {
+    "id": "concept:agent_memory",
+    "type": "concept",
+    "title": "Agent memory note",
+    "summary": "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
+    "attrs": {
+     "tier": 3,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G1"
+    }
+   },
+   {
+    "id": "concept:agent_definition",
+    "type": "concept",
+    "title": "Agent built without code",
+    "summary": "Name, instructions and allowed tools within the token's scopes.",
+    "attrs": {
+     "tier": 3,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G2"
+    }
+   },
+   {
+    "id": "concept:agent_trigger",
+    "type": "concept",
+    "title": "Agent trigger",
+    "summary": "When a task enters a state or gets a label, start a run; output still waits for review.",
+    "attrs": {
+     "tier": 4,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G2"
+    }
+   },
+   {
+    "id": "concept:funding_proposal",
+    "type": "concept",
+    "title": "Funding proposal",
+    "summary": "Proposed work scored on value, cost, risk and goals; a person records the decision.",
+    "attrs": {
+     "tier": 5,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G4"
+    }
+   },
+   {
+    "id": "concept:dashboard",
+    "type": "concept",
+    "title": "Dashboard across projects",
+    "summary": "A saved page of widgets that reread with the viewer's access.",
+    "attrs": {
+     "tier": 7,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G5"
+    }
+   },
+   {
     "id": "concept:multi-timeline",
     "type": "concept",
     "title": "Timeline over several projects",
@@ -1379,6 +1456,19 @@
      "dependents": 0,
      "plan": "0005",
      "task": "T6"
+    }
+   },
+   {
+    "id": "concept:utilization",
+    "type": "concept",
+    "title": "Staffing and utilization",
+    "summary": "Planned and logged hours against capacity by person and week; cost for finance readers.",
+    "attrs": {
+     "tier": 8,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0006",
+     "task": "G3"
     }
    },
    {
@@ -2883,7 +2973,7 @@
     "type": "requirement",
     "title": "TT-9 Architecture model",
     "attrs": {
-     "statements": 12
+     "statements": 13
     }
    },
    {
@@ -7168,6 +7258,11 @@
     "type": "part_of"
    },
    {
+    "from": "concept:project-margin",
+    "to": "module:projects",
+    "type": "computed_in"
+   },
+   {
     "from": "concept:project_health_update",
     "to": "concept:project",
     "type": "part_of"
@@ -7348,14 +7443,94 @@
     "type": "part_of"
    },
    {
+    "from": "concept:agent_memory",
+    "to": "concept:agent",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:agent_definition",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:agent_trigger",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:funding_proposal",
+    "to": "concept:collection",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:dashboard",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
     "from": "concept:multi-timeline",
     "to": "concept:organization",
     "type": "part_of"
    },
    {
+    "from": "concept:multi-timeline",
+    "to": "module:planning",
+    "type": "computed_in"
+   },
+   {
     "from": "concept:workload",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:workload",
+    "to": "module:planning",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:utilization",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:utilization",
+    "to": "module:planning",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:board",
+    "to": "module:tasks",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:board",
+    "to": "module:projects",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:gantt",
+    "to": "module:planning",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:completion",
+    "to": "module:planning",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:relations_graph",
+    "to": "module:relations",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:sectors",
+    "to": "module:sectors",
+    "type": "computed_in"
+   },
+   {
+    "from": "concept:brief",
+    "to": "module:assistant",
+    "type": "computed_in"
    },
    {
     "from": "concept:system",
@@ -17239,6 +17414,7 @@
     "ask": "What does it take: code, data, entry points?",
     "follows": [
      "kept_by",
+     "computed_in",
      "stored_in",
      "belongs_to"
     ],

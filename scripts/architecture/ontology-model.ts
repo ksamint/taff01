@@ -5,7 +5,13 @@
 import { focusModel } from "./focus-model.ts";
 import { type Inventory, references } from "./inventory.ts";
 import { assign } from "./model.ts";
-import { PERSPECTIVES, ROLES_AT, THINGS, TIERS } from "./ontology.ts";
+import {
+  COMPUTED_IN,
+  PERSPECTIVES,
+  ROLES_AT,
+  THINGS,
+  TIERS,
+} from "./ontology.ts";
 import type { Ontology } from "./ontology-types.ts";
 
 export function ontology(inventory: Inventory): {
@@ -47,8 +53,12 @@ export function ontology(inventory: Inventory): {
     referrers.set(target, (referrers.get(target) ?? new Set()).add(source));
     tables.set(target, (tables.get(target) ?? new Set()).add(from));
   }
+  for (const id of Object.keys(COMPUTED_IN))
+    if (!THINGS.some((item) => item.id === id && item.kind === "view"))
+      problems.push(`COMPUTED_IN names ${id}, which is not a view`);
   const things = THINGS.map((item) => ({
     ...item,
+    ...(COMPUTED_IN[item.id] ? { computedIn: COMPUTED_IN[item.id] } : {}),
     dependents: tables.get(item.id)?.size ?? 0,
     referredBy: [...(referrers.get(item.id) ?? [])].sort(),
     modules: [

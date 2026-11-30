@@ -3,7 +3,7 @@
  "counts": {
   "modules": 21,
   "functions": 60,
-  "things": 78,
+  "things": 84,
   "flows": 5,
   "pages": 29
  },
@@ -2152,7 +2152,9 @@
    "tier": 5,
    "kind": "view",
    "summary": "Payments received minus actual costs in the same currency.",
-   "modules": [],
+   "modules": [
+    "projects"
+   ],
    "partOf": "project",
    "state": "view"
   },
@@ -2333,12 +2335,64 @@
    "state": "stored"
   },
   {
+   "id": "agent_memory",
+   "title": "Agent memory note",
+   "tier": 3,
+   "kind": "kind",
+   "summary": "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
+   "modules": [],
+   "partOf": "agent",
+   "state": "planned"
+  },
+  {
+   "id": "agent_definition",
+   "title": "Agent built without code",
+   "tier": 3,
+   "kind": "rule",
+   "summary": "Name, instructions and allowed tools within the token's scopes.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "agent_trigger",
+   "title": "Agent trigger",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "When a task enters a state or gets a label, start a run; output still waits for review.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "funding_proposal",
+   "title": "Funding proposal",
+   "tier": 5,
+   "kind": "kind",
+   "summary": "Proposed work scored on value, cost, risk and goals; a person records the decision.",
+   "modules": [],
+   "partOf": "collection",
+   "state": "planned"
+  },
+  {
+   "id": "dashboard",
+   "title": "Dashboard across projects",
+   "tier": 7,
+   "kind": "output",
+   "summary": "A saved page of widgets that reread with the viewer's access.",
+   "modules": [],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
    "id": "multi-timeline",
    "title": "Timeline over several projects",
    "tier": 8,
    "kind": "view",
    "summary": "A Gantt view computed from the projects the reader can see.",
-   "modules": [],
+   "modules": [
+    "planning"
+   ],
    "partOf": "organization",
    "state": "planned"
   },
@@ -2348,7 +2402,21 @@
    "tier": 8,
    "kind": "view",
    "summary": "Weekly load computed from planned tasks and logged time.",
-   "modules": [],
+   "modules": [
+    "planning"
+   ],
+   "partOf": "organization",
+   "state": "planned"
+  },
+  {
+   "id": "utilization",
+   "title": "Staffing and utilization",
+   "tier": 8,
+   "kind": "view",
+   "summary": "Planned and logged hours against capacity by person and week; cost for finance readers.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "organization",
    "state": "planned"
   },
@@ -2358,7 +2426,10 @@
    "tier": 8,
    "kind": "view",
    "summary": "The same tasks, sorted and filtered.",
-   "modules": [],
+   "modules": [
+    "tasks",
+    "projects"
+   ],
    "state": "view"
   },
   {
@@ -2367,7 +2438,9 @@
    "tier": 8,
    "kind": "view",
    "summary": "Spans, critical path, forecast and risk, computed from plans and dependencies.",
-   "modules": [],
+   "modules": [
+    "planning"
+   ],
    "state": "view"
   },
   {
@@ -2376,7 +2449,9 @@
    "tier": 8,
    "kind": "view",
    "summary": "Progress computed from leaf tasks; the project's risk level.",
-   "modules": [],
+   "modules": [
+    "planning"
+   ],
    "state": "view"
   },
   {
@@ -2385,7 +2460,9 @@
    "tier": 8,
    "kind": "view",
    "summary": "People, agents, tasks, projects, companies and contacts as one graph.",
-   "modules": [],
+   "modules": [
+    "relations"
+   ],
    "state": "view"
   },
   {
@@ -2394,7 +2471,9 @@
    "tier": 8,
    "kind": "view",
    "summary": "Tasks regrouped by six labels.",
-   "modules": [],
+   "modules": [
+    "sectors"
+   ],
    "state": "view"
   },
   {
@@ -2403,7 +2482,9 @@
    "tier": 8,
    "kind": "view",
    "summary": "A daily reading of risk, finance and what needs a person.",
-   "modules": [],
+   "modules": [
+    "assistant"
+   ],
    "state": "view"
   }
  ],

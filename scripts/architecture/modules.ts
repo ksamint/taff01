@@ -43,6 +43,8 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/hill-points(\/|$)/,
       /^\/api\/capacity(\/|$)/,
       /^\/api\/scenarios(\/|$)/,
+      // Planned, plan 0006 G3.
+      /^\/api\/utilization(\/|$)/,
     ],
     tools: [/^timeline\./, /^tasks\.plan$/, /^dependencies\./],
     pages: [],
@@ -93,6 +95,9 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/agents/,
       /^\/api\/grants/,
       /^\/api\/trusted-reviews/,
+      // Planned, plan 0006 G1 and G2.
+      /^\/api\/agent-memory(\/|$)/,
+      /^\/api\/agent-triggers(\/|$)/,
       /^\/api\/tasks\/:id\/(runs|review)$/,
     ],
     tools: [/^runs\./, /^grants\./, /^inbox\.request_review$/, /^files\./],
@@ -256,7 +261,13 @@ export const MODULES: ModuleMap[] = [
       "ai-provider.ts",
       "suggestions.ts",
     ],
-    routes: [/^\/api\/(brief|ask|suggestions)/, /\/suggestions$/, /\/ai$/],
+    routes: [
+      /^\/api\/(brief|ask|suggestions)/,
+      /\/suggestions$/,
+      /\/ai$/,
+      // Planned, plan 0006 G5.
+      /^\/api\/dashboards(\/|$)/,
+    ],
     tools: [/^brief\./, /^suggestions\./],
     pages: [/^\/brief$/],
   },
@@ -354,6 +365,8 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/task-projects(\/|$)/,
       /^\/api\/fields(\/|$)/,
       /^\/api\/project-templates(\/|$)/,
+      // Planned, plan 0006 G4.
+      /^\/api\/funding(\/|$)/,
     ],
     tools: [],
     pages: [],

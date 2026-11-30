@@ -76,9 +76,10 @@ const plannedThing = (
   partOf: string,
   task: string,
   summary: string,
+  plan = "0005",
 ): Thing => ({
   ...thing(id, title, tier, kind, [], partOf, summary),
-  planned: { plan: "0005", task },
+  planned: { plan, task },
 });
 
 export const THINGS: Thing[] = [
@@ -741,6 +742,57 @@ export const THINGS: Thing[] = [
     "A watermarked PNG of a view. Not stored; each export is audited.",
   ),
 
+  // Plan 0006: the five functions no earlier plan covered.
+  plannedThing(
+    "agent_memory",
+    "Agent memory note",
+    3,
+    "kind",
+    "agent",
+    "G1",
+    "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
+    "0006",
+  ),
+  plannedThing(
+    "agent_definition",
+    "Agent built without code",
+    3,
+    "rule",
+    "organization",
+    "G2",
+    "Name, instructions and allowed tools within the token's scopes.",
+    "0006",
+  ),
+  plannedThing(
+    "agent_trigger",
+    "Agent trigger",
+    4,
+    "rule",
+    "organization",
+    "G2",
+    "When a task enters a state or gets a label, start a run; output still waits for review.",
+    "0006",
+  ),
+  plannedThing(
+    "funding_proposal",
+    "Funding proposal",
+    5,
+    "kind",
+    "collection",
+    "G4",
+    "Proposed work scored on value, cost, risk and goals; a person records the decision.",
+    "0006",
+  ),
+  plannedThing(
+    "dashboard",
+    "Dashboard across projects",
+    7,
+    "output",
+    "organization",
+    "G5",
+    "A saved page of widgets that reread with the viewer's access.",
+    "0006",
+  ),
   plannedThing(
     "multi-timeline",
     "Timeline over several projects",
@@ -758,6 +810,16 @@ export const THINGS: Thing[] = [
     "organization",
     "T6",
     "Weekly load computed from planned tasks and logged time.",
+  ),
+  plannedThing(
+    "utilization",
+    "Staffing and utilization",
+    8,
+    "view",
+    "organization",
+    "G3",
+    "Planned and logged hours against capacity by person and week; cost for finance readers.",
+    "0006",
   ),
   thing(
     "board",
@@ -945,6 +1007,32 @@ export const PERSPECTIVES: Perspective[] = [
 ];
 
 /** Which things give a time or an order to which. Pairs of [source, target]. */
+/**
+ * The modules whose code computes each view (a thing of kind "view"). Taken
+ * from the code that does the work: the route, core file or screen each
+ * module owns. Every view must appear here; `validate` fails otherwise.
+ */
+export const COMPUTED_IN: Record<string, string[]> = {
+  // plan-model.ts and timeline.ts (Planning) compute spans, critical path, forecast, progress and risk.
+  gantt: ["planning"],
+  completion: ["planning"],
+  // Today and the task list (Tasks); the project board (Projects).
+  board: ["tasks", "projects"],
+  // GET /api/costs/projects/{id}/margin (Projects, Rust).
+  "project-margin": ["projects"],
+  // relation-graph.ts and the graph route (Relations).
+  relations_graph: ["relations"],
+  // Operation templates regroup tasks by sector labels (Sectors).
+  sectors: ["sectors"],
+  // brief.ts and GET /api/brief (AI brief, Ask and suggestions).
+  brief: ["assistant"],
+  // Planned in plan 0005: /api/timelines (T2) and /api/capacity (T6) are claimed by Planning.
+  "multi-timeline": ["planning"],
+  workload: ["planning"],
+  // Planned in plan 0006: /api/utilization (G3) is claimed by Planning.
+  utilization: ["planning"],
+};
+
 export const DATES: [string, string, string][] = [
   ["due_date", "task", "a deadline, an instant"],
   ["schedule_block", "task", "a block on the calendar, may repeat"],

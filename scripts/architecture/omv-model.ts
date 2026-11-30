@@ -58,6 +58,8 @@ export function omv(inventory: Inventory): {
       link(`concept:${thing.id}`, "part_of", `concept:${thing.partOf}`);
     for (const id of thing.modules ?? [])
       link(`concept:${thing.id}`, "kept_by", `module:${id}`);
+    for (const id of thing.computedIn ?? [])
+      link(`concept:${thing.id}`, "computed_in", `module:${id}`);
     for (const id of thing.referredBy ?? [])
       link(`concept:${id}`, "requires", `concept:${thing.id}`);
   }
