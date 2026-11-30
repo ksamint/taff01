@@ -12,6 +12,7 @@ import {
   FileText,
   Inbox,
   Languages,
+  LayoutDashboard,
   LogOut,
   Moon,
   Plug,
@@ -383,6 +384,7 @@ export function MeSettingsLinks({ desktop = false }: { desktop?: boolean }) {
     { href: "/me/time", title: "timeTracking.title", icon: Clock3 },
     { href: "/orgs", title: "organization.title", icon: Building2 },
     { href: "/digests", title: "notifications.history", icon: CalendarDays },
+    { href: "/dashboards", title: "dashboards.title", icon: LayoutDashboard },
     ...(workspace.role === "admin"
       ? [
           { href: "/orgs/access", title: "access.title", icon: Shield },

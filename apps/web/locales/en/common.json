@@ -81,7 +81,8 @@
     "inbox": "Inbox",
     "me": "Me",
     "fold": "Fold sidebar",
-    "unfold": "Open sidebar"
+    "unfold": "Open sidebar",
+    "dashboards": "Dashboards"
   },
   "agentsAtWork": "Agents at work",
   "agentsIdle": "No agents are working right now.",
@@ -1788,6 +1789,44 @@
     "status": {
       "proposed": "Waiting for approval",
       "approved": "Approved"
+    }
+  },
+  "dashboards": {
+    "title": "Dashboards",
+    "new": "New dashboard",
+    "empty": "No dashboards yet. A dashboard shows chosen projects side by side.",
+    "shared": "Shared",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save dashboard",
+    "cancel": "Cancel",
+    "name": "Name",
+    "shareHint": "Share with everyone in this organization",
+    "widgets": "Show",
+    "projects": "Projects",
+    "projectsHint": "Choose none to include every project you can read.",
+    "project": "Project",
+    "projectCount": "Projects",
+    "atRisk": "At risk",
+    "noBudget": "No budget set",
+    "hidden_one": "{{count}} chosen project is hidden because you cannot read it.",
+    "hidden_other": "{{count}} chosen projects are hidden because you cannot read them.",
+    "widget": {
+      "status": "Tasks by status",
+      "risk": "Risk and forecast",
+      "budget": "Actual against budget",
+      "milestones": "Next milestone"
+    },
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "needs_review": "To confirm",
+      "done": "Done"
+    },
+    "risk": {
+      "low": "On track",
+      "medium": "At risk",
+      "high": "Off track"
     }
   }
 }

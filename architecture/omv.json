@@ -463,7 +463,7 @@
     "attrs": {
      "tier": 1,
      "kind": "role",
-     "dependents": 20,
+     "dependents": 21,
      "stored": [
       "members"
      ]
@@ -1424,13 +1424,14 @@
     "id": "concept:dashboard",
     "type": "concept",
     "title": "Dashboard across projects",
-    "summary": "A saved page of widgets that reread with the viewer's access.",
+    "summary": "A saved choice of widgets and projects; every figure is reread with the viewer's access.",
     "attrs": {
      "tier": 7,
-     "kind": "planned",
+     "kind": "output",
      "dependents": 0,
-     "plan": "0006",
-     "task": "G5"
+     "stored": [
+      "dashboards"
+     ]
     }
    },
    {
@@ -5242,6 +5243,11 @@
     }
    },
    {
+    "id": "table:dashboards",
+    "type": "table",
+    "title": "dashboards"
+   },
+   {
     "id": "table:suggestions",
     "type": "table",
     "title": "suggestions"
@@ -5260,6 +5266,46 @@
     "title": "GET /api/brief",
     "attrs": {
      "file": "apps/api/src/routes/assistant.ts"
+    }
+   },
+   {
+    "id": "route:GET /api/dashboards",
+    "type": "route",
+    "title": "GET /api/dashboards",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/dashboards",
+    "type": "route",
+    "title": "POST /api/dashboards",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/dashboards/{id}",
+    "type": "route",
+    "title": "DELETE /api/dashboards/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/dashboards/{id}",
+    "type": "route",
+    "title": "PATCH /api/dashboards/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/dashboards/{id}/data",
+    "type": "route",
+    "title": "GET /api/dashboards/{id}/data",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
     }
    },
    {
@@ -5380,6 +5426,22 @@
     "title": "/brief",
     "attrs": {
      "file": "apps/web/app/brief/page.tsx"
+    }
+   },
+   {
+    "id": "screen:/dashboards",
+    "type": "screen",
+    "title": "/dashboards",
+    "attrs": {
+     "file": "apps/web/app/dashboards/page.tsx"
+    }
+   },
+   {
+    "id": "screen:dashboards-view.tsx",
+    "type": "screen",
+    "title": "dashboards-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/dashboards-view.tsx"
     }
    },
    {
@@ -6720,6 +6782,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:dashboard",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
     "from": "concept:digest",
     "to": "concept:member",
     "type": "requires"
@@ -7538,6 +7605,11 @@
     "from": "concept:dashboard",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:dashboard",
+    "to": "module:assistant",
+    "type": "kept_by"
    },
    {
     "from": "concept:multi-timeline",
@@ -10782,6 +10854,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:dashboard",
+    "to": "function:suggestion:create",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:suggestion:create",
     "type": "may_do"
@@ -10812,6 +10889,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:dashboard",
+    "to": "function:suggestion:decide",
+    "type": "has_function"
+   },
+   {
     "from": "role:admin",
     "to": "function:suggestion:decide",
     "type": "may_do"
@@ -10833,6 +10915,11 @@
    },
    {
     "from": "concept:suggestion",
+    "to": "function:suggestion:undo",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:dashboard",
     "to": "function:suggestion:undo",
     "type": "has_function"
    },
@@ -10889,6 +10976,11 @@
    },
    {
     "from": "concept:suggestion",
+    "to": "requirement:BR-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:dashboard",
     "to": "requirement:BR-1",
     "type": "must_satisfy"
    },
@@ -13322,6 +13414,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:dashboard",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "module:summaries",
     "to": "flow:plan",
     "type": "in_flow"
@@ -14907,6 +15004,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:dashboards",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:suggestions",
     "to": "module:assistant",
     "type": "belongs_to"
@@ -14918,6 +15020,31 @@
    },
    {
     "from": "route:GET /api/brief",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/dashboards",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/dashboards",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/dashboards/{id}",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/dashboards/{id}",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/dashboards/{id}/data",
     "to": "module:assistant",
     "type": "belongs_to"
    },
@@ -14993,6 +15120,16 @@
    },
    {
     "from": "screen:/brief",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:/dashboards",
+    "to": "module:assistant",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:dashboards-view.tsx",
     "to": "module:assistant",
     "type": "belongs_to"
    },
@@ -16887,6 +17024,11 @@
     "type": "refers_to"
    },
    {
+    "from": "table:dashboards",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
     "from": "table:grants",
     "to": "table:members",
     "type": "refers_to"
@@ -17554,6 +17696,11 @@
    {
     "from": "concept:agent_memory",
     "to": "table:agent_memories",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:dashboard",
+    "to": "table:dashboards",
     "type": "stored_in"
    }
   ]

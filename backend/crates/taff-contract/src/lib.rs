@@ -51,3 +51,8 @@ mod project_phase;
 pub use project_phase::{ProjectPhase, ProjectPhaseEdit, ProjectPhaseInput};
 mod agent_memory;
 pub use agent_memory::{AgentMemory, AgentMemoryEdit, AgentMemoryInput, AgentMemoryStatus};
+mod dashboard;
+pub use dashboard::{
+    Dashboard, DashboardData, DashboardEdit, DashboardInput, DashboardMilestone, DashboardProject,
+    DashboardRisk, DashboardWidget,
+};

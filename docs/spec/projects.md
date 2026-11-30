@@ -82,6 +82,24 @@ Status: introduced in v0.2.24 (`ff411c6`) and retained in deployed v0.2.25 (`e5a
   together.
 - Export limits and privacy remain specified in [view export](view-export.md).
 
+### Dashboards across projects (PR-DB, plan 0006 G5)
+
+- PR-DB.1 A member or admin shall save a dashboard: a name (1–80
+  characters), one to four widgets (tasks by status, risk and forecast,
+  actual against budget, next milestone) and up to 50 projects of the
+  organization, or none for every project the viewer can read. A guest shall
+  not create one.
+- PR-DB.2 A private dashboard shall be visible only to its owner. A shared
+  one shall be visible to everyone in the organization; its owner, or an
+  admin, shall edit or delete it. Anyone else gets not found or forbidden.
+- PR-DB.3 Every figure shall be read with the viewer's own access, through
+  the same Rust reads as the project screens. A chosen project the viewer
+  cannot read shall be counted as hidden and never shown. Actual against
+  budget shall appear only for a viewer who may read the project's finance.
+- PR-DB.4 Dashboards are closed to agents: an agent already has each
+  per-project read. The Rust API serves `/api/dashboards` (Caddy routes it to
+  api-rs); writes are audited. The screen is its own lazy route.
+
 ## Out of scope in v1
 
 - Deriving delivery progress from task completion counts.
@@ -92,6 +110,7 @@ Status: introduced in v0.2.24 (`ff411c6`) and retained in deployed v0.2.25 (`e5a
 
 | Requirement | Evidence |
 | --- | --- |
+| PR-DB | backend/crates/taff-api/tests/dashboards.rs (roles, sharing, hidden projects, finance visibility, audit); e2e/dashboards.spec.ts (create, share, view, three locales) |
 | PR-1.1–1.5 | `e2e/project-profile.spec.ts` project profile and delivery-field cases, three locales; `apps/web/src/lib/task-date.test.ts`; `packages/core/src/project-delivery.test.ts` |
 | PR-1.5 | `e2e/project-header.spec.ts` and `e2e/project-profile.spec.ts` in three locales |
 | PR-1.6–1.7 | `e2e/project-profile.spec.ts` rejected stage rollback and stale delivery edit; `apps/web/src/lib/mutations/cache-updates.test.ts` |

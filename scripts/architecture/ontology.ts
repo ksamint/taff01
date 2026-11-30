@@ -782,15 +782,14 @@ export const THINGS: Thing[] = [
     "Proposed work scored on value, cost, risk and goals; a person records the decision.",
     "0006",
   ),
-  plannedThing(
+  thing(
     "dashboard",
     "Dashboard across projects",
     7,
     "output",
+    ["dashboards"],
     "organization",
-    "G5",
-    "A saved page of widgets that reread with the viewer's access.",
-    "0006",
+    "A saved choice of widgets and projects; every figure is reread with the viewer's access.",
   ),
   plannedThing(
     "multi-timeline",

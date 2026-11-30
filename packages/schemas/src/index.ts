@@ -1019,6 +1019,7 @@ export const mcpSummariesImageArgs = strictObject({
 export { type AgentCost, agentCostSchema } from "./agent-cost";
 export * from "./agent-memory";
 export * from "./calendar-image";
+export * from "./dashboard";
 export * from "./graph-image";
 export * from "./project-actual";
 export * from "./project-health";

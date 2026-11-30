@@ -1,0 +1,467 @@
+{
+  "dashboard": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "DashboardWidget": {
+        "description": "Plan 0006 G5: what a dashboard shows for each of its projects.",
+        "enum": [
+          "status",
+          "risk",
+          "budget",
+          "milestones"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "ownerId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "projectIds": {
+        "description": "Empty: every project the viewer can read.",
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "shared": {
+        "type": "boolean"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "widgets": {
+        "items": {
+          "$ref": "#/definitions/DashboardWidget"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "type": "array"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "ownerId",
+      "projectIds",
+      "shared",
+      "updatedAt",
+      "widgets",
+      "workspaceId"
+    ],
+    "title": "Dashboard",
+    "type": "object"
+  },
+  "data": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "ActualCurrency": {
+        "additionalProperties": false,
+        "properties": {
+          "agentMicros": {
+            "format": "int64",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "timeMicros": {
+            "format": "int64",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "totalMicros": {
+            "format": "int64",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "agentMicros",
+          "currency",
+          "timeMicros",
+          "totalMicros"
+        ],
+        "type": "object"
+      },
+      "DashboardMilestone": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DashboardProject": {
+        "additionalProperties": false,
+        "properties": {
+          "finance": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/ProjectActual"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only when the viewer may read the project's finance."
+          },
+          "name": {
+            "type": "string"
+          },
+          "nextMilestone": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/DashboardMilestone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/DashboardRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "description": "Task counts by status; present when the dashboard shows status.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "projectId"
+        ],
+        "type": "object"
+      },
+      "DashboardRisk": {
+        "additionalProperties": false,
+        "properties": {
+          "forecastEnd": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "description": "The plan model's level: low, medium or high.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "type": "object"
+      },
+      "ProjectActual": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/ProjectBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "byCurrency": {
+            "items": {
+              "$ref": "#/definitions/ActualCurrency"
+            },
+            "type": "array"
+          },
+          "unratedMinutes": {
+            "format": "int64",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "byCurrency",
+          "unratedMinutes"
+        ],
+        "type": "object"
+      },
+      "ProjectBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMicros": {
+            "format": "int64",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMicros",
+          "currency"
+        ],
+        "type": "object"
+      }
+    },
+    "properties": {
+      "dashboardId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "hidden": {
+        "description": "Chosen projects the viewer cannot read; they are counted, never shown.",
+        "format": "int64",
+        "type": "integer"
+      },
+      "projects": {
+        "items": {
+          "$ref": "#/definitions/DashboardProject"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "dashboardId",
+      "hidden",
+      "projects"
+    ],
+    "title": "DashboardData",
+    "type": "object"
+  },
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "DashboardWidget": {
+        "description": "Plan 0006 G5: what a dashboard shows for each of its projects.",
+        "enum": [
+          "status",
+          "risk",
+          "budget",
+          "milestones"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "projectIds": {
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "shared": {
+        "type": "boolean"
+      },
+      "widgets": {
+        "items": {
+          "$ref": "#/definitions/DashboardWidget"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "name",
+      "projectIds",
+      "shared",
+      "widgets"
+    ],
+    "title": "DashboardEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "DashboardWidget": {
+        "description": "Plan 0006 G5: what a dashboard shows for each of its projects.",
+        "enum": [
+          "status",
+          "risk",
+          "budget",
+          "milestones"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "projectIds": {
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "shared": {
+        "type": "boolean"
+      },
+      "widgets": {
+        "items": {
+          "$ref": "#/definitions/DashboardWidget"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "type": "array"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "projectIds",
+      "shared",
+      "widgets",
+      "workspaceId"
+    ],
+    "title": "DashboardInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "Dashboard": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectIds": {
+            "description": "Empty: every project the viewer can read.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "shared": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/definitions/DashboardWidget"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ownerId",
+          "projectIds",
+          "shared",
+          "updatedAt",
+          "widgets",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "DashboardWidget": {
+        "description": "Plan 0006 G5: what a dashboard shows for each of its projects.",
+        "enum": [
+          "status",
+          "risk",
+          "budget",
+          "milestones"
+        ],
+        "type": "string"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/Dashboard"
+    },
+    "title": "Array_of_Dashboard",
+    "type": "array"
+  }
+}

@@ -1158,6 +1158,44 @@ export const memberRates = pgTable(
   ],
 );
 
+// Dashboards across projects (plan 0006 G5). A saved choice of widgets and
+// projects; every read rechecks the viewer's access per project. Rust owns it.
+export const dashboards = pgTable(
+  "dashboards",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    name: text("name").notNull(),
+    shared: boolean("shared").default(false).notNull(),
+    widgets: text("widgets").array().notNull(),
+    projectIds: uuid("project_ids").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "dashboards_owner_fk",
+      columns: [t.workspaceId, t.ownerId],
+      foreignColumns: [members.workspaceId, members.id],
+    }).onDelete("cascade"),
+    index("dashboards_workspace_idx").on(t.workspaceId),
+    check(
+      "dashboards_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 80 AND btrim(${t.name}) <> ''`,
+    ),
+    check(
+      "dashboards_widgets_check",
+      sql`cardinality(${t.widgets}) BETWEEN 1 AND 4 AND ${t.widgets} <@ ARRAY['status','risk','budget','milestones']::text[]`,
+    ),
+    check("dashboards_projects_check", sql`cardinality(${t.projectIds}) <= 50`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

@@ -81,7 +81,8 @@
     "inbox": "收件箱",
     "me": "我的",
     "fold": "收起侧栏",
-    "unfold": "展开侧栏"
+    "unfold": "展开侧栏",
+    "dashboards": "看板"
   },
   "agentsAtWork": "智能体工作中",
   "agentsIdle": "目前没有智能体在工作。",
@@ -1788,6 +1789,44 @@
     "status": {
       "proposed": "等待批准",
       "approved": "已批准"
+    }
+  },
+  "dashboards": {
+    "title": "看板",
+    "new": "新建看板",
+    "empty": "暂无看板。看板会并排显示所选项目。",
+    "shared": "已共享",
+    "edit": "编辑",
+    "delete": "删除",
+    "save": "保存看板",
+    "cancel": "取消",
+    "name": "名称",
+    "shareHint": "与此组织的所有人共享",
+    "widgets": "显示",
+    "projects": "项目",
+    "projectsHint": "不选择则包含你能查看的所有项目。",
+    "project": "项目",
+    "projectCount": "项目",
+    "atRisk": "有风险",
+    "noBudget": "未设置预算",
+    "hidden_one": "有 {{count}} 个所选项目因你无权查看而未显示。",
+    "hidden_other": "有 {{count}} 个所选项目因你无权查看而未显示。",
+    "widget": {
+      "status": "按状态的任务",
+      "risk": "风险与预测",
+      "budget": "实际与预算",
+      "milestones": "下一个里程碑"
+    },
+    "status": {
+      "todo": "待办",
+      "in_progress": "进行中",
+      "needs_review": "待确认",
+      "done": "已完成"
+    },
+    "risk": {
+      "low": "正常",
+      "medium": "有风险",
+      "high": "已偏离"
     }
   }
 }

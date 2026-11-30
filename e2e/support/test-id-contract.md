@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (527 distinct, 2430 uses)
+## Test ids (535 distinct, 2439 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -281,6 +281,19 @@ several do). “Also rendered by” lists the other files.
 | `stakeholder` | 7 |  | crm.spec.ts, live/crm.spec.ts, ui-v2.spec.ts |
 | `stakeholders-count` | 2 |  | crm.spec.ts, live/crm.spec.ts |
 | `stakeholders-view` | 4 |  | crm.spec.ts, live/crm.spec.ts, project-graph-view.spec.ts, project-header.spec.ts |
+
+### dashboards-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `dashboard-body` | 1 |  | dashboards.spec.ts |
+| `dashboard-editor` | 1 |  | dashboards.spec.ts |
+| `dashboard-name` | 1 | summaries-admin.tsx | dashboards.spec.ts |
+| `dashboard-new` | 1 |  | dashboards.spec.ts |
+| `dashboard-row` | 1 |  | dashboards.spec.ts |
+| `dashboard-save` | 1 |  | dashboards.spec.ts |
+| `dashboard-total-todo` | 2 |  | dashboards.spec.ts |
+| `dashboard-widget-milestones` | 1 |  | dashboards.spec.ts |
 
 ### digest-view.tsx
 
@@ -924,6 +937,7 @@ several do). “Also rendered by” lists the other files.
 | `button — name: text.revokeGrant` | 1 | mcp.spec.ts |
 | `button — name: text.saveGrant` | 1 | mcp.spec.ts |
 | `button — name: undo` | 1 | agent-review.spec.ts |
+| `checkbox` | 1 | dashboards.spec.ts |
 | `checkbox — name: "summaries:read"` | 1 | access.spec.ts |
 | `checkbox — name: first` | 1 | task-criteria.spec.ts |
 | `checkbox — name: m.audience.includeFinance` | 1 | audience-editing.spec.ts |
