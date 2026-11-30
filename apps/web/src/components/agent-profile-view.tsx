@@ -1,4 +1,6 @@
 "use client";
+
+import dynamic from "next/dynamic";
 import "../styles/agent-profile-parity.css";
 
 import {
@@ -32,6 +34,11 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { StatusGlyph } from "./ui/status-glyph";
+
+// Plan 0006 G1: loaded with the agent page only.
+const AgentMemory = dynamic(() =>
+  import("./agent-memory").then((module) => module.AgentMemory),
+);
 
 /** `embedded` renders the profile inside desktop Me › Agents, without the back bar. */
 export function AgentProfileView({
@@ -288,6 +295,11 @@ function AgentEditor({
                 </ul>
               </section>
             )}
+            <AgentMemory
+              agentId={data.member.id}
+              supervisorId={data.supervisorId ?? null}
+              canManage={data.canManage}
+            />
             {embedded && grantHistory}
           </div>
           <div className="agent-profile-controls">

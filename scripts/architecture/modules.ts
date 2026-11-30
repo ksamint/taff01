@@ -83,6 +83,7 @@ export const MODULES: ModuleMap[] = [
       "review_items",
       "trusted_review_receipts",
       "approved_agent_receipts",
+      "agent_memories",
     ],
     core: [
       "runs.ts",
@@ -100,9 +101,15 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/agent-triggers(\/|$)/,
       /^\/api\/tasks\/:id\/(runs|review)$/,
     ],
-    tools: [/^runs\./, /^grants\./, /^inbox\.request_review$/, /^files\./],
+    tools: [
+      /^runs\./,
+      /^grants\./,
+      /^inbox\.request_review$/,
+      /^files\./,
+      /^agents\.memory\./,
+    ],
     pages: [/^\/agents\/:id$/, /^\/tasks\/:id\/review$/],
-    components: ["run-panel.tsx"],
+    components: ["run-panel.tsx", "agent-memory.tsx"],
   },
   {
     id: "access",

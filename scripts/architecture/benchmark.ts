@@ -260,9 +260,9 @@ export const ASSESSMENT: Assessment = {
     },
     "log-agent-call": { status: "yes", where: ["concept:tool_call"] },
     "agent-memory-carries-across": {
-      status: "no",
-      where: ["concept:agent_memory"],
-      note: "Planned: plan 0006, G1.",
+      status: "partial",
+      where: ["concept:agent_memory", "module:agents"],
+      note: "People propose notes and the supervisor or an admin approves them; agents read approved notes (agents.memory.list). Notes an agent proposes itself need a write tool. Plan 0006, G1.",
     },
     "building-agents-triggers-without": {
       status: "no",

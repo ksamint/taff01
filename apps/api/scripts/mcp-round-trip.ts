@@ -353,9 +353,12 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
         }),
       );
       for (const name of mcpRustReadNames) {
-        const arguments_ = name.startsWith("tasks.")
-          ? { taskId, workspaceId: workspace.id }
-          : { projectId: project.id, workspaceId: workspace.id };
+        // Agent-scoped reads (plan 0006 G1) take only the organization.
+        const arguments_ = name.startsWith("agents.")
+          ? { workspaceId: workspace.id }
+          : name.startsWith("tasks.")
+            ? { taskId, workspaceId: workspace.id }
+            : { projectId: project.id, workspaceId: workspace.id };
         const reply = await readClient.callTool({
           name,
           arguments: arguments_,

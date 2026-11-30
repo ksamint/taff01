@@ -284,6 +284,11 @@ async fn handle_call(
                 };
                 if image {
                     crate::timeline_export::agent_image(state, &agent, args).await
+                } else if tool.name == "agents.memory.list" {
+                    // Plan 0006 G1: the calling agent's own approved notes; no id to pass.
+                    state.db.agent_own_memories(&agent).await.and_then(|notes| {
+                        serde_json::to_value(notes).map_err(|error| CoreError::Other(error.into()))
+                    })
                 } else if can(Some(&agent.actor), Action::WorkspaceRead, &resource) {
                     let key = if tool.name.starts_with("tasks.") {
                         "taskId"

@@ -51,6 +51,10 @@
 	handle @timelineExport {
 		reverse_proxy api-rs:3003
 	}
+	@agentMemory path /api/agent-memory /api/agent-memory/*
+	handle @agentMemory {
+		reverse_proxy api-rs:3003
+	}
 	@projectPhases path /api/project-phases /api/project-phases/*
 	handle @projectPhases {
 		reverse_proxy api-rs:3003

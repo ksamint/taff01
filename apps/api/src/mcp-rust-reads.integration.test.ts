@@ -10,7 +10,16 @@ const read = "tasks:read";
 const write = "tasks:write";
 const profiles = ["2025-11-25", "2026-07-28"] as const;
 type Era = (typeof profiles)[number];
-type Tool = (typeof mcpRustReadNames)[number];
+// The A1c scoped reads: each compares an agent's MCP result with a person's REST
+// read of the same task or project. Agent-scoped reads, such as
+// agents.memory.list (plan 0006 G1), are covered by their own Rust tests.
+const scopedReads = [
+  "tasks.criteria.list",
+  "tasks.links.list",
+  "projects.phases.list",
+  "projects.updates.list",
+] as const satisfies readonly (typeof mcpRustReadNames)[number][];
+type Tool = (typeof scopedReads)[number];
 type Scopes = Array<typeof read | typeof write>;
 type Site = {
   workspaceId: string;
@@ -311,7 +320,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
       memberId: target.agentId,
       scopes: [read, write],
     };
-    for (const tool of mcpRustReadNames) {
+    for (const tool of scopedReads) {
       const current = args(tool, home);
       const expected = await snapshot(tool, home);
       const taskTool = tool.startsWith("tasks.");
@@ -371,7 +380,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
       capability: "tasks.read",
       decision: "deny",
     });
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(tool, full.token, "2026-07-28", args(tool, home), "forbidden");
     await core.setAgentPermission(actor, home.agentId, {
       capability: "tasks.read",
@@ -379,7 +388,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
     });
 
     await core.revokeAgentToken(actor, revocable.id);
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         revocable.token,
@@ -389,7 +398,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
       );
 
     await core.setAgentTokenWorkspace(actor, full.id, binding);
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         full.token,
@@ -401,7 +410,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
       ...binding,
       scopes: [write],
     });
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         full.token,
@@ -413,7 +422,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
       ...binding,
       revoked: true,
     });
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         full.token,
@@ -424,7 +433,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
 
     await core.setAgentTokenWorkspace(actor, full.id, binding);
     await core.archiveWorkspace(actor, target.workspaceId);
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         full.token,
@@ -433,7 +442,7 @@ describe.skipIf(!origin)("Rust MCP read authority", () => {
         "forbidden",
       );
     await core.archiveWorkspace(actor, home.workspaceId);
-    for (const tool of mcpRustReadNames)
+    for (const tool of scopedReads)
       await call(
         tool,
         full.token,

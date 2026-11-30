@@ -743,15 +743,14 @@ export const THINGS: Thing[] = [
   ),
 
   // Plan 0006: the five functions no earlier plan covered.
-  plannedThing(
+  thing(
     "agent_memory",
     "Agent memory note",
     3,
     "kind",
+    ["agent_memories"],
     "agent",
-    "G1",
-    "A note an agent proposes after a run; only person-approved notes are read by its later runs.",
-    "0006",
+    "A note about one agent; its later runs read it once the supervisor or an admin approved it.",
   ),
   plannedThing(
     "agent_definition",

@@ -65,7 +65,7 @@ async fn criterion_task(connection: &mut PgConnection, id: Uuid) -> Result<TaskS
     lock_task(connection, task_id).await
 }
 
-async fn person(
+pub(crate) async fn person(
     connection: &mut PgConnection,
     user_id: &str,
     workspace_id: Uuid,

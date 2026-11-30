@@ -245,7 +245,7 @@ test("planned concepts identify their plan task and appear under their proposed 
   const planned = built.doc.m.objects.filter(
     (item) => item.attrs?.kind === "planned",
   );
-  expect(planned).toHaveLength(29);
+  expect(planned).toHaveLength(28);
   expect(
     planned.every(
       (item) =>
@@ -258,13 +258,12 @@ test("planned concepts identify their plan task and appear under their proposed 
   const sixth = planned.filter((item) => item.attrs?.plan === "0006");
   expect(sixth.map((item) => item.id).sort()).toEqual([
     "concept:agent_definition",
-    "concept:agent_memory",
     "concept:agent_trigger",
     "concept:dashboard",
     "concept:funding_proposal",
     "concept:utilization",
   ]);
-  expect(sixth.every((item) => /^G[1-5]$/.test(String(item.attrs?.task)))).toBe(
+  expect(sixth.every((item) => /^G[2-5]$/.test(String(item.attrs?.task)))).toBe(
     true,
   );
   expect(

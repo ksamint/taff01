@@ -49,3 +49,5 @@ mod project_margin;
 pub use project_margin::ProjectMargin;
 mod project_phase;
 pub use project_phase::{ProjectPhase, ProjectPhaseEdit, ProjectPhaseInput};
+mod agent_memory;
+pub use agent_memory::{AgentMemory, AgentMemoryEdit, AgentMemoryInput, AgentMemoryStatus};

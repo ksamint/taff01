@@ -1158,6 +1158,53 @@ export const memberRates = pgTable(
   ],
 );
 
+// Agent memory (plan 0006 G1): short notes that later runs of one agent read.
+// Only notes a person approved reach the agent; Rust owns every read and write.
+export const agentMemories = pgTable(
+  "agent_memories",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    agentId: uuid("agent_id").notNull(),
+    body: text("body").notNull(),
+    status: text("status").notNull(),
+    proposedBy: uuid("proposed_by").notNull(),
+    approvedBy: uuid("approved_by"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "agent_memories_agent_fk",
+      columns: [t.workspaceId, t.agentId],
+      foreignColumns: [members.workspaceId, members.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "agent_memories_proposer_fk",
+      columns: [t.workspaceId, t.proposedBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }).onDelete("cascade"),
+    index("agent_memories_agent_idx").on(t.workspaceId, t.agentId, t.status),
+    check(
+      "agent_memories_body_check",
+      sql`char_length(${t.body}) BETWEEN 1 AND 500 AND btrim(${t.body}) <> ''`,
+    ),
+    check(
+      "agent_memories_status_check",
+      sql`${t.status} IN ('proposed', 'approved')`,
+    ),
+    check(
+      "agent_memories_approval_check",
+      sql`(${t.status} = 'approved') = (${t.approvedBy} IS NOT NULL AND ${t.approvedAt} IS NOT NULL)`,
+    ),
+  ],
+);
+
 export const taskCriteria = pgTable(
   "task_criteria",
   {

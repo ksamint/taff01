@@ -1,4 +1,5 @@
 mod agent_access;
+mod agent_memory;
 mod costs;
 mod mcp_calls;
 mod project_actual;
