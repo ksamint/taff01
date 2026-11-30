@@ -741,6 +741,12 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
       brief.projects.every((item) => item.risk.finance === null),
     brief,
   );
+  // Compare with the plan before the call: a fixed date can equal the
+  // smoke task's own start (it starts tomorrow; on 2026-11-30 that was the
+  // proposed 2026-12-01).
+  const before = (await human.getTimeline(project.id)).items.find(
+    (item) => item.id === taskId,
+  )?.start;
   const proposal = suggestionSchema.parse(
     text(
       await client.callTool({
@@ -762,8 +768,7 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
     "suggestions.create records a pending proposal and changes nothing",
     proposal.status === "pending" &&
       proposal.createdBy === agentId &&
-      unchanged.items.find((item) => item.id === taskId)?.start !==
-        "2026-12-01",
+      unchanged.items.find((item) => item.id === taskId)?.start === before,
     proposal,
   );
   const dismissed = await human.dismissSuggestion(proposal.id, {
