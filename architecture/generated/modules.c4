@@ -747,6 +747,12 @@ POST /api/workspaces/:id/mind/sources'
         page_brief = screen '/brief' {
           link ../../apps/web/app/brief/page.tsx
         }
+        page_dashboards = screen '/dashboards' {
+          link ../../apps/web/app/dashboards/page.tsx
+        }
+        dashboards_view = screen 'dashboards-view.tsx' {
+          link ../../apps/web/src/components/dashboards-view.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
@@ -757,6 +763,14 @@ POST /api/workspaces/:id/mind/sources'
         api_brief = routes '/api/brief (1)' {
           description 'GET /api/brief'
           link ../../apps/api/src/routes/assistant.ts
+        }
+        api_dashboards = routes '/api/dashboards (5)' {
+          description 'GET /api/dashboards
+POST /api/dashboards
+DELETE /api/dashboards/{id}
+PATCH /api/dashboards/{id}
+GET /api/dashboards/{id}/data'
+          link ../../backend/crates/taff-api/src/lib.rs
         }
         api_suggestions = routes '/api/suggestions (4)' {
           description 'POST /api/suggestions
@@ -803,6 +817,7 @@ GET /api/workspaces/:id/suggestions'
       }
       data = layer 'Tables' {
         #db
+        dashboards = table 'dashboards'
         suggestions = table 'suggestions'
       }
       ui -> rest 'calls'

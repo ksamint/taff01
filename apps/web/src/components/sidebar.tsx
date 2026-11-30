@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Contact,
   KanbanSquare,
+  LayoutDashboard,
   PanelLeft,
   Search,
   Sun,
@@ -22,6 +23,7 @@ const NAV = [
   { href: "/", key: "today", Icon: Sun },
   { href: "/calendar", key: "calendar", Icon: CalendarDays },
   { href: "/projects", key: "projects", Icon: KanbanSquare },
+  { href: "/dashboards", key: "dashboards", Icon: LayoutDashboard },
 ] as const;
 const ME_PATHS = ["/me", "/inbox", "/agents", "/orgs", "/digests"];
 /** 公司 · 聯繫人, indented under 項目 for people who can read the CRM. */

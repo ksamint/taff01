@@ -7,6 +7,7 @@ export const RUST_PATH_PREFIXES = [
   "/api/admin/audit-map",
   "/api/agent-memory",
   "/api/costs",
+  "/api/dashboards",
   "/api/member-rates",
   "/api/project-phases",
   "/api/project-updates",

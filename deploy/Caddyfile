@@ -51,6 +51,10 @@
 	handle @timelineExport {
 		reverse_proxy api-rs:3003
 	}
+	@dashboards path /api/dashboards /api/dashboards/*
+	handle @dashboards {
+		reverse_proxy api-rs:3003
+	}
 	@agentMemory path /api/agent-memory /api/agent-memory/*
 	handle @agentMemory {
 		reverse_proxy api-rs:3003

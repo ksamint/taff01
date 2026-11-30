@@ -1,5 +1,6 @@
 mod agent_memory;
 pub mod audit_map;
+mod dashboards;
 mod mcp_read_tools;
 mod mcp_upstream;
 mod project_actual;
@@ -197,6 +198,15 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/health", get(health))
         .route("/api/admin/audit-map", get(audit_map::map))
+        .route(
+            "/api/dashboards",
+            get(dashboards::list).post(dashboards::create),
+        )
+        .route(
+            "/api/dashboards/{id}",
+            patch(dashboards::edit).delete(dashboards::remove),
+        )
+        .route("/api/dashboards/{id}/data", get(dashboards::data))
         .route(
             "/api/agent-memory",
             get(agent_memory::list).post(agent_memory::propose),

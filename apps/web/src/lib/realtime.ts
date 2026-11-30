@@ -26,6 +26,9 @@ const FAMILIES = [
   "member-rates",
   "task-criteria",
   "agent-memory",
+  // Dashboards (plan 0006 G5): the list and each dashboard's figures.
+  "dashboards",
+  "dashboard-data",
   "projects",
   "search",
   "invites",

@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 84,
   "flows": 5,
-  "pages": 29
+  "pages": 30
  },
  "groups": [
   {
@@ -813,13 +813,17 @@
     }
    ],
    "pages": [
-    "/brief"
+    "/brief",
+    "/dashboards"
    ],
-   "screens": [],
+   "screens": [
+    "dashboards-view.tsx"
+   ],
    "tables": [
+    "dashboards",
     "suggestions"
    ],
-   "routes": 9,
+   "routes": 14,
    "tools": 2,
    "specs": [
     "brief.md"
@@ -2383,10 +2387,12 @@
    "title": "Dashboard across projects",
    "tier": 7,
    "kind": "output",
-   "summary": "A saved page of widgets that reread with the viewer's access.",
-   "modules": [],
+   "summary": "A saved choice of widgets and projects; every figure is reread with the viewer's access.",
+   "modules": [
+    "assistant"
+   ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "multi-timeline",

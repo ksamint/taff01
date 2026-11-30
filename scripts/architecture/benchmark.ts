@@ -291,9 +291,8 @@ export const ASSESSMENT: Assessment = {
       where: ["concept:completion", "module:planning"],
     },
     "dashboards-across-projects": {
-      status: "partial",
-      where: ["concept:brief", "concept:dashboard"],
-      note: "The brief shows totals; there is no configurable dashboard. Planned: plan 0006, G5.",
+      status: "yes",
+      where: ["concept:dashboard", "module:assistant"],
     },
     "personal-daily-digest": { status: "yes", where: ["concept:digest"] },
     "scheduled-summaries-stakeholders-share": {

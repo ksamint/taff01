@@ -260,7 +260,7 @@ export const MODULES: ModuleMap[] = [
     title: "AI brief, Ask and suggestions",
     summary:
       "Rule-based daily brief and answers, an optional model path per organization, and suggestions a person applies or undoes.",
-    tables: ["suggestions"],
+    tables: ["suggestions", "dashboards"],
     core: [
       "assistant.ts",
       "brief.ts",
@@ -276,7 +276,8 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/dashboards(\/|$)/,
     ],
     tools: [/^brief\./, /^suggestions\./],
-    pages: [/^\/brief$/],
+    pages: [/^\/brief$/, /^\/dashboards$/],
+    components: ["dashboards-view.tsx"],
   },
   {
     id: "export",
