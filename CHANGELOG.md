@@ -13,6 +13,8 @@
 - System administrators can turn on audit mode with the search command "Audit mode" or Ctrl/Cmd+Shift+A. A side panel names the current page's module and shows its functions, connections, the ontology and sample flows. Nobody else is offered the command or downloads its code.
 - In large organizations, a change made in one browser now appears in another in under half a second. Before, one slow read could hold it back for more than a second.
 - Audit mode's data comes from a separate Rust module and costs other people nothing.
+- Agents can carry memory across work: people suggest notes on an agent's page, its supervisor or an admin approves them, and the agent reads only approved notes.
+- Dashboards show chosen projects side by side: tasks by status, risk and forecast, actual against budget and the next milestone, each read with the viewer's own access.
 
 ## v0.2.33 — Scoped agent reads and phased Gantt exports
 
