@@ -189,6 +189,12 @@ column on a Node-written row or a change in `packages/core`, `apps/api` or
 organization's work that it cannot see today; a configuration that would let
 agent output pass without a person; anything reachable without signing in.
 
+Exception (owner, 2026-11-30: "yes allow test-only apps/api changes"): test
+files in `apps/api` (`*.test.ts`, `*.integration.test.ts` and their fixtures)
+may change when the Rust catalog or Rust routes grow, for example the A1c
+read-catalog fixture when W1 registers `teams.list`. The pull request names
+each such file. Any change to Node behaviour in `apps/api` still stops.
+
 ## Not in this plan
 
 The other five groups of the function map. Single sign-on, native phone
