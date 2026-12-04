@@ -5,6 +5,7 @@ import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
 import { taskCriteriaListSchema } from "./task-criteria";
 import { taskLinkListSchema } from "./task-link";
+import { teamListSchema } from "./team";
 
 const taskArgs = strictObject({
   taskId: idSchema,
@@ -50,6 +51,13 @@ export const mcpRustReads = {
       "List the notes a person approved for the calling agent, newest first. Proposals are never returned. Requires tasks:read.",
     args: strictObject({ workspaceId: optional(idSchema) }),
     result: agentMemoryListSchema,
+  },
+  "teams.list": {
+    title: "Read the organization's teams",
+    description:
+      "List the active teams of the agent's organization with their lead, member ids and projects that are not archived. A team grants no access. Requires tasks:read.",
+    args: strictObject({ workspaceId: optional(idSchema) }),
+    result: teamListSchema,
   },
 } as const;
 

@@ -245,7 +245,7 @@ test("planned concepts identify their plan task and appear under their proposed 
   const planned = built.doc.m.objects.filter(
     (item) => item.attrs?.kind === "planned",
   );
-  expect(planned).toHaveLength(27);
+  expect(planned).toHaveLength(26);
   expect(
     planned.every(
       (item) =>

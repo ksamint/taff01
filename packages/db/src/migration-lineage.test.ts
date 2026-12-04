@@ -37,6 +37,7 @@ it("preserves the released default-agent migration and appends approval/project 
     "0049_project_phases",
     "0050_agent_memories",
     "0051_dashboards",
+    "0052_teams",
   ]);
   for (const entry of pending) {
     expect(entry.when).toBeGreaterThan(journal.entries[33].when);

@@ -18,7 +18,7 @@ use uuid::Uuid;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct WorkspaceQuery {
-    workspace_id: Uuid,
+    pub(crate) workspace_id: Uuid,
 }
 
 fn dashboard_id(path: Result<Path<Uuid>, PathRejection>) -> Result<Uuid, ApiError> {

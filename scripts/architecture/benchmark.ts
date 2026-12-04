@@ -13,9 +13,9 @@ export const ASSESSMENT: Assessment = {
       where: ["concept:organization", "module:orgs"],
     },
     "teams-inside-organization-settings": {
-      status: "no",
-      where: ["concept:team"],
-      note: "Members belong to the organization directly. Planned: plan 0005, W1.",
+      status: "partial",
+      where: ["concept:team", "module:structure", "concept:workflow-state"],
+      note: "Teams with a lead, members and projects; settings per team start with named states. Planned: plan 0005, E2.",
     },
     "level-above-organization": {
       status: "no",

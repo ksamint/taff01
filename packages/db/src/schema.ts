@@ -12,6 +12,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -1193,6 +1194,97 @@ export const dashboards = pgTable(
       sql`cardinality(${t.widgets}) BETWEEN 1 AND 4 AND ${t.widgets} <@ ARRAY['status','risk','budget','milestones']::text[]`,
     ),
     check("dashboards_projects_check", sql`cardinality(${t.projectIds}) <= 50`),
+  ],
+);
+
+// Teams (plan 0005 W1, spec work-structure.md WS-3): a group of members inside
+// one organization that carries its own settings. A team hides nothing and
+// changes no project or task authority. Rust owns every read and write.
+export const teams = pgTable(
+  "teams",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    leadMemberId: uuid("lead_member_id"),
+    version: integer("version").default(1).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("teams_workspace_id_unique").on(t.workspaceId, t.id),
+    uniqueIndex("teams_workspace_name_idx")
+      .on(t.workspaceId, sql`lower(${t.name})`)
+      .where(sql`${t.archivedAt} IS NULL`),
+    check(
+      "teams_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 80 AND btrim(${t.name}) <> ''`,
+    ),
+    check("teams_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+export const teamMembers = pgTable(
+  "team_members",
+  {
+    id: uuid("id").defaultRandom().notNull().unique("team_members_id_unique"),
+    workspaceId: uuid("workspace_id").notNull(),
+    teamId: uuid("team_id").notNull(),
+    memberId: uuid("member_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({
+      name: "team_members_pk",
+      columns: [t.teamId, t.memberId],
+    }),
+    foreignKey({
+      name: "team_members_team_fk",
+      columns: [t.workspaceId, t.teamId],
+      foreignColumns: [teams.workspaceId, teams.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "team_members_member_fk",
+      columns: [t.workspaceId, t.memberId],
+      foreignColumns: [members.workspaceId, members.id],
+    }).onDelete("cascade"),
+    index("team_members_member_idx").on(t.workspaceId, t.memberId),
+  ],
+);
+
+// One team per project; the project's authority stays with the project.
+export const projectTeams = pgTable(
+  "project_teams",
+  {
+    id: uuid("id").defaultRandom().notNull().unique("project_teams_id_unique"),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").primaryKey(),
+    teamId: uuid("team_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "project_teams_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "project_teams_team_fk",
+      columns: [t.workspaceId, t.teamId],
+      foreignColumns: [teams.workspaceId, teams.id],
+    }).onDelete("cascade"),
+    index("project_teams_team_idx").on(t.workspaceId, t.teamId),
   ],
 );
 

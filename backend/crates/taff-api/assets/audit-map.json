@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 84,
   "flows": 5,
-  "pages": 30
+  "pages": 31
  },
  "groups": [
   {
@@ -294,14 +294,22 @@
   {
    "id": "structure",
    "title": "Work structure",
-   "summary": "Planned teams, collections, goals, organization groups, further projects, fields and templates.",
+   "summary": "Teams; planned collections, goals, organization groups, further projects, fields and templates.",
    "group": "work",
    "functions": [],
-   "pages": [],
-   "screens": [],
-   "tables": [],
-   "routes": 0,
-   "tools": 0,
+   "pages": [
+    "/orgs/teams"
+   ],
+   "screens": [
+    "teams-view.tsx"
+   ],
+   "tables": [
+    "project_teams",
+    "team_members",
+    "teams"
+   ],
+   "routes": 8,
+   "tools": 1,
    "specs": [
     "work-structure.md"
    ],
@@ -1609,10 +1617,12 @@
    "title": "Team",
    "tier": 1,
    "kind": "kind",
-   "summary": "A group of members that carries its own settings.",
-   "modules": [],
+   "summary": "A group of members and projects inside one organization. It hides nothing and grants nothing.",
+   "modules": [
+    "structure"
+   ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "agent",

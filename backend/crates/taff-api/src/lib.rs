@@ -9,6 +9,7 @@ mod project_phases;
 mod rate_limit;
 mod task_criteria;
 mod task_links;
+mod teams;
 mod time_tracking;
 mod timeline;
 mod timeline_export;
@@ -18,7 +19,7 @@ use axum::{
     extract::{FromRequestParts, Path, State, rejection::PathRejection},
     http::{StatusCode, header, request::Parts},
     response::{IntoResponse, Response},
-    routing::{any, delete, get, patch, post},
+    routing::{any, delete, get, patch, post, put},
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use hmac::{Hmac, Mac};
@@ -207,6 +208,16 @@ pub fn router() -> Router<AppState> {
             patch(dashboards::edit).delete(dashboards::remove),
         )
         .route("/api/dashboards/{id}/data", get(dashboards::data))
+        .route("/api/teams", get(teams::list).post(teams::create))
+        .route("/api/teams/{id}", get(teams::get).patch(teams::edit))
+        .route(
+            "/api/teams/{id}/members/{member_id}",
+            put(teams::add_member).delete(teams::remove_member),
+        )
+        .route(
+            "/api/teams/{id}/projects/{project_id}",
+            put(teams::add_project).delete(teams::remove_project),
+        )
         .route(
             "/api/agent-memory",
             get(agent_memory::list).post(agent_memory::propose),

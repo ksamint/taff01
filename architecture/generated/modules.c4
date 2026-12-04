@@ -1060,7 +1060,44 @@ GET /api/workspaces/archived'
       mcp -> rules 'calls'
     }
     structure = module 'Work structure' {
-      description 'Planned teams, collections, goals, organization groups, further projects, fields and templates.'
+      description 'Teams; planned collections, goals, organization groups, further projects, fields and templates.'
+      ui = layer 'Screens' {
+        #web
+        page_orgs_teams = screen '/orgs/teams' {
+          link ../../apps/web/app/orgs/teams/page.tsx
+        }
+        teams_view = screen 'teams-view.tsx' {
+          link ../../apps/web/src/components/teams-view.tsx
+        }
+      }
+      rest = layer 'REST routes' {
+        #api
+        api_teams = routes '/api/teams (8)' {
+          description 'GET /api/teams
+POST /api/teams
+GET /api/teams/{id}
+PATCH /api/teams/{id}
+DELETE /api/teams/{id}/members/{member_id}
+PUT /api/teams/{id}/members/{member_id}
+DELETE /api/teams/{id}/projects/{project_id}
+PUT /api/teams/{id}/projects/{project_id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+      }
+      mcp = layer 'MCP tools' {
+        #mcp
+        teams_list = tool 'teams.list' {
+          description 'Read the organization\'s teams'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
+      }
+      data = layer 'Tables' {
+        #db
+        project_teams = table 'project_teams'
+        team_members = table 'team_members'
+        teams = table 'teams'
+      }
+      ui -> rest 'calls'
     }
     workflow = module 'Workflow' {
       description 'Planned named states, transition rules, reviews of people\'s work, automations and intake.'

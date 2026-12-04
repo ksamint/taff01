@@ -1,0 +1,92 @@
+/* Teams (plan 0005 W1). */
+.teams {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 48px;
+  min-width: 0;
+}
+.teams-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.teams-head h1 {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+.teams-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .teams-layout {
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.teams-list,
+.teams-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.teams-list button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.teams-list button[aria-current="true"] {
+  border-color: var(--accent);
+}
+.teams-detail {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+.teams-detail h2,
+.teams-detail h3 {
+  margin: 4px 0 0;
+}
+.teams-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-line);
+}
+.teams-form {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+}
+.teams-inline,
+.teams-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.teams-inline select {
+  min-height: 36px;
+  max-width: 100%;
+  font: inherit;
+}

@@ -11,6 +11,7 @@ mod schema;
 pub use costs::CostTarget;
 mod task_criteria;
 mod task_links;
+mod teams;
 mod time_tracking;
 mod timeline;
 pub use schema::{User, Workspace};

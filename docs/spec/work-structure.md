@@ -1,6 +1,6 @@
 # Spec: Work structure
 
-Status: planned, plan 0005. Change this contract in the same commit as its implementation.
+Status: plan 0005. Teams (WS-3) shipped with W1; the rest is planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -23,19 +23,38 @@ and recheck scope and grants on each call.
 
 ### Teams (WS-3)
 
-- WS-3.1 (W1) A human workspace admin with `team:manage` shall create and
-  update teams, set a lead, manage memberships and assign projects to one
-  team each. Team assignment shall never change project or task authority.
-- WS-3.2 (W1) A non-guest workspace reader with `team:read` shall see team
-  names, lead, membership and visible projects. The agent read returns team
-  identity, visible project links and roster identities already visible to it.
-  A guest shall have no team directory.
+Shipped in plan 0005 W1 (migration 0052). `team:manage` is the Rust
+`workspace:manage` action (a human admin) and `team:read` is `workspace:read`
+for anyone but a guest; both are rechecked against the current role in every
+transaction. No action was added to the shared permission list.
+
+- WS-3.1 (W1) A human workspace admin shall create and update teams, set a
+  lead, manage memberships and assign projects to one team each. Team
+  assignment shall never change project or task authority. Names are trimmed,
+  1–80 characters, and unique among the organization's active teams ignoring
+  case (a duplicate is a conflict). An edit carries the team's `version`; a
+  stale version is a conflict. Archiving hides a team from the list and stops
+  roster and project changes; restoring it is an edit.
+- WS-3.2 (W1) A non-guest workspace reader shall see team names, lead,
+  membership and the team's projects that are not archived. The agent read
+  `teams.list` returns the active teams of its organization with lead, member
+  ids and project ids, and needs `tasks:read`. A guest shall have no team
+  directory: the list is forbidden and one team is not found.
 - WS-3.3 (W1) Store `teams(id, workspace_id, name, lead_member_id, version,
-  archived_at)`, `team_members(workspace_id, team_id, member_id)` and
-  `project_teams(workspace_id, project_id, team_id)`. Use `GET/POST /api/teams`,
-  `GET/PATCH /api/teams/{id}`, and `PUT/DELETE` on
-  `/api/teams/{id}/members/{member_id}` and `/api/teams/{id}/projects/{project_id}`.
-  A designated lead shall be a human team member.
+  archived_at)`, `team_members(id, workspace_id, team_id, member_id)` and
+  `project_teams(id, workspace_id, project_id, team_id)`, each audited. Use
+  `GET/POST /api/teams`, `GET/PATCH /api/teams/{id}`, and `PUT/DELETE` on
+  `/api/teams/{id}/members/{member_id}` and `/api/teams/{id}/projects/{project_id}`
+  (Caddy routes them to api-rs). A member is a person or agent of the
+  organization who is not a guest; a member or project of another
+  organization, or an archived project, is invalid input. Adding a project
+  moves it from any other team.
+- WS-3.4 (W1) A designated lead shall be a human team member. A lead who
+  leaves the team stops being its lead (a foreign key from the lead to the
+  roster enforces it).
+- WS-3.5 (W1) The screen is `/orgs/teams`, its own lazy route opened from the
+  Organizations page for anyone but a guest; admins edit there. It follows
+  changes through the realtime family `teams`.
 
 ### Collections (WS-4)
 

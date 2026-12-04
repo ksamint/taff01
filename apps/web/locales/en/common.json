@@ -1828,5 +1828,35 @@
       "medium": "At risk",
       "high": "Off track"
     }
+  },
+  "teams": {
+    "open": "Teams",
+    "back": "← Organization",
+    "title": "Teams",
+    "hint": "A team groups people, agents and projects. It changes nobody's access.",
+    "guest": "Guests cannot see teams.",
+    "new": "New team",
+    "create": "Create team",
+    "cancel": "Cancel",
+    "name": "Team name",
+    "rename": "Rename",
+    "empty": "No teams yet.",
+    "counts": "{{members}} members · {{projects}} projects",
+    "lead": "Lead",
+    "noLead": "No lead",
+    "makeLead": "Make lead",
+    "members": "Members",
+    "noMembers": "No members yet.",
+    "projects": "Projects",
+    "noProjects": "No projects yet.",
+    "addMember": "Add a member",
+    "addProject": "Add a project",
+    "add": "Add",
+    "remove": "Remove",
+    "removeMember": "Remove {{name}} from the team",
+    "removeProject": "Remove {{name}} from the team",
+    "moveHint": "A project belongs to one team. Adding it here moves it from its current team.",
+    "archive": "Archive team",
+    "unknown": "Unknown"
   }
 }
