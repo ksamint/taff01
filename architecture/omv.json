@@ -448,7 +448,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 16,
+     "dependents": 17,
      "stored": [
       "workspaces",
       "workspace_invites"
@@ -463,7 +463,7 @@
     "attrs": {
      "tier": 1,
      "kind": "role",
-     "dependents": 21,
+     "dependents": 22,
      "stored": [
       "members"
      ]
@@ -473,13 +473,16 @@
     "id": "concept:team",
     "type": "concept",
     "title": "Team",
-    "summary": "A group of members that carries its own settings.",
+    "summary": "A group of members and projects inside one organization. It hides nothing and grants nothing.",
     "attrs": {
      "tier": 1,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0005",
-     "task": "W1"
+     "stored": [
+      "teams",
+      "team_members",
+      "project_teams"
+     ]
     }
    },
    {
@@ -504,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 8,
+     "dependents": 9,
      "stored": [
       "projects"
      ]
@@ -1739,7 +1742,7 @@
     "id": "module:structure",
     "type": "module",
     "title": "Work structure",
-    "summary": "Planned teams, collections, goals, organization groups, further projects, fields and templates.",
+    "summary": "Teams; planned collections, goals, organization groups, further projects, fields and templates.",
     "attrs": {
      "lane": "Work"
     }
@@ -2415,7 +2418,7 @@
     "type": "requirement",
     "title": "WS-3 Teams",
     "attrs": {
-     "statements": 3
+     "statements": 5
     }
    },
    {
@@ -5943,6 +5946,109 @@
     }
    },
    {
+    "id": "table:project_teams",
+    "type": "table",
+    "title": "project_teams"
+   },
+   {
+    "id": "table:team_members",
+    "type": "table",
+    "title": "team_members"
+   },
+   {
+    "id": "table:teams",
+    "type": "table",
+    "title": "teams"
+   },
+   {
+    "id": "route:GET /api/teams",
+    "type": "route",
+    "title": "GET /api/teams",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/teams",
+    "type": "route",
+    "title": "POST /api/teams",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/teams/{id}",
+    "type": "route",
+    "title": "GET /api/teams/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/teams/{id}",
+    "type": "route",
+    "title": "PATCH /api/teams/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/teams/{id}/members/{member_id}",
+    "type": "route",
+    "title": "DELETE /api/teams/{id}/members/{member_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/teams/{id}/members/{member_id}",
+    "type": "route",
+    "title": "PUT /api/teams/{id}/members/{member_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/teams/{id}/projects/{project_id}",
+    "type": "route",
+    "title": "DELETE /api/teams/{id}/projects/{project_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/teams/{id}/projects/{project_id}",
+    "type": "route",
+    "title": "PUT /api/teams/{id}/projects/{project_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "tool:teams.list",
+    "type": "tool",
+    "title": "teams.list",
+    "attrs": {
+     "title": "Read the organization's teams"
+    }
+   },
+   {
+    "id": "screen:/orgs/teams",
+    "type": "screen",
+    "title": "/orgs/teams",
+    "attrs": {
+     "file": "apps/web/app/orgs/teams/page.tsx"
+    }
+   },
+   {
+    "id": "screen:teams-view.tsx",
+    "type": "screen",
+    "title": "teams-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/teams-view.tsx"
+    }
+   },
+   {
     "id": "table:project_budgets",
     "type": "table",
     "title": "project_budgets"
@@ -6737,6 +6843,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:team",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:token",
     "to": "concept:organization",
     "type": "requires"
@@ -6842,6 +6953,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:team",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
     "from": "concept:token",
     "to": "concept:member",
     "type": "requires"
@@ -6850,6 +6966,11 @@
     "from": "concept:team",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:team",
+    "to": "module:structure",
+    "type": "kept_by"
    },
    {
     "from": "concept:agent",
@@ -6908,6 +7029,11 @@
    },
    {
     "from": "concept:task",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
+    "from": "concept:team",
     "to": "concept:project",
     "type": "requires"
    },
@@ -8940,7 +9066,17 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:team",
+    "to": "requirement:WS-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
+    "to": "requirement:WS-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:team",
     "to": "requirement:WS-4",
     "type": "must_satisfy"
    },
@@ -8950,7 +9086,17 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:team",
+    "to": "requirement:WS-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
+    "to": "requirement:WS-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:team",
     "to": "requirement:WS-6",
     "type": "must_satisfy"
    },
@@ -8960,12 +9106,27 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:team",
+    "to": "requirement:WS-7",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
     "to": "requirement:WS-8",
     "type": "must_satisfy"
    },
    {
+    "from": "concept:team",
+    "to": "requirement:WS-8",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
+    "to": "requirement:WS-9",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:team",
     "to": "requirement:WS-9",
     "type": "must_satisfy"
    },
@@ -15464,6 +15625,76 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:project_teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:team_members",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/teams/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/teams/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/teams/{id}/members/{member_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/teams/{id}/members/{member_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/teams/{id}/projects/{project_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/teams/{id}/projects/{project_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:teams.list",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:/orgs/teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:teams-view.tsx",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:project_budgets",
     "to": "module:projects",
     "type": "belongs_to"
@@ -17204,6 +17435,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:project_teams",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:project_teams",
+    "to": "table:teams",
+    "type": "refers_to"
+   },
+   {
     "from": "table:project_updates",
     "to": "table:projects",
     "type": "refers_to"
@@ -17354,6 +17595,21 @@
     "type": "refers_to"
    },
    {
+    "from": "table:team_members",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:team_members",
+    "to": "table:teams",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:teams",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
     "from": "table:time_entries",
     "to": "table:tasks",
     "type": "refers_to"
@@ -17426,6 +17682,21 @@
    {
     "from": "concept:member",
     "to": "table:members",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:team",
+    "to": "table:teams",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:team",
+    "to": "table:team_members",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:team",
+    "to": "table:project_teams",
     "type": "stored_in"
    },
    {

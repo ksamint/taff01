@@ -29,6 +29,8 @@ const FAMILIES = [
   // Dashboards (plan 0006 G5): the list and each dashboard's figures.
   "dashboards",
   "dashboard-data",
+  // Teams (plan 0005 W1): ["teams", workspaceId].
+  "teams",
   "projects",
   "search",
   "invites",

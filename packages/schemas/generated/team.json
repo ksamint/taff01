@@ -1,0 +1,218 @@
+{
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A whole replacement of the editable fields, checked against `version`.",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "leadMemberId": {
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "archived",
+      "name",
+      "version"
+    ],
+    "title": "TeamEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "leadMemberId": {
+        "default": null,
+        "description": "Made a member of the team as it is created.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "workspaceId"
+    ],
+    "title": "TeamInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "Team": {
+        "additionalProperties": false,
+        "description": "Plan 0005 W1 (spec work-structure.md WS-3): a team inside one organization. A team groups members and projects; it hides nothing and grants nothing.",
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "leadMemberId": {
+            "description": "A human member of the team, or none.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "memberIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectIds": {
+            "description": "Projects of the team that are not archived; a project belongs to one team.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "memberIds",
+          "name",
+          "projectIds",
+          "updatedAt",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/Team"
+    },
+    "title": "Array_of_Team",
+    "type": "array"
+  },
+  "team": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Plan 0005 W1 (spec work-structure.md WS-3): a team inside one organization. A team groups members and projects; it hides nothing and grants nothing.",
+    "properties": {
+      "archivedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "leadMemberId": {
+        "description": "A human member of the team, or none.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "memberIds": {
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 500,
+        "type": "array"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "projectIds": {
+        "description": "Projects of the team that are not archived; a project belongs to one team.",
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 500,
+        "type": "array"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "memberIds",
+      "name",
+      "projectIds",
+      "updatedAt",
+      "version",
+      "workspaceId"
+    ],
+    "title": "Team",
+    "type": "object"
+  }
+}

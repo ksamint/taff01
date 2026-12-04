@@ -1828,5 +1828,35 @@
       "medium": "有风险",
       "high": "已偏离"
     }
+  },
+  "teams": {
+    "open": "团队",
+    "back": "← 组织",
+    "title": "团队",
+    "hint": "团队把成员、智能体和项目归在一起，不影响任何人的权限。",
+    "guest": "访客无法查看团队。",
+    "new": "新建团队",
+    "create": "创建团队",
+    "cancel": "取消",
+    "name": "团队名称",
+    "rename": "重命名",
+    "empty": "暂无团队。",
+    "counts": "{{members}} 名成员 · {{projects}} 个项目",
+    "lead": "负责人",
+    "noLead": "未设负责人",
+    "makeLead": "设为负责人",
+    "members": "成员",
+    "noMembers": "暂无成员。",
+    "projects": "项目",
+    "noProjects": "暂无项目。",
+    "addMember": "添加成员",
+    "addProject": "添加项目",
+    "add": "添加",
+    "remove": "移除",
+    "removeMember": "将 {{name}} 移出团队",
+    "removeProject": "将 {{name}} 移出团队",
+    "moveHint": "一个项目只属于一个团队。在此添加会把它从原团队移过来。",
+    "archive": "归档团队",
+    "unknown": "未知"
   }
 }

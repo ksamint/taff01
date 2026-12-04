@@ -55,6 +55,10 @@
 	handle @dashboards {
 		reverse_proxy api-rs:3003
 	}
+	@teams path /api/teams /api/teams/*
+	handle @teams {
+		reverse_proxy api-rs:3003
+	}
 	@agentMemory path /api/agent-memory /api/agent-memory/*
 	handle @agentMemory {
 		reverse_proxy api-rs:3003

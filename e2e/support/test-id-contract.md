@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (535 distinct, 2439 uses)
+## Test ids (547 distinct, 2460 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -223,7 +223,7 @@ several do). “Also rendered by” lists the other files.
 | `team-supervisor-*` | 1 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx | agent-creation.spec.ts |
 | `token-confirm` | 8 | mcp-view.tsx | live/oauth-member.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, release/checklist.spec.ts |
 | `verify-email-confirm` | 3 | email-verification.tsx | planning.spec.ts |
-| `workspace-*` | 55 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
+| `workspace-*` | 56 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, teams.spec.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
 
 ### crm/contact-role-row.tsx
 
@@ -491,6 +491,7 @@ several do). “Also rendered by” lists the other files.
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
+| `open-teams` | 1 |  | teams.spec.ts |
 | `open-workspace-administration` | 1 |  | workspace-lifecycle.spec.ts |
 | `team-add-agent` | 8 |  | agent-creation.spec.ts, release/support.ts |
 | `team-invite` | 4 |  | me.spec.ts, planning.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
@@ -720,6 +721,7 @@ several do). “Also rendered by” lists the other files.
 | `summary-preview` | 1 |  | summaries.spec.ts |
 | `summary-preview-open` | 1 |  | summaries.spec.ts |
 | `summary-row` | 3 | summaries-view.tsx | summaries.spec.ts |
+| `team-name` | 1 | teams-view.tsx | teams.spec.ts |
 
 ### summary-document.tsx
 
@@ -801,6 +803,21 @@ several do). “Also rendered by” lists the other files.
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `task-schedule` | 13 |  | calendar.spec.ts, planning.spec.ts, task-detail.spec.ts, ui-v2.spec.ts |
+
+### teams-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `team-add-member` | 3 |  | teams.spec.ts |
+| `team-add-member-save` | 2 |  | teams.spec.ts |
+| `team-add-project` | 1 |  | teams.spec.ts |
+| `team-add-project-save` | 1 |  | teams.spec.ts |
+| `team-detail` | 2 |  | teams.spec.ts |
+| `team-members` | 2 |  | teams.spec.ts |
+| `team-new` | 2 |  | teams.spec.ts |
+| `team-projects` | 2 |  | teams.spec.ts |
+| `team-row` | 2 |  | teams.spec.ts |
+| `team-save` | 1 |  | teams.spec.ts |
 
 ### timeline-scene.tsx
 

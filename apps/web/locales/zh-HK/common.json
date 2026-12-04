@@ -1828,5 +1828,35 @@
       "medium": "有風險",
       "high": "已偏離"
     }
+  },
+  "teams": {
+    "open": "團隊",
+    "back": "← 組織",
+    "title": "團隊",
+    "hint": "團隊把成員、智能體和項目歸在一起，不影響任何人的權限。",
+    "guest": "訪客無法查看團隊。",
+    "new": "新增團隊",
+    "create": "建立團隊",
+    "cancel": "取消",
+    "name": "團隊名稱",
+    "rename": "重新命名",
+    "empty": "暫無團隊。",
+    "counts": "{{members}} 位成員 · {{projects}} 個項目",
+    "lead": "負責人",
+    "noLead": "未設負責人",
+    "makeLead": "設為負責人",
+    "members": "成員",
+    "noMembers": "暫無成員。",
+    "projects": "項目",
+    "noProjects": "暫無項目。",
+    "addMember": "加入成員",
+    "addProject": "加入項目",
+    "add": "加入",
+    "remove": "移除",
+    "removeMember": "將 {{name}} 移出團隊",
+    "removeProject": "將 {{name}} 移出團隊",
+    "moveHint": "一個項目只屬於一個團隊。在此加入會將它從原團隊移過來。",
+    "archive": "封存團隊",
+    "unknown": "未知"
   }
 }

@@ -39,7 +39,7 @@ describe("MCP tool argument map", () => {
     expect(Object.keys(published).sort()).toEqual(MCP_FRONT_TOOLS);
   });
 
-  it("publishes exactly the four Rust read tools with their shared result types", () => {
+  it("publishes exactly the Rust read tools with their shared result types", () => {
     const catalog = JSON.parse(
       readFileSync(
         new URL(
@@ -59,17 +59,23 @@ describe("MCP tool argument map", () => {
     const resource = "00000000-0000-4000-8000-000000000001";
     for (const name of mcpRustReadNames) {
       const { args, result, title, description } = mcpRustReads[name];
-      const key = name.startsWith("tasks.") ? "taskId" : "projectId";
-      const input = { [key]: resource };
+      // Organization-scoped reads (agents.memory.list, plan 0006 G1;
+      // teams.list, plan 0005 W1) take only an optional workspaceId.
+      const key = name.startsWith("tasks.")
+        ? "taskId"
+        : name.startsWith("projects.")
+          ? "projectId"
+          : null;
+      const input = key ? { [key]: resource } : {};
       expect(args.safeParse(input).success).toBe(true);
       expect(args.safeParse({ ...input, workspaceId: resource }).success).toBe(
         true,
       );
       for (const invalid of [
-        {},
+        ...(key ? [{}, { [key]: "invalid-id" }] : [{ projectId: resource }]),
         { ...input, view: "extra" },
-        { [key]: "invalid-id" },
         { ...input, workspaceId: null },
+        { ...input, workspaceId: "invalid-id" },
       ])
         expect(args.safeParse(invalid).success).toBe(false);
       const { $schema: _draft, ...inputSchema } = toJSONSchema(args, {

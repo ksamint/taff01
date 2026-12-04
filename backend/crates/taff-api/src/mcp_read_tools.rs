@@ -289,6 +289,11 @@ async fn handle_call(
                     state.db.agent_own_memories(&agent).await.and_then(|notes| {
                         serde_json::to_value(notes).map_err(|error| CoreError::Other(error.into()))
                     })
+                } else if tool.name == "teams.list" {
+                    // Plan 0005 W1: the teams of the agent's organization; no id to pass.
+                    state.db.agent_teams(&agent).await.and_then(|teams| {
+                        serde_json::to_value(teams).map_err(|error| CoreError::Other(error.into()))
+                    })
                 } else if can(Some(&agent.actor), Action::WorkspaceRead, &resource) {
                     let key = if tool.name.starts_with("tasks.") {
                         "taskId"

@@ -135,14 +135,14 @@ export const THINGS: Thing[] = [
     "organization",
     "A user or an agent inside one organization, with one role there.",
   ),
-  plannedThing(
+  thing(
     "team",
     "Team",
     1,
     "kind",
+    ["teams", "team_members", "project_teams"],
     "organization",
-    "W1",
-    "A group of members that carries its own settings.",
+    "A group of members and projects inside one organization. It hides nothing and grants nothing.",
   ),
   thing(
     "agent",

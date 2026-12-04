@@ -295,6 +295,15 @@ export function OrganizationsView() {
         </Link>
       )}
       {!teamOnly && <OrganizationLifecycle />}
+      {workspace.role !== "guest" && (
+        <Link
+          className="button button-quiet"
+          href="/orgs/teams"
+          data-testid="open-teams"
+        >
+          {t("teams.open")}
+        </Link>
+      )}
       {workspace.role === "admin" && (
         <Link
           className="button button-quiet"
