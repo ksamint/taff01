@@ -3331,9 +3331,15 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
 - The private receipt and independent lock probe capture checks 7–8 after
   this checkpoint. Pending account-only checks follow [Owner checks](owner-checks.md).
 
-### Audit mode and faster live updates v0.2.34 (prepared)
+### Audit mode and faster live updates v0.2.34 checkpoint
 
-- Prepared on `main`; not yet deployed. The [milestone](milestones/210-v0.2.34.md)
-  lists the changed images (web, api-rs), migrations 0050 and 0051, the three
-  new Caddy matchers, the added live checks and the rollback. The checkpoint (source, tree, tag and
-  deploy report) is recorded here after the deploy.
+- Source `603e5c2d3f7f5545df3f599646107029eeed3136`, tree
+  `76a001aac392d0c15029b3873fb3b144c3dae761`. The exact merged source passed all
+  19 local checks and the annotated `v0.2.34` tag resolves to it.
+- The [milestone](milestones/210-v0.2.34.md) and
+  [deploy report](../deploy/reports/20261206T071551Z-76a001aac392.md)
+  record the five verified images, migration journal 50 → 53 and read-only
+  live acceptance. Caddy uses the private `taff-web` alias. The retained
+  v0.2.33 rollback includes its recovered Taff Caddyfile.
+- The private receipt and independent probe capture native lock closeout.
+  Account-only checks follow [Owner checks](owner-checks.md).
