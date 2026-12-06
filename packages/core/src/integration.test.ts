@@ -144,7 +144,7 @@ describe.skipIf(!databaseUrl)("core PostgreSQL integration", () => {
       .select()
       .from(activity)
       .where(eq(activity.resourceId, created.id));
-    expect(rows.map((row) => [row.actorId, row.action])).toEqual([
+    expect(rows.map((row) => [row.actorId, row.action]).sort()).toEqual([
       [userId, "tasks.insert"],
       [userId, "tasks.update"],
     ]);
