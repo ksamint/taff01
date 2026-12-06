@@ -3058,7 +3058,7 @@
     "type": "requirement",
     "title": "CN-9 Calendar day start",
     "attrs": {
-     "statements": 1
+     "statements": 2
     }
    },
    {

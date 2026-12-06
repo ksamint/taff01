@@ -113,6 +113,16 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Short events keep title and time on the first line (calendar-scene.tsx). */
+.calendar-engine .taff-event-short .sx__time-grid-event-inner > :first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.calendar-engine .taff-event-short .calendar-event-time {
+  flex: none;
+}
 .calendar-event-title {
   font-size: 12px;
   font-weight: 600;

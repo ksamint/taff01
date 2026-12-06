@@ -1181,6 +1181,56 @@ test("calendar day keeps 08:00 visible below overnight events", async ({
   }
 });
 
+test("calendar short events keep their time above a following event", async ({
+  page,
+}, info) => {
+  const locale = info.project.name as Locale;
+  const { me, workspace, date } = await setup(page, locale);
+  const short = `Stand-up ${locale}`;
+  const next = `Interview ${locale}`;
+  for (const [title, start, end] of [
+    [short, "17:30", "17:45"],
+    [next, "18:00", "19:30"],
+  ])
+    expect(
+      (
+        await page.request.post("/api/tasks", {
+          data: {
+            workspaceId: workspace.id,
+            ownerId: workspace.memberId,
+            title,
+            calendar: {
+              startAt: calendarWallToInstant(`${date}T${start}`, me.user.tz),
+              endAt: calendarWallToInstant(`${date}T${end}`, me.user.tz),
+              timeZone: me.user.tz,
+              rrule: null,
+            },
+          },
+        })
+      ).status(),
+    ).toBe(201);
+  for (const desktop of [false, true]) {
+    if (desktop) await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/calendar");
+    const native = await waitForCalendarView(page, "day");
+    const event = native
+      .locator(".sx__time-grid-event")
+      .filter({ hasText: short });
+    const following = native
+      .locator(".sx__time-grid-event")
+      .filter({ hasText: next });
+    await event.scrollIntoViewIfNeeded();
+    await waitForCalendarMotion(event);
+    await expect(event).toHaveClass(/taff-event-short/);
+    await expect(following).not.toHaveClass(/taff-event-short/);
+    const time = await event.locator(".calendar-event-time").boundingBox();
+    const below = await following.boundingBox();
+    if (!time || !below) throw new Error("Calendar event geometry unavailable");
+    // The 44px touch minimum overlaps the next event; the time must not.
+    expect(time.y + time.height).toBeLessThanOrEqual(below.y);
+  }
+});
+
 test("calendar multi-day events keep 44px targets and aligned stacked rows", async ({
   page,
 }, info) => {
