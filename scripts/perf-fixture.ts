@@ -8,7 +8,8 @@ import {
 
 export const performanceMarkers = {
   today: "today-heading",
-  projects: "project-view-board",
+  // The board's cards: the view tabs are desktop-only, the probe is a phone.
+  projects: "board-task",
   calendar: "calendar-scene",
   timeline: "timeline-view",
 } as const;

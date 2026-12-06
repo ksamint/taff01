@@ -90,7 +90,10 @@ is implemented for v0.2.26, not yet deployed.
 
 - CN-8.1 A cold Today, project board or Organizations load shall fetch each
   workspace data URL at most once while no realtime changes arrive. Today
-  shall issue at most six data GETs in addition to session confirmation and the role check at the first realtime connection.
+  shall issue at most six data GETs in addition to session confirmation and the role check at the first realtime connection, the project board at most eight and Organizations at most nine (its time zone, WS-TZ).
+- CN-8.2 Opening a project timeline shall request its timeline and phase
+  reads while the timeline's own code is still loading, once each, so the
+  rows do not wait for the code and then for the data in turn.
 
 ### Calendar day start (CN-9)
 
@@ -184,7 +187,7 @@ is implemented for v0.2.26, not yet deployed.
 | CN-5 | `e2e/settings-header.spec.ts` in en, zh-CN, and zh-HK; `e2e/mcp-oauth.spec.ts` |
 | CN-6 | `e2e/me.spec.ts`, settings links and workspace roles; `e2e/brief.spec.ts` (CN-6.3 sheet focus) |
 | CN-7 | `e2e/agent-creation.spec.ts`, guest disclosure and profile request counts in en, zh-CN, and zh-HK |
-| CN-8 | `e2e/cold-reads.spec.ts`, cold route reads in three locales |
+| CN-8 | `e2e/cold-reads.spec.ts`, cold route reads in three locales; CN-8.2 holds the timeline chunk and counts its reads |
 | CN-9 | `e2e/calendar.spec.ts`, overnight events, short events before a following event and native target size in three locales |
 | CN-10 | e2e/agent-review.spec.ts standalone 390×844 gutters, overflow and desktop grid in all three locales |
 | CN-11 | `e2e/today.spec.ts` in en, zh-CN, and zh-HK, and `apps/web/src/lib/today.test.ts` |

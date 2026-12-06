@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A project timeline starts loading its rows together with its own code instead of after it, so on a slow phone connection the rows arrive one round trip sooner.
+- Tooling only: the Lighthouse and LCP probes measure the project board on a phone again (they waited for a desktop-only tab), accept the calendar's first-paint grid, and say which check failed and that the probe needs the API running. `TAFF_SOURCE_MAPS=1` builds the web app with browser source maps for profiling.
 - US dollar amounts read US$ in every language (agent costs, rates, budgets, dashboards, the brief and run digests), so they no longer look like HK$ or another dollar beside them. English showed a bare $ before.
 - On phones, AI Brief opens with focus on the sheet itself instead of its close button, so no focus ring shows on close after a tap or a direct visit. Tab still reaches close first.
 - Sample data: a newly seeded sample organization starts in the seed's time zone, the zone its sample due dates use. A later seed never changes a zone an admin chose.

@@ -61,7 +61,9 @@ async function waitForServer() {
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  throw new Error("Production server did not start");
+  throw new Error(
+    `Production server did not answer ${origin}/api/health: start the API (pnpm build:server, then node dist/runtime/api/api.mjs)`,
+  );
 }
 async function measure(): Promise<number> {
   const browser = await chromium.launch({ executablePath });
@@ -194,7 +196,7 @@ async function measure(): Promise<number> {
       });
     }
     await page.goto(`${origin}${path}`, { waitUntil: "load" });
-    await page.getByTestId(marker).waitFor();
+    await page.getByTestId(marker).first().waitFor();
     if (route === "timeline")
       await page.getByTestId("timeline-row").first().waitFor();
     if (route === "projects")

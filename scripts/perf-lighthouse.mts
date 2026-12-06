@@ -142,7 +142,7 @@ try {
     const lang =
       locale === "en" ? "en" : locale === "zh-CN" ? "zh-Hans-CN" : "zh-Hant-HK";
     await warm.goto(`${origin.origin}${path}`);
-    await warm.getByTestId(marker).waitFor();
+    await warm.getByTestId(marker).first().waitFor();
     await warm.waitForFunction(
       (value) => document.documentElement.lang === value,
       lang,
@@ -185,7 +185,7 @@ try {
         ),
         task: [
           ...document.querySelectorAll(
-            "a, [data-testid=timeline-row], .sx__event, .sx__month-grid-event",
+            "a, [data-testid=timeline-row], .sx__event, .sx__month-grid-event, .calendar-grid-shell-event",
           ),
         ].some((link) => link.textContent?.includes("Today audit task 1")),
       }),
@@ -193,7 +193,7 @@ try {
     );
     assert(
       realToday.today && realToday.task && realToday.lang === lang,
-      "Lighthouse measured login/loading or the wrong locale",
+      `Lighthouse measured login/loading or the wrong locale (${locale}: marker ${realToday.today}, task ${realToday.task}, lang ${realToday.lang})`,
     );
     const cookies = await connected.cookies();
     const secrets = [

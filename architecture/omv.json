@@ -3050,7 +3050,7 @@
     "type": "requirement",
     "title": "CN-8 Cold route reads",
     "attrs": {
-     "statements": 1
+     "statements": 2
     }
    },
    {

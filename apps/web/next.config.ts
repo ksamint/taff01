@@ -8,6 +8,7 @@ const assetVersion = process.env.ASSET_VERSION || Date.now().toString(36);
 
 const config: NextConfig = {
   poweredByHeader: false,
+  productionBrowserSourceMaps: process.env.TAFF_SOURCE_MAPS === "1",
   agentRules: false,
   devIndicators: false,
   output: "standalone",
