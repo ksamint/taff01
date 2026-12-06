@@ -77,6 +77,11 @@ services:
       API_HOST: 0.0.0.0
       # Exported view images (ADR 0031); internal only, never a Caddy route.
       SUMMARY_RENDER_URL: ${SUMMARY_RENDER_URL:-http://render:3002}
+    # Caddy also joins the shared edge network, so it reaches Taff's
+    # services by private names no neighbour can claim (taff-web below).
+    networks:
+      default:
+        aliases: [taff-api]
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
@@ -102,6 +107,11 @@ services:
       MCP_RATE_LIMIT: ${MCP_RATE_LIMIT:-60}
       API_RS_HOST: "0.0.0.0"
       API_RS_PORT: "3003"
+    # Caddy also joins the shared edge network, so it reaches Taff's
+    # services by private names no neighbour can claim (taff-web below).
+    networks:
+      default:
+        aliases: [taff-api-rs]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

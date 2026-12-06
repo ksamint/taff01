@@ -9,37 +9,37 @@
 	}
 	@mcp path /mcp /mcp/*
 	handle @mcp {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@backend path /api/* /mcp /mcp/*
 	# Audit mode's map: a separate Rust module, system administrators only.
 	handle /api/admin/audit-map {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	handle /api/costs/* {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	handle /api/project-updates {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@taskLinks path /api/task-links /api/task-links/*
 	handle @taskLinks {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@taskCriteria path /api/task-criteria /api/task-criteria/*
 	handle @taskCriteria {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@timeTracking path /api/time-entries /api/time-entries/* /api/member-rates
 	handle @timeTracking {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@timelineReads {
 		method GET
 		path_regexp ^/api/projects/[^/]+/(timeline|milestones|payments)$
 	}
 	handle @timelineReads {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@timelineExport {
 		method GET
@@ -49,24 +49,24 @@
 		vars_regexp {http.request.uri.query.view} ^timeline(,|$)
 	}
 	handle @timelineExport {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@dashboards path /api/dashboards /api/dashboards/*
 	handle @dashboards {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@teams path /api/teams /api/teams/*
 	handle @teams {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@agentMemory path /api/agent-memory /api/agent-memory/*
 	handle @agentMemory {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
 	@projectPhases path /api/project-phases /api/project-phases/*
 	handle @projectPhases {
-		reverse_proxy api-rs:3003
+		reverse_proxy taff-api-rs:3003
 	}
-	reverse_proxy @backend api:3001
+	reverse_proxy @backend taff-api:3001
 	reverse_proxy taff-web:3000
 }

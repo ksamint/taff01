@@ -397,7 +397,7 @@ test("audit mode runs in its own Rust module and costs members nothing", () => {
     readFileSync(path.join(repoRoot, file), "utf8");
   // The map is served by the Rust API only, behind Caddy's api-rs route.
   expect(read("deploy/Caddyfile")).toContain(
-    "handle /api/admin/audit-map {\n\t\treverse_proxy api-rs:3003",
+    "handle /api/admin/audit-map {\n\t\treverse_proxy taff-api-rs:3003",
   );
   expect(read("backend/crates/taff-api/src/lib.rs")).toContain(
     '.route("/api/admin/audit-map", get(audit_map::map))',

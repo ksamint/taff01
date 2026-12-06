@@ -170,9 +170,11 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 - TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
   api-rs, or a route only the Rust API declares, is missing from that list, or
   when the list names a path Caddy does not send to api-rs.
-- TT-12.3 Caddy shall use the Taff web service's `taff-web` alias on the
-  project network so services named `web` on shared ingress networks cannot
-  receive Taff page requests.
+- TT-12.3 Caddy shall reach every upstream by a private alias on the project
+  network (`taff-web:3000`, `taff-api:3001`, `taff-api-rs:3003`), never by a
+  bare service name, so a service named `web`, `api` or `api-rs` on a shared
+  ingress network cannot receive Taff requests. The unit tests shall fail when
+  a Caddy upstream is anything else.
 
 ## Non-functional
 
@@ -189,7 +191,7 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 
 | Requirement | Evidence |
 | --- | --- |
-| TT-12 | `scripts/rust-routes.test.ts`; `e2e/timeline.spec.ts` and `e2e/optimistic-m4.spec.ts` against the local Rust API ([milestone 207](../milestones/207-local-rust-routes.md)) |
+| TT-12 | `scripts/rust-routes.test.ts`; `scripts/apuch-compose.test.ts` (private upstream aliases); `e2e/timeline.spec.ts` and `e2e/optimistic-m4.spec.ts` against the local Rust API ([milestone 207](../milestones/207-local-rust-routes.md)) |
 | TT-8 | `pnpm perf:budget`, `e2e/font-loading.spec.ts`, `scripts/ui/fonts.test.ts` |
 | TT-11 | `scripts/replay/replay.test.ts`, `scripts/replay/mcp-wire.test.ts` and [MCP smoke replay](../../scripts/replay/README.md#mcp-smoke-parity) |
 | TT-10 | `apps/api/scripts/rest-contracts.test.ts`, `apps/api/src/mcp-tool-args.test.ts`, and `backend/crates/taff-contract/tests/round_trip.rs` |
