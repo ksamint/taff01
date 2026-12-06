@@ -1198,7 +1198,7 @@
   {
    "id": "orgs",
    "title": "Organizations and members",
-   "summary": "Create, archive and restore an organization; invite people; set roles; the login default.",
+   "summary": "Create, archive and restore an organization; its time zone; invite people; set roles; the login default.",
    "group": "platform",
    "functions": [
     {
@@ -1257,7 +1257,7 @@
     "workspace_invites",
     "workspaces"
    ],
-   "routes": 13,
+   "routes": 15,
    "tools": 1,
    "specs": [
     "workspaces.md"

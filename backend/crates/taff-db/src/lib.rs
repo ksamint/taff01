@@ -9,6 +9,7 @@ mod project_margin;
 mod project_phases;
 mod schema;
 pub use costs::CostTarget;
+mod organization_settings;
 mod task_criteria;
 mod task_links;
 mod teams;

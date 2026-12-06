@@ -1,0 +1,42 @@
+{
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "An admin's change; the name is matched to the IANA list ignoring case.",
+    "properties": {
+      "timeZone": {
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "timeZone"
+    ],
+    "title": "OrganizationSettingsEdit",
+    "type": "object"
+  },
+  "settings": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Spec workspaces.md WS-TZ: the organization's time zone. Time tracking dates entries in it, and later capacity and billing periods follow it.",
+    "properties": {
+      "timeZone": {
+        "description": "A canonical IANA time zone name, such as `Asia/Hong_Kong` or `UTC`.",
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "timeZone",
+      "workspaceId"
+    ],
+    "title": "OrganizationSettings",
+    "type": "object"
+  }
+}

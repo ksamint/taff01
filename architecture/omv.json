@@ -2205,7 +2205,7 @@
     "id": "module:orgs",
     "type": "module",
     "title": "Organizations and members",
-    "summary": "Create, archive and restore an organization; invite people; set roles; the login default.",
+    "summary": "Create, archive and restore an organization; its time zone; invite people; set roles; the login default.",
     "attrs": {
      "lane": "Platform"
     }
@@ -5799,6 +5799,22 @@
     "title": "GET /api/members",
     "attrs": {
      "file": "apps/api/src/app.ts"
+    }
+   },
+   {
+    "id": "route:GET /api/organization-settings/{id}",
+    "type": "route",
+    "title": "GET /api/organization-settings/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/organization-settings/{id}",
+    "type": "route",
+    "title": "PATCH /api/organization-settings/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
     }
    },
    {
@@ -15531,6 +15547,16 @@
    },
    {
     "from": "route:GET /api/members",
+    "to": "module:orgs",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/organization-settings/{id}",
+    "to": "module:orgs",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/organization-settings/{id}",
     "to": "module:orgs",
     "type": "belongs_to"
    },

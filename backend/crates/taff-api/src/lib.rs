@@ -3,6 +3,7 @@ pub mod audit_map;
 mod dashboards;
 mod mcp_read_tools;
 mod mcp_upstream;
+mod organization_settings;
 mod project_actual;
 mod project_health;
 mod project_phases;
@@ -208,6 +209,10 @@ pub fn router() -> Router<AppState> {
             patch(dashboards::edit).delete(dashboards::remove),
         )
         .route("/api/dashboards/{id}/data", get(dashboards::data))
+        .route(
+            "/api/organization-settings/{id}",
+            get(organization_settings::get).patch(organization_settings::edit),
+        )
         .route("/api/teams", get(teams::list).post(teams::create))
         .route("/api/teams/{id}", get(teams::get).patch(teams::edit))
         .route(

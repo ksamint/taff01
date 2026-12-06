@@ -1030,6 +1030,7 @@ export * from "./summary-layout";
 export * from "./task-criteria";
 export * from "./task-link";
 export * from "./team";
+export * from "./organization-settings";
 export * from "./time-tracking";
 export * from "./timeline-image";
 export * from "./view-export";

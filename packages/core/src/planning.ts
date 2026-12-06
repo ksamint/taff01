@@ -65,7 +65,7 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { zoneOf } from "./actor-timezone";
+import { organizationTimeZone, zoneOf } from "./actor-timezone";
 import { ensureDefaultAgent } from "./default-agents";
 import { deliverEmail, type EmailStatus, type EmailTransport } from "./email";
 import { emailMessage } from "./email-messages";
@@ -722,7 +722,11 @@ export function createPlanningOperations({
       }
       const [workspace] = await tx
         .insert(workspaces)
-        .values({ name: body.name, key: workspaceKeyFromName(body.name) })
+        .values({
+          name: body.name,
+          key: workspaceKeyFromName(body.name),
+          timeZone: organizationTimeZone(person.tz),
+        })
         .returning();
       const [member] = await tx
         .insert(members)

@@ -34,6 +34,7 @@ import {
   useInviteDateFormat,
   useWorkspaceInvites,
 } from "./organization-dialogs";
+import { OrganizationTimeZone } from "./organization-time-zone";
 import { useWorkspaceSelection } from "./providers";
 import { SettingsBackHeader } from "./settings-back-header";
 import { Button } from "./ui/button";
@@ -294,6 +295,7 @@ export function OrganizationsView() {
           {t("organization.administration")}
         </Link>
       )}
+      {!teamOnly && <OrganizationTimeZone />}
       {!teamOnly && <OrganizationLifecycle />}
       {workspace.role !== "guest" && (
         <Link

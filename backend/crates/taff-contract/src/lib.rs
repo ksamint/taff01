@@ -58,3 +58,5 @@ pub use dashboard::{
 };
 mod team;
 pub use team::{Team, TeamEdit, TeamInput};
+mod organization_settings;
+pub use organization_settings::{OrganizationSettings, OrganizationSettingsEdit};

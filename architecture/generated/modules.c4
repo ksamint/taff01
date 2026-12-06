@@ -986,7 +986,7 @@ POST /api/me/email-verification/verify'
       rest -> rules 'calls'
     }
     orgs = module 'Organizations and members' {
-      description 'Create, archive and restore an organization; invite people; set roles; the login default.'
+      description 'Create, archive and restore an organization; its time zone; invite people; set roles; the login default.'
       ui = layer 'Screens' {
         #web
         page_admin = screen '/admin' {
@@ -1005,6 +1005,11 @@ POST /api/me/email-verification/verify'
         api_members = routes '/api/members (1)' {
           description 'GET /api/members'
           link ../../apps/api/src/app.ts
+        }
+        api_organization_settings = routes '/api/organization-settings (2)' {
+          description 'GET /api/organization-settings/{id}
+PATCH /api/organization-settings/{id}'
+          link ../../backend/crates/taff-api/src/lib.rs
         }
         api_users = routes '/api/users (1)' {
           description 'PATCH /api/users/:id/default-workspace'
