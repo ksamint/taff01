@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (549 distinct, 2467 uses)
+## Test ids (550 distinct, 2472 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -558,7 +558,7 @@ several do). “Also rendered by” lists the other files.
 | `project-due` | 3 |  | project-profile.spec.ts |
 | `project-due-date` | 5 |  | project-profile.spec.ts |
 | `project-filter` | 4 |  | live/release/checklist.spec.ts, planning.spec.ts, project-filter-completion.spec.ts, release/checklist.spec.ts |
-| `project-filters` | 10 |  | live/release/checklist.spec.ts, release/checklist.spec.ts, support/task-fields.ts, timeline.spec.ts |
+| `project-filters` | 11 |  | cold-reads.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts, support/task-fields.ts, timeline.spec.ts |
 | `project-graph-mode-mind` | 2 |  | project-graph-view.spec.ts, view-export.spec.ts |
 | `project-graph-mode-relations` | 2 |  | project-graph-view.spec.ts, view-export.spec.ts |
 | `project-info-stakeholders` | 3 |  | project-graph-view.spec.ts, project-header.spec.ts |
@@ -575,9 +575,10 @@ several do). “Also rendered by” lists the other files.
 | `project-stage-select` | 3 |  | project-profile.spec.ts |
 | `project-submit` | 16 |  | live/release/checklist.spec.ts, planning.spec.ts, project-profile.spec.ts, release/checklist.spec.ts |
 | `project-view-mind` | 1 |  | project-graph-view.spec.ts |
-| `project-view-more` | 7 |  | operation-templates.spec.ts, project-graph-view.spec.ts, project-header.spec.ts, support/task-fields.ts |
+| `project-view-more` | 8 |  | cold-reads.spec.ts, operation-templates.spec.ts, project-graph-view.spec.ts, project-header.spec.ts, support/task-fields.ts |
 | `project-view-sectors` | 5 |  | operation-templates.spec.ts, project-graph-view.spec.ts, project-header.spec.ts |
 | `project-view-stakeholders` | 1 |  | project-graph-view.spec.ts |
+| `project-view-timeline` | 1 |  | cold-reads.spec.ts |
 | `sector-group` | 6 |  | operation-templates.spec.ts, ui-v2.spec.ts |
 | `sector-project` | 1 |  | operation-templates.spec.ts |
 | `sector-view-hint` | 4 |  | operation-templates.spec.ts, project-graph-view.spec.ts |
@@ -858,7 +859,7 @@ several do). “Also rendered by” lists the other files.
 | `timeline-row` | 7 |  | live/timeline.spec.ts, live/v021-feature-gaps.spec.ts, project-phases.spec.ts, scripts/perf-lcp.mts, timeline.spec.ts, v021-feature-gaps.spec.ts |
 | `timeline-save` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-start` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
-| `timeline-view` | 8 |  | finance-visibility.spec.ts, live/platform.spec.ts, live/timeline.spec.ts, project-finance.spec.ts, timeline.spec.ts |
+| `timeline-view` | 10 |  | cold-reads.spec.ts, finance-visibility.spec.ts, live/platform.spec.ts, live/timeline.spec.ts, project-finance.spec.ts, timeline.spec.ts |
 | `timeline-zoom-week` | 1 |  | view-export.spec.ts |
 
 ### today-view.tsx
