@@ -114,6 +114,11 @@ it("keeps Taff isolated while using the private PostgreSQL server and shared TLS
     ),
   );
   expect(config.services.postgres).toBeUndefined();
+  expect(Object.keys(config.services.web.networks)).toEqual(["default"]);
+  expect(config.services.web.networks.default.aliases).toContain("taff-web");
+  expect(readFileSync("deploy/Caddyfile", "utf8")).toContain(
+    "reverse_proxy taff-web:3000",
+  );
   expect(config.services.migrate.depends_on ?? {}).toEqual({});
   for (const service of ["migrate", "api", "worker"]) {
     expect(config.services[service].environment.DATABASE_URL).toBe(database);

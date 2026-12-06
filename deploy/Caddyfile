@@ -68,5 +68,5 @@
 		reverse_proxy api-rs:3003
 	}
 	reverse_proxy @backend api:3001
-	reverse_proxy web:3000
+	reverse_proxy taff-web:3000
 }

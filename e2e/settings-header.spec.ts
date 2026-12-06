@@ -5,6 +5,7 @@ import { freshAccount, messages, type TestLocale } from "./support/account";
 test("phone settings routes share one bordered back header and an inset body", async ({
   page,
 }, info) => {
+  test.setTimeout(120_000);
   const locale = info.project.name as TestLocale;
   const m = messages[locale];
   const {

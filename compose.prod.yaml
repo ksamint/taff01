@@ -140,6 +140,9 @@ services:
       API_INTERNAL_URL: http://api:3001
       # The MCP page shows this origin plus /mcp as the client endpoint.
       AUTH_URL: ${AUTH_URL}
+    networks:
+      default:
+        aliases: [taff-web]
     depends_on:
       api: { condition: service_healthy }
   caddy:
