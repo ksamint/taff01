@@ -114,10 +114,25 @@ it("keeps Taff isolated while using the private PostgreSQL server and shared TLS
     ),
   );
   expect(config.services.postgres).toBeUndefined();
-  expect(Object.keys(config.services.web.networks)).toEqual(["default"]);
-  expect(config.services.web.networks.default.aliases).toContain("taff-web");
-  expect(readFileSync("deploy/Caddyfile", "utf8")).toContain(
-    "reverse_proxy taff-web:3000",
+  // Caddy shares the edge network with other projects, so every upstream it
+  // names is a private alias on Taff's own network, never a bare service name.
+  const upstreams = {
+    web: ["taff-web", 3000],
+    api: ["taff-api", 3001],
+    "api-rs": ["taff-api-rs", 3003],
+  } as const;
+  for (const [service, [alias]] of Object.entries(upstreams)) {
+    expect(Object.keys(config.services[service].networks)).toEqual(["default"]);
+    expect(config.services[service].networks.default.aliases).toContain(alias);
+  }
+  const caddyfile = readFileSync("deploy/Caddyfile", "utf8");
+  const targets = [...caddyfile.matchAll(/reverse_proxy (?:@\w+ )?(\S+)/g)].map(
+    ([, target]) => target,
+  );
+  expect(new Set(targets)).toEqual(
+    new Set(
+      Object.values(upstreams).map(([alias, port]) => `${alias}:${port}`),
+    ),
   );
   expect(config.services.migrate.depends_on ?? {}).toEqual({});
   for (const service of ["migrate", "api", "worker"]) {

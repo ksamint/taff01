@@ -22,7 +22,7 @@ function caddyRustPaths(): string[] {
   for (const [, matcher, body] of caddy.matchAll(
     /^\s*handle (\S+) \{\n([^}]*)\}/gm,
   )) {
-    if (!body!.includes("reverse_proxy api-rs:")) continue;
+    if (!body!.includes("reverse_proxy taff-api-rs:")) continue;
     if (matcher!.startsWith("@"))
       found.push(...(named.get(matcher!.slice(1)) ?? []));
     else found.push(matcher!);

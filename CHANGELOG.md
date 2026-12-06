@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Deployment only: Caddy reaches the API and the Rust API through the private names `taff-api` and `taff-api-rs`, as it already reaches the web app, so a neighbouring service named `api` or `api-rs` on the shared edge network can never receive Taff requests.
 - In Chinese, Dashboards is now 数据面板 (數據面板 in Hong Kong). It no longer shares the name 看板 with a project's Board view.
 - In the calendar, an event shorter than 45 minutes shows its title and time on one line, so the event after it no longer covers its time.
 - Tooling only, nothing changes in the app: `pnpm check` runs the whole local gate in one command, binds the result to the tree and writes the table for pull requests. The repository now follows the tda01 Start baseline (version 1): a pull request template, a deploy runbook, a deploy report per attempt and a stop list in `AGENTS.md`.
