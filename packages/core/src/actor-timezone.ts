@@ -48,3 +48,19 @@ export async function zoneOf(
 ): Promise<string> {
   return (await actorTimeZone(q, p, actor)).timeZone;
 }
+
+/**
+ * The zone a new organization starts in: its creator's saved zone, spelled as
+ * Intl spells it, or UTC for a fixed offset or a zone this runtime does not
+ * know. An admin changes it later (spec workspaces.md WS-TZ.2).
+ */
+export function organizationTimeZone(personZone: string): string {
+  if (/^[+-]/.test(personZone)) return "UTC";
+  try {
+    return new Intl.DateTimeFormat("en", {
+      timeZone: personZone,
+    }).resolvedOptions().timeZone;
+  } catch {
+    return "UTC";
+  }
+}

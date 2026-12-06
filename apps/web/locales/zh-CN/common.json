@@ -763,7 +763,10 @@
     "defaultUpdated": "已更新 {{name}} 的登录默认组织。",
     "sessionPending": "正在确认登录状态，请稍后再操作。",
     "adminRequired": "只有组织管理员可以添加智能体。",
-    "noPeople": "此组织还没有成员。"
+    "noPeople": "此组织还没有成员。",
+    "timeZone": "组织时区",
+    "timeZoneHint": "工时记录按此时区计日。已记录的工时保持原日期。",
+    "timeZoneAdminOnly": "管理员可以更改。"
   },
   "pwa": {
     "description": "人与智能体协作的任务和日历。",

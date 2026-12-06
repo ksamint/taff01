@@ -55,6 +55,10 @@
 	handle @dashboards {
 		reverse_proxy taff-api-rs:3003
 	}
+	@organizationSettings path /api/organization-settings/*
+	handle @organizationSettings {
+		reverse_proxy taff-api-rs:3003
+	}
 	@teams path /api/teams /api/teams/*
 	handle @teams {
 		reverse_proxy taff-api-rs:3003

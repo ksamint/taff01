@@ -763,7 +763,10 @@
     "defaultUpdated": "已更新 {{name}} 的登入預設組織。",
     "sessionPending": "正在確認登入狀態，請稍後再操作。",
     "adminRequired": "只有組織管理員可以新增智能體。",
-    "noPeople": "此組織還沒有成員。"
+    "noPeople": "此組織還沒有成員。",
+    "timeZone": "組織時區",
+    "timeZoneHint": "工時記錄按此時區計日。已記錄的工時保持原日期。",
+    "timeZoneAdminOnly": "管理員可以更改。"
   },
   "pwa": {
     "description": "人與代理協作的任務和日曆。",

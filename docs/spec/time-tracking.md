@@ -18,7 +18,8 @@ hourly rates within one workspace.
   up to 2,000 characters. Me shall list their entries and let them edit or
   delete their own. An archived task's time stays visible in Me.
 - TTIM-1.2 The entry date shall default to today in the workspace's time
-  zone. UTC is the default workspace zone. Dates are stored as civil dates.
+  zone, which an admin sets (workspaces.md WS-TZ); a new organization starts
+  in its creator's zone. Dates are stored as civil dates.
 - TTIM-1.3 The time API shall use the person's workspace member ID. A
   workspace admin may filter to another person or read the entire workspace.
   All entry writes shall require the same member ID as the entry owner.

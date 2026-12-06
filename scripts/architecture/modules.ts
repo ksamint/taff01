@@ -340,7 +340,7 @@ export const MODULES: ModuleMap[] = [
     id: "orgs",
     title: "Organizations and members",
     summary:
-      "Create, archive and restore an organization; invite people; set roles; the login default.",
+      "Create, archive and restore an organization; its time zone; invite people; set roles; the login default.",
     tables: ["workspaces", "members", "workspace_invites"],
     core: [
       "workspace-lifecycle.ts",
@@ -350,6 +350,7 @@ export const MODULES: ModuleMap[] = [
     ],
     routes: [
       /^\/api\/workspaces/,
+      /^\/api\/organization-settings(\/|$)/,
       /^\/api\/members/,
       /^\/api\/workspace-invites/,
       /^\/api\/admin/,
