@@ -93,6 +93,9 @@ is implemented for v0.2.26, not yet deployed.
 - CN-9.1 When the day calendar opens, carried-over events shall stay in the
   sticky date band above the time grid and the 08:00 label shall be visible
   below that band on phone and desktop. Existing calendar gestures and the schedule editor shall remain available.
+- CN-9.2 An event shorter than 45 minutes shall show its title and time on
+  one line, so an event that follows it never covers its time, although the
+  44px touch target is taller than the event.
 
 ### Standalone phone review (CN-10)
 
@@ -178,7 +181,7 @@ is implemented for v0.2.26, not yet deployed.
 | CN-6 | `e2e/me.spec.ts`, settings links and workspace roles |
 | CN-7 | `e2e/agent-creation.spec.ts`, guest disclosure and profile request counts in en, zh-CN, and zh-HK |
 | CN-8 | `e2e/cold-reads.spec.ts`, cold route reads in three locales |
-| CN-9 | `e2e/calendar.spec.ts`, overnight events and native target size in three locales |
+| CN-9 | `e2e/calendar.spec.ts`, overnight events, short events before a following event and native target size in three locales |
 | CN-10 | e2e/agent-review.spec.ts standalone 390×844 gutters, overflow and desktop grid in all three locales |
 | CN-11 | `e2e/today.spec.ts` in en, zh-CN, and zh-HK, and `apps/web/src/lib/today.test.ts` |
 | CN-12 | e2e/task-detail.spec.ts, e2e/task-contacts.spec.ts and e2e/calendar.spec.ts in all three locales |

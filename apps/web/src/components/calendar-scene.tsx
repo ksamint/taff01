@@ -52,6 +52,8 @@ import { TaskRow } from "./task-row";
 import { Button } from "./ui/button";
 
 const DESKTOP = "(min-width: 1024px)";
+/** Below this length an event is shorter than its 44px touch target. */
+const SHORT_EVENT_MS = 45 * 60_000;
 const subscribeDesktop = (listener: () => void) => {
   const media = window.matchMedia(DESKTOP);
   media.addEventListener("change", listener);
@@ -265,6 +267,12 @@ export function CalendarScene() {
           additionalClasses: [
             `taff-event-${item.task.status}`,
             ...(item.isAgent ? ["taff-agent-event"] : []),
+            // The 44px touch minimum outgrows events under 45 minutes, so a
+            // following event would cover their second line.
+            ...(Date.parse(item.endAt) - Date.parse(item.startAt) <
+            SHORT_EVENT_MS
+              ? ["taff-event-short"]
+              : []),
           ],
         },
       })),

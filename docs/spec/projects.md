@@ -99,6 +99,8 @@ Status: introduced in v0.2.24 (`ff411c6`) and retained in deployed v0.2.25 (`e5a
 - PR-DB.4 Dashboards are closed to agents: an agent already has each
   per-project read. The Rust API serves `/api/dashboards` (Caddy routes it to
   api-rs); writes are audited. The screen is its own lazy route.
+- PR-DB.5 In Chinese a dashboard is 数据面板 (zh-CN) or 數據面板 (zh-HK), so it
+  never shares a name with 看板, the project Board view.
 
 ## Out of scope in v1
 

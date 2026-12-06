@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In Chinese, Dashboards is now 数据面板 (數據面板 in Hong Kong). It no longer shares the name 看板 with a project's Board view.
+- In the calendar, an event shorter than 45 minutes shows its title and time on one line, so the event after it no longer covers its time.
 - Tooling only, nothing changes in the app: `pnpm check` runs the whole local gate in one command, binds the result to the tree and writes the table for pull requests. The repository now follows the tda01 Start baseline (version 1): a pull request template, a deploy runbook, a deploy report per attempt and a stop list in `AGENTS.md`.
 - Tooling only, nothing changes in the app: the repository now carries an architecture model in LikeC4 (`architecture/`, ADR 0033). `pnpm arch:map` builds the OMV map from `architecture/omv.json`: pick any object as the centre and ask one of eight questions (structure, responsibility, authority, flow, time, resource, dependency, value and proof); `pnpm arch:view` opens the detailed diagrams; `pnpm arch:gen` rebuilds the module map from the code, and the unit tests fail when a table, route, MCP tool, core file or page belongs to no module.
 - Tooling only: the function map is now the `func-map` skill (`.claude/skills/func-map/`), a reusable catalog of 86 project-management functions plus a per-product assessment, with groups that fold open on the page.

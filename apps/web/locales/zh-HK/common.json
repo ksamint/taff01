@@ -82,7 +82,7 @@
     "me": "我的",
     "fold": "收起側欄",
     "unfold": "展開側欄",
-    "dashboards": "看板"
+    "dashboards": "數據面板"
   },
   "agentsAtWork": "智能體工作中",
   "agentsIdle": "目前沒有智能體在工作。",
@@ -1792,13 +1792,13 @@
     }
   },
   "dashboards": {
-    "title": "看板",
-    "new": "新建看板",
-    "empty": "暫無看板。看板會並排顯示所選項目。",
+    "title": "數據面板",
+    "new": "新建數據面板",
+    "empty": "暫無數據面板。數據面板會並排顯示所選項目。",
     "shared": "已共享",
     "edit": "編輯",
     "delete": "刪除",
-    "save": "儲存看板",
+    "save": "儲存數據面板",
     "cancel": "取消",
     "name": "名稱",
     "shareHint": "與此組織的所有人共享",

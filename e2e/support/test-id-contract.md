@@ -1101,7 +1101,7 @@ read (`data-event-id`, `data-date`).
 | `.sx__month-grid-event[data-event-id=…]` | 2 | calendar.spec.ts, ui-v2.spec.ts |
 | `.sx__month-grid-wrapper` | 2 | calendar-accessibility.spec.ts, support/calendar.ts |
 | `.sx__time-grid-day` | 5 | calendar.spec.ts, support/calendar.ts |
-| `.sx__time-grid-event` | 21 | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts, ui-v2.spec.ts |
+| `.sx__time-grid-event` | 23 | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts, ui-v2.spec.ts |
 | `.sx__time-grid-event-resize-handle` | 5 | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
 | `.sx__time-grid-event[data-event-id=…]` | 9 | calendar.spec.ts, ui-v2.spec.ts |
 | `.sx__view-container` | 6 | calendar.spec.ts, live/release/checklist.spec.ts |
@@ -1122,6 +1122,7 @@ read (`data-event-id`, `data-date`).
 | `.agent-profile-parity.is-embedded` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
 | `.calendar-engine-month-grid` | 1 | ui-v2.spec.ts |
 | `.calendar-engine-week` | 1 | ui-v2.spec.ts |
+| `.calendar-event-time` | 1 | calendar.spec.ts |
 | `.calendar-list-item` | 5 | calendar.spec.ts, persistence.spec.ts |
 | `.history-list > li` | 1 | agent-review.spec.ts |
 | `.invite-banner a[href="/orgs"]` | 1 | live/live.ts |
