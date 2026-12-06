@@ -15,6 +15,7 @@
 - Audit mode's data comes from a separate Rust module and costs other people nothing.
 - Agents can carry memory across work: people suggest notes on an agent's page, its supervisor or an admin approves them, and the agent reads only approved notes.
 - Dashboards show chosen projects side by side: tasks by status, risk and forecast, actual against budget and the next milestone, each read with the viewer's own access.
+- Organizations can have teams: an admin names a team, adds its members and an optional lead, and puts projects in it. Agents read the teams of their organization through the new `teams.list` tool; the catalog now has 44 tools.
 
 ## v0.2.33 — Scoped agent reads and phased Gantt exports
 
