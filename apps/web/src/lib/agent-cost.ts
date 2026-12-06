@@ -1,6 +1,7 @@
 import { agentCostSchema } from "@taff/schemas";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "./api";
+import { formatMoney } from "./money";
 
 export function useAgentCost(
   scope: "tasks" | "projects",
@@ -22,10 +23,8 @@ export function useAgentCost(
 }
 
 export function formatAgentCost(costMicros: number, locale: string) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "USD",
+  return formatMoney(costMicros / 1_000_000, locale, "USD", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 6,
-  }).format(costMicros / 1_000_000);
+  });
 }

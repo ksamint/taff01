@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- US dollar amounts read US$ in every language (agent costs, rates, budgets, dashboards, the brief and run digests), so they no longer look like HK$ or another dollar beside them. English showed a bare $ before.
+- On phones, AI Brief opens with focus on the sheet itself instead of its close button, so no focus ring shows on close after a tap or a direct visit. Tab still reaches close first.
+- Sample data: a newly seeded sample organization starts in the seed's time zone, the zone its sample due dates use. A later seed never changes a zone an admin chose.
 - An organization admin sets the organization's time zone on Organizations; members see it. Time entries are dated in that zone, so work logged early in the morning in Hong Kong is no longer filed under the day before. A new organization starts in its creator's time zone; existing organizations stay on UTC until an admin changes it, and entries already logged keep their day.
 - Deployment only: Caddy reaches the API and the Rust API through the private names `taff-api` and `taff-api-rs`, as it already reaches the web app, so a neighbouring service named `api` or `api-rs` on the shared edge network can never receive Taff requests.
 - In Chinese, Dashboards is now 数据面板 (數據面板 in Hong Kong). It no longer shares the name 看板 with a project's Board view.

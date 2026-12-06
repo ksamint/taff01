@@ -60,6 +60,7 @@ import {
   prototypeTasks,
 } from "@taff/schemas/prototype-data";
 import { eq, sql } from "drizzle-orm";
+import { organizationTimeZone } from "./actor-timezone";
 import { normalizeCalendarSchedule } from "./calendar-recurrence";
 import { createDigestSnapshot } from "./notifications";
 import { type Actor, can } from "./permissions";
@@ -168,6 +169,9 @@ export async function seedPrototype(
         name: org.name["zh-HK"],
         key: org.key.toUpperCase(),
         seedKey: org.seedKey,
+        // Seeded times use this zone; a new sample organization starts in it
+        // too (workspaces.md WS-TZ.2). A later seed never overwrites it.
+        timeZone: organizationTimeZone(options.timeZone),
       })
       .onConflictDoUpdate({
         target: workspaces.id,

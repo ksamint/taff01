@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { formatAgentCost, useAgentCost } from "../lib/agent-cost";
 import { errorKey, request } from "../lib/api";
 import { useCompanies } from "../lib/crm-queries";
+import { formatMoney } from "../lib/money";
 import { useManageProject } from "../lib/mutations/projects";
 import { useWorkspaceAccess } from "../lib/queries";
 import { timelineKey } from "../lib/timeline-queries";
@@ -81,9 +82,7 @@ export function ProjectFinancePanel({ project }: { project: Project }) {
   const currency = project.currency;
   const money = (amount: string) =>
     currency
-      ? new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-          Number(amount),
-        )
+      ? formatMoney(Number(amount), locale, currency)
       : new Intl.NumberFormat(locale).format(Number(amount));
   const day = (civil: string) =>
     new Intl.DateTimeFormat(locale, {

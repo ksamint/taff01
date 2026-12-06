@@ -47,6 +47,7 @@ import {
   useDecideSuggestion,
   usePendingSuggestions,
 } from "../lib/brief-queries";
+import { formatMoney } from "../lib/money";
 import { showToast } from "../lib/toast";
 import { useWorkspace } from "./app-shell";
 import { Button } from "./ui/button";
@@ -260,12 +261,10 @@ function BriefBody({
 }
 
 function money(locale: Locale, currency: string, amount: number) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
+  return formatMoney(amount, locale, currency, {
     notation: "compact",
     maximumFractionDigits: 2,
-  }).format(amount);
+  });
 }
 
 function FinanceCells({

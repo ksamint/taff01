@@ -3,6 +3,7 @@ import { calendarWallToInstant, type DailyDigest } from "@taff/schemas";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api";
+import { formatMoney } from "../lib/money";
 import { useDailyDigest, useDailyDigests } from "../lib/notification-queries";
 import { useWorkspace } from "./app-shell";
 import { SettingsBackHeader } from "./settings-back-header";
@@ -185,11 +186,12 @@ export function DailyDigestView({ id }: { id: string }) {
                     </span>
                     <span>
                       {t("run.cost", {
-                        cost: new Intl.NumberFormat(locale, {
-                          style: "currency",
-                          currency: "USD",
-                          maximumFractionDigits: 6,
-                        }).format(item.costMicros / 1000000),
+                        cost: formatMoney(
+                          item.costMicros / 1000000,
+                          locale,
+                          "USD",
+                          { maximumFractionDigits: 6 },
+                        ),
                       })}
                     </span>
                     {item.lastEventAt && (

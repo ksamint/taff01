@@ -49,6 +49,9 @@ function BriefOverlay({ onClose }: { onClose: () => void }) {
     const previous = document.activeElement;
     const dialog = ref.current;
     dialog?.showModal();
+    // Start on the sheet itself, not its close button: a tap or a direct
+    // visit then shows no focus ring, and Tab still reaches close first.
+    dialog?.focus({ preventScroll: true });
     return () => {
       dialog?.close();
       // The opener lives on 我的, which remounts after the route changes.
@@ -88,6 +91,7 @@ function BriefOverlay({ onClose }: { onClose: () => void }) {
     <dialog
       ref={ref}
       className="brief-overlay"
+      tabIndex={-1}
       aria-label={t("brief.title")}
       data-testid="brief-overlay"
       onCancel={(event) => {

@@ -36,6 +36,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api";
 import { isLocale } from "../lib/i18n";
+import { formatMoney } from "../lib/money";
 import {
   type PlanEnd,
   shiftsChildren,
@@ -1415,10 +1416,7 @@ function FinanceSummary({
 }) {
   const money = (amount: string) =>
     finance.currency
-      ? new Intl.NumberFormat(locale, {
-          style: "currency",
-          currency: finance.currency,
-        }).format(Number(amount))
+      ? formatMoney(Number(amount), locale, finance.currency)
       : new Intl.NumberFormat(locale).format(Number(amount));
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   return (
