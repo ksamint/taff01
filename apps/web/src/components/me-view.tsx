@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api";
 import { useBrief } from "../lib/brief-queries";
+import { htmlLang } from "../lib/i18n";
 import { needsYouCount } from "../lib/needs-you";
 import { useNotificationPreferences } from "../lib/notification-preferences";
 import { useInbox, useMembers, useRuns, useTasks } from "../lib/queries";
@@ -419,7 +420,7 @@ export function MeSettingsLinks({ desktop = false }: { desktop?: boolean }) {
 function MePhone() {
   const { workspace, signOut, signOutPending } = useWorkspace();
   const { t } = useTranslation();
-  const { numbers } = useLocaleFormat();
+  const { locale, numbers } = useLocaleFormat();
   const inbox = useInbox(workspace.id);
   const needsYou = needsYouCount(inbox.data);
   const teamSummary = useTeamSummary();
@@ -429,7 +430,7 @@ function MePhone() {
   const [sheet, setSheet] = useState<"organization" | "advanced" | null>(null);
   const appearance = theme === "system" ? undefined : theme;
   return (
-    <section className="me-view">
+    <section className="me-view" lang={htmlLang(locale)}>
       <h1 className="me-title">{t("me.title")}</h1>
       <MeProfile />
       <div className="me-rows">

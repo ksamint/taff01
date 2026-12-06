@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api";
+import { htmlLang } from "../lib/i18n";
 import { useWorkspaceAccess } from "../lib/m5-queries";
 import {
   useChangeMemberRole,
@@ -74,7 +75,7 @@ const ROLES = ["admin", "member", "guest"] as const;
 export function MeDesktop() {
   const { workspace } = useWorkspace();
   const { t } = useTranslation();
-  const { numbers } = useLocaleFormat();
+  const { locale, numbers } = useLocaleFormat();
   const params = useSearchParams();
   const requested = params.get("tab");
   // Settings links such as /me#preferences-heading land on the settings tab.
@@ -113,7 +114,7 @@ export function MeDesktop() {
     select(next, true);
   };
   return (
-    <section className="me-desk">
+    <section className="me-desk" lang={htmlLang(locale)}>
       <header className="me-desk-header">
         <h1>{t("me.title")}</h1>
         <div

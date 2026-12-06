@@ -126,7 +126,8 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   capped at 70,716 bytes by `pnpm perf:budget`.
 - TT-8.2 In the signed-in cold-phone fixture, Me shall transfer no more font
   bytes than Today. Me uses Manrope and the common CJK subset in Chinese,
-  with platform fallback for glyphs outside that subset.
+  with platform fallback for glyphs outside that subset. Me applies this font
+  rule using the locale of its rendered content during hydration.
 
 ### Shared wire schemas (TT-10)
 
