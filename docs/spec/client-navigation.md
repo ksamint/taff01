@@ -74,6 +74,10 @@ is implemented for v0.2.26, not yet deployed.
 - CN-6.2 Me shall provide direct settings links for Organizations, MCP,
   notifications, digest history and shareholder summaries. Workspace admins
   shall also have direct links to access, audit and summary administration.
+- CN-6.3 On phones, AI Brief shall open as a modal sheet that takes focus
+  itself, so neither a tap nor a direct visit shows a focus ring on its close
+  button; Tab shall reach the close button first, and Escape or close shall
+  return focus to the Me row that opened it.
 
 ### Organization agent rows (CN-7)
 
@@ -178,7 +182,7 @@ is implemented for v0.2.26, not yet deployed.
 | CN-3.6 | `e2e/project-graph-view.spec.ts` in three locales, guest denied and member allowed on phone and desktop |
 | CN-4 | `e2e/board-access.spec.ts` in en, zh-CN and zh-HK, and the existing board drag and menu cases in `e2e/planning.spec.ts` |
 | CN-5 | `e2e/settings-header.spec.ts` in en, zh-CN, and zh-HK; `e2e/mcp-oauth.spec.ts` |
-| CN-6 | `e2e/me.spec.ts`, settings links and workspace roles |
+| CN-6 | `e2e/me.spec.ts`, settings links and workspace roles; `e2e/brief.spec.ts` (CN-6.3 sheet focus) |
 | CN-7 | `e2e/agent-creation.spec.ts`, guest disclosure and profile request counts in en, zh-CN, and zh-HK |
 | CN-8 | `e2e/cold-reads.spec.ts`, cold route reads in three locales |
 | CN-9 | `e2e/calendar.spec.ts`, overnight events, short events before a following event and native target size in three locales |

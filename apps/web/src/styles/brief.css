@@ -515,6 +515,10 @@
   animation: brief-push-in 300ms
     var(--ease-standard, cubic-bezier(0.16, 1, 0.3, 1));
 }
+/* The sheet takes focus when it opens (brief-route.tsx); it is not a control. */
+.brief-overlay:focus {
+  outline: none;
+}
 .brief-overlay::backdrop {
   background: var(--scrim);
 }

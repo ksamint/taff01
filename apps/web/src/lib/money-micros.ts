@@ -1,5 +1,7 @@
 /// <reference lib="es2023.intl" />
 
+import { formatMoney } from "./money";
+
 export function decimalToMicros(amount: string) {
   // Assemble the integer from decimal digits before converting it to a number.
   const digits = /^(\d+)(?:\.(\d{1,6}))?$/.exec(amount);
@@ -21,9 +23,7 @@ export function formatMoneyMicros(
   currency: string,
   locale: string,
 ) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
+  return formatMoney(microsToDecimal(micros), locale, currency, {
     maximumFractionDigits: 6,
-  }).format(microsToDecimal(micros));
+  });
 }

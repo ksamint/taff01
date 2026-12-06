@@ -5,6 +5,7 @@ import {
   taskSchema,
 } from "../packages/schemas/src/index";
 import { messages, type TestLocale } from "./support/messages";
+import { usd } from "./support/money";
 
 test.use({ serviceWorkers: "block" });
 
@@ -134,13 +135,9 @@ test("logs workspace-local time and manages entries and rates from Me", async ({
     page.getByRole("heading", { name: m.timeTracking.title, level: 1 }),
   ).toBeVisible();
   await expect(page.getByText(note, { exact: true })).toBeVisible();
-  const format = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 6,
-  });
+  const money = usd(locale, { maximumFractionDigits: 6 });
   const rate = page.getByRole("region", { name: m.timeTracking.ownRate });
-  await expect(rate).toContainText(format.format(8.5));
+  await expect(rate).toContainText(money(8.5));
 
   await page.getByRole("button", { name: m.timeTracking.edit }).click();
   const edit = page.getByRole("dialog", { name: m.timeTracking.edit });
@@ -166,5 +163,5 @@ test("logs workspace-local time and manages entries and rates from Me", async ({
   await set.getByLabel(m.timeTracking.amount).fill("45.125");
   await set.getByLabel(m.timeTracking.currency).fill("USD");
   await set.getByRole("button", { name: m.planning.save }).click();
-  await expect(rate).toContainText(format.format(45.125));
+  await expect(rate).toContainText(money(45.125));
 });

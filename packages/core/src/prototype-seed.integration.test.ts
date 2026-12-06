@@ -8,6 +8,7 @@ import {
   taskCalendar,
   tasks,
   user,
+  workspaces,
 } from "@taff/db";
 import {
   type ChangeEvent,
@@ -565,5 +566,37 @@ describe.skipIf(!url)("real prototype seed PostgreSQL", () => {
       beforeChanges,
     );
     expect(prototypeTasks.filter((task) => task.org === "nw")).toHaveLength(12);
+  }, 30000);
+  it("never overwrites an organization time zone an admin chose (WS-TZ.2)", async () => {
+    const people = await connection.db
+      .select()
+      .from(user)
+      .where(
+        inArray(
+          user.email,
+          prototypePeople.map((person) => person.email),
+        ),
+      );
+    await expect(
+      connection.db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select set_config('taff.actor_id',${alexId},true)`,
+        );
+        await tx
+          .update(workspaces)
+          .set({ timeZone: "Europe/London" })
+          .where(eq(workspaces.id, w));
+        await seedPrototype(tx, people, {
+          seedDate: "2026-10-08",
+          timeZone: "Asia/Hong_Kong",
+        });
+        const [row] = await tx
+          .select({ timeZone: workspaces.timeZone })
+          .from(workspaces)
+          .where(eq(workspaces.id, w));
+        expect(row?.timeZone).toBe("Europe/London");
+        throw new Error("fixture rollback probe");
+      }),
+    ).rejects.toThrow("fixture rollback probe");
   }, 30000);
 });

@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (549 distinct, 2466 uses)
+## Test ids (549 distinct, 2467 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -141,7 +141,7 @@ several do). “Also rendered by” lists the other files.
 | `ask-try-load` | 1 |  | completion.spec.ts |
 | `brief-action` | 7 |  | brief.spec.ts, live/brief.spec.ts |
 | `brief-action-open` | 8 |  | brief.spec.ts, live/brief.spec.ts |
-| `brief-close` | 4 |  | brief.spec.ts, live/brief.spec.ts |
+| `brief-close` | 5 |  | brief.spec.ts, live/brief.spec.ts |
 | `brief-greeting` | 4 |  | brief.spec.ts, live/brief.spec.ts |
 | `brief-portfolio` | 1 |  | project-profile.spec.ts |
 | `brief-proposal-apply` | 5 |  | brief.spec.ts, live/brief.spec.ts |

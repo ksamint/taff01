@@ -181,6 +181,10 @@ test("phone brief overlay matches the API, answers by rules and restores focus",
   // A direct visit renders the overlay over 我的; the close button returns.
   await page.goto("/brief");
   await expect(overlay).toBeVisible();
+  // The sheet, not its close button, takes focus; Tab reaches close first.
+  await expect(overlay).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("brief-close")).toBeFocused();
   await page.getByTestId("brief-close").click();
   await expect(page).toHaveURL(/\/me$/);
   await expect(page.getByTestId("me-brief")).toBeVisible();

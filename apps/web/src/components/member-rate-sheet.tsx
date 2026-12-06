@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey, request } from "../lib/api";
+import { formatMoney } from "../lib/money";
 import { decimalToMicros } from "../lib/money-micros";
 import { useMembers } from "../lib/queries";
 import { memberRatesFamily, useMemberRates } from "../lib/time-queries";
@@ -15,11 +16,14 @@ import { Label } from "./ui/label";
 import { SheetDialog } from "./ui/sheet-dialog";
 
 export function formatHourlyRate(rate: MemberRate, locale: string) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: rate.currency,
-    maximumFractionDigits: 6,
-  }).format(rate.rateMicrosPerHour / 1_000_000);
+  return formatMoney(
+    rate.rateMicrosPerHour / 1_000_000,
+    locale,
+    rate.currency,
+    {
+      maximumFractionDigits: 6,
+    },
+  );
 }
 
 export function MemberRateSheet({

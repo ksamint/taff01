@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { meSchema, projectSchema } from "../packages/schemas/src/index";
 import { messages, type TestLocale } from "./support/messages";
+import { usd } from "./support/money";
 
 test.use({ serviceWorkers: "block" });
 
@@ -83,11 +84,7 @@ test("explains margin conflicts and shows signed and currency-free amounts", asy
   mode = "signed";
   await margin.getByRole("button", { name: m.retry }).click();
   await expect(margin).toHaveText(
-    new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 6,
-    }).format(-0.000001),
+    usd(locale, { maximumFractionDigits: 6 })(-0.000001),
   );
 
   mode = "zero";

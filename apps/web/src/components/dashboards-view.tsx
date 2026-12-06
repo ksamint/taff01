@@ -19,6 +19,7 @@ import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey, request } from "../lib/api";
 import { useProjects } from "../lib/m5-queries";
+import { formatMoney } from "../lib/money";
 import { currentSession } from "../lib/session-cache";
 import { useWorkspace } from "./app-shell";
 import { Button } from "./ui/button";
@@ -287,9 +288,7 @@ function DashboardEditor({
 }
 
 function money(micros: number, currency: string, locale: string) {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    micros / 1_000_000,
-  );
+  return formatMoney(micros / 1_000_000, locale, currency);
 }
 
 function DashboardBody({ dashboard }: { dashboard: Dashboard }) {
