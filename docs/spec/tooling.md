@@ -170,6 +170,9 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
 - TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
   api-rs, or a route only the Rust API declares, is missing from that list, or
   when the list names a path Caddy does not send to api-rs.
+- TT-12.3 Caddy shall use the Taff web service's `taff-web` alias on the
+  project network so services named `web` on shared ingress networks cannot
+  receive Taff page requests.
 
 ## Non-functional
 

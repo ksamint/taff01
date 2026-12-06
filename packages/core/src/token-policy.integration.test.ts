@@ -240,7 +240,8 @@ describe.skipIf(!url)("organization token access matrix", () => {
       c!.db
         .select()
         .from(agentTokenWorkspaces)
-        .where(eq(agentTokenWorkspaces.tokenId, issued.id));
+        .where(eq(agentTokenWorkspaces.tokenId, issued.id))
+        .orderBy(agentTokenWorkspaces.id);
     const revokedGrant = (await rows()).find((g) => g.workspaceId === revoked)!;
     await core!.setAgentTokenWorkspace(owner, issued.id, {
       workspaceId: revoked,

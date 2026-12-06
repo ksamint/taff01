@@ -3210,7 +3210,7 @@
     "type": "requirement",
     "title": "TT-12 Rust routes in the local stack",
     "attrs": {
-     "statements": 2
+     "statements": 3
     }
    },
    {
