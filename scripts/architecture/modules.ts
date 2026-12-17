@@ -363,8 +363,14 @@ export const MODULES: ModuleMap[] = [
     id: "structure",
     title: "Work structure",
     summary:
-      "Teams; planned collections, goals, organization groups, further projects, fields and templates.",
-    tables: ["teams", "team_members", "project_teams"],
+      "Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.",
+    tables: [
+      "teams",
+      "team_members",
+      "project_teams",
+      "collections",
+      "collection_projects",
+    ],
     core: [],
     routes: [
       /^\/api\/teams(\/|$)/,
@@ -377,9 +383,9 @@ export const MODULES: ModuleMap[] = [
       // Planned, plan 0006 G4.
       /^\/api\/funding(\/|$)/,
     ],
-    tools: [/^teams\./],
-    pages: [/^\/orgs\/teams$/],
-    components: ["teams-view.tsx"],
+    tools: [/^teams\./, /^collections\./],
+    pages: [/^\/orgs\/teams$/, /^\/orgs\/collections$/],
+    components: ["teams-view.tsx", "collections-view.tsx"],
   },
   {
     id: "workflow",

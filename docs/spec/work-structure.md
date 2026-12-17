@@ -1,6 +1,6 @@
 # Spec: Work structure
 
-Status: plan 0005. Teams (WS-3) shipped with W1; the rest is planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. Teams (WS-3) shipped with W1 and collections (WS-4) with W2; the rest is planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -58,19 +58,43 @@ transaction. No action was added to the shared permission list.
 
 ### Collections (WS-4)
 
-- WS-4.1 (W2) Admins shall create a collection and choose its lead with
-  `collection:manage`. Admins and its current human lead may edit it and
-  change its parent or project links with that action. Nesting shall allow
-  at most three levels and reject cycles, foreign parents and foreign projects.
-- WS-4.2 (W2) `collection:read` shall show a collection to readers of its
-  linked projects and to its managers. Rows, counts and risk and progress
-  roll-ups shall be computed from readable projects only, counting each project
-  once across descendants. A scoped agent sees the same filtered projection.
+Shipped in plan 0005 W2 (migration 0053). `collection:read` is the Rust
+`workspace:read` action for anyone but a guest, as for teams. `collection:manage`
+is `workspace:manage` (a human admin) or the collection's current lead while
+the lead is a person who is not a guest; both are rechecked against the current
+role in every transaction. No action was added to the shared permission list.
+
+- WS-4.1 (W2) A human admin shall create a collection, of kind initiative or
+  portfolio, at the top or inside an active collection, and choose its lead: a
+  person of the organization who is not a guest, or none. Admins and the
+  current lead may rename it, change its kind, move it and link or unlink
+  projects; only an admin changes the lead, archives or restores. A move
+  needs the right to manage the new parent too. Nesting allows at most three
+  levels and rejects cycles, archived or foreign parents and archived or
+  foreign projects. Names are trimmed and 1–80 characters. An edit carries the
+  collection's `version`; a stale version is a conflict. Archiving is refused
+  while an active collection is inside it; an archived collection takes no
+  links and is hidden from the list.
+- WS-4.2 (W2) A non-guest member or admin, and an agent with `tasks:read`
+  through `collections.list`, shall see the organization's active
+  collections with kind, parent, lead, directly linked projects that are not
+  archived and a roll-up over the collection and its active descendants,
+  counting each project once: projects, tasks that are not archived, tasks
+  done, tasks overdue (not done, due time passed) and projects by the health
+  of their latest update (on track, at risk, off track, without an update). A
+  guest shall have no collection directory: the list is forbidden and one
+  collection is not found. A project may belong to several collections. A
+  collection grants no project or task authority.
 - WS-4.3 (W2) Store `collections(id, workspace_id, kind, name, parent_id,
-  lead_member_id, version, archived_at)` and `collection_projects(workspace_id,
-  collection_id, project_id)`. Kind is initiative or portfolio. Use
-  `GET/POST /api/collections`, `GET/PATCH /api/collections/{id}` and
-  `PUT/DELETE /api/collections/{id}/projects/{project_id}`.
+  lead_member_id, version, archived_at)` and `collection_projects(id,
+  workspace_id, collection_id, project_id)`, each audited. A lead who leaves
+  the organization is cleared by the database. Use `GET/POST
+  /api/collections`, `GET/PATCH /api/collections/{id}` and `PUT/DELETE
+  /api/collections/{id}/projects/{project_id}` (Caddy routes them to api-rs).
+- WS-4.4 (W2) The screen is `/orgs/collections`, its own lazy route opened
+  from the Organizations page for anyone but a guest. It shows the collections
+  as a tree with each one's kind, progress and projects at risk, and follows
+  changes through the realtime family `collections`.
 
 ### Goals (WS-5)
 
@@ -168,7 +192,7 @@ transaction. No action was added to the shared permission list.
 
 ## Acceptance
 
-| Requirement | Planned evidence |
+| Requirement | Evidence (planned where the file does not exist yet) |
 | --- | --- |
 | WS-3 | `backend/crates/taff-api/tests/teams.rs`, `e2e/teams.spec.ts` |
 | WS-4 | `backend/crates/taff-api/tests/collections.rs`, `e2e/collections.spec.ts` |
@@ -189,4 +213,5 @@ None.
 - [Agent access](agent-access.md)
 - [Wave A design](../agent-goal-plan-0005-wave-a-architecture.md)
 - [AU4 milestone](../milestones/204-plan-0005-au4.md)
+- [W2 milestone](../milestones/218-plan-0005-w2-collections.md)
 - [Changelog](../../CHANGELOG.md)

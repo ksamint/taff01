@@ -1,5 +1,6 @@
 import { optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
+import { collectionListSchema } from "./collection";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
@@ -51,6 +52,13 @@ export const mcpRustReads = {
       "List the notes a person approved for the calling agent, newest first. Proposals are never returned. Requires tasks:read.",
     args: strictObject({ workspaceId: optional(idSchema) }),
     result: agentMemoryListSchema,
+  },
+  "collections.list": {
+    title: "Read the organization's collections",
+    description:
+      "List the active collections (initiatives and portfolios) of the agent's organization with kind, parent, lead, linked projects that are not archived and a roll-up over the collection and its active descendants: projects, tasks, done, overdue and project health. A collection grants no access. Requires tasks:read.",
+    args: strictObject({ workspaceId: optional(idSchema) }),
+    result: collectionListSchema,
   },
   "teams.list": {
     title: "Read the organization's teams",

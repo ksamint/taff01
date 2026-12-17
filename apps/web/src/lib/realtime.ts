@@ -31,6 +31,8 @@ const FAMILIES = [
   "dashboard-data",
   // Teams (plan 0005 W1): ["teams", workspaceId].
   "teams",
+  // Collections (plan 0005 W2): ["collections", workspaceId]; roll-ups follow tasks.
+  "collections",
   "projects",
   "search",
   "invites",

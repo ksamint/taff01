@@ -110,7 +110,7 @@ with a path list, so a function adds one path.
 | ID | Catalog id | Task | Tables | Who |
 | --- | --- | --- | --- | --- |
 | W1 | `teams-inside-organization-settings` | Teams with members; a project may belong to a team. Done in milestone 214. | `teams`, `team_members`, `project_teams` | Admins edit; members read |
-| W2 | `initiatives-efforts-advance-goals`, `portfolios-projects-managed-reported` | Collections of projects, kind initiative or portfolio, nesting to three levels, with a roll-up of progress and risk | `collections`, `collection_projects` | Admins and the collection lead edit; project readers read |
+| W2 | `initiatives-efforts-advance-goals`, `portfolios-projects-managed-reported` | Collections of projects, kind initiative or portfolio, nesting to three levels, with a roll-up of progress and risk. Done in milestone 218. | `collections`, `collection_projects` | Admins and the collection lead edit; project readers read |
 | W3 | `goals-measure-target` | Goals with a unit, start, target and current value, linked to collections and projects | `goals`, `goal_links`, `goal_updates` | The goal owner updates; members read |
 | W4 | `level-above-organization` | A named group of organizations for roll-up reading | `org_groups`, `org_group_workspaces` | System administrators edit; a person sees only their own organizations in it |
 | W5 | `task-several-projects` | A task shown in further projects. Its home project keeps authority and cost. | `task_projects` | Editors of both the task and the further project |

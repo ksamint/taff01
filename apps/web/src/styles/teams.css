@@ -90,3 +90,35 @@
   max-width: 100%;
   font: inherit;
 }
+
+/* Collections (plan 0005 W2) share the teams layout. */
+.collections-row {
+  min-width: 0;
+}
+.collections-risk {
+  color: var(--danger);
+  font-size: 12px;
+}
+.collections-rollup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.collections-rollup div {
+  padding: 8px 10px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+}
+.collections-rollup dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.collections-rollup dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.collections-rollup dd.collections-health {
+  font-size: 14px;
+  font-weight: 400;
+}

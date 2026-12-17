@@ -1,5 +1,6 @@
 mod agent_access;
 mod agent_memory;
+mod collections;
 mod costs;
 mod dashboards;
 mod mcp_calls;

@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (550 distinct, 2472 uses)
+## Test ids (566 distinct, 2508 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -180,6 +180,26 @@ several do). “Also rendered by” lists the other files.
 | `desktop-new-task` | 6 | projects-scene.tsx, today-view.tsx | live/release/checklist.spec.ts, release/checklist.spec.ts, scripts/ui/a11y-audit.mts, scripts/ui/app-shots.mts, support/tasks.ts, ui-v2.spec.ts |
 | `schedule-task-*` | 5 | crm/contact-links.tsx, crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
 
+### collections-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `collection-add-project` | 3 |  | collections.spec.ts |
+| `collection-add-project-save` | 2 |  | collections.spec.ts |
+| `collection-archive` | 2 |  | collections.spec.ts |
+| `collection-detail` | 2 |  | collections.spec.ts |
+| `collection-kind` | 1 |  | collections.spec.ts |
+| `collection-lead` | 3 |  | collections.spec.ts |
+| `collection-name` | 2 | summaries-admin.tsx | collections.spec.ts |
+| `collection-new` | 3 |  | collections.spec.ts |
+| `collection-parent` | 1 |  | collections.spec.ts |
+| `collection-projects` | 2 |  | collections.spec.ts |
+| `collection-rename` | 3 |  | collections.spec.ts |
+| `collection-rollup-projects` | 2 |  | collections.spec.ts |
+| `collection-row` | 5 |  | collections.spec.ts |
+| `collection-save` | 2 |  | collections.spec.ts |
+| `collections-empty` | 1 |  | collections.spec.ts |
+
 ### crm/companies-view.tsx
 
 | Test id | Uses | Also rendered by | Used in |
@@ -223,7 +243,7 @@ several do). “Also rendered by” lists the other files.
 | `team-supervisor-*` | 1 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx | agent-creation.spec.ts |
 | `token-confirm` | 8 | mcp-view.tsx | live/oauth-member.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, release/checklist.spec.ts |
 | `verify-email-confirm` | 3 | email-verification.tsx | planning.spec.ts |
-| `workspace-*` | 58 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, organization-time-zone.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, teams.spec.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
+| `workspace-*` | 59 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, collections.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, organization-time-zone.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, teams.spec.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
 
 ### crm/contact-role-row.tsx
 
@@ -497,6 +517,7 @@ several do). “Also rendered by” lists the other files.
 | `oauth-return-consent` | 1 |  | completion.spec.ts |
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
+| `open-collections` | 1 |  | collections.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
 | `open-teams` | 1 |  | teams.spec.ts |
 | `open-workspace-administration` | 1 |  | workspace-lifecycle.spec.ts |

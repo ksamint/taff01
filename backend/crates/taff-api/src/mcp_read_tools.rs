@@ -289,6 +289,16 @@ async fn handle_call(
                     state.db.agent_own_memories(&agent).await.and_then(|notes| {
                         serde_json::to_value(notes).map_err(|error| CoreError::Other(error.into()))
                     })
+                } else if tool.name == "collections.list" {
+                    // Plan 0005 W2: the collections of the agent's organization with roll-ups.
+                    state
+                        .db
+                        .agent_collections(&agent)
+                        .await
+                        .and_then(|collections| {
+                            serde_json::to_value(collections)
+                                .map_err(|error| CoreError::Other(error.into()))
+                        })
                 } else if tool.name == "teams.list" {
                     // Plan 0005 W1: the teams of the agent's organization; no id to pass.
                     state.db.agent_teams(&agent).await.and_then(|teams| {

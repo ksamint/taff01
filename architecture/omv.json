@@ -448,7 +448,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 17,
+     "dependents": 18,
      "stored": [
       "workspaces",
       "workspace_invites"
@@ -507,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 9,
+     "dependents": 10,
      "stored": [
       "projects"
      ]
@@ -571,13 +571,15 @@
     "id": "concept:collection",
     "type": "concept",
     "title": "Collection of projects (initiative or portfolio)",
-    "summary": "A nested collection of projects with progress and risk roll-ups.",
+    "summary": "A collection of projects nested at most three levels, with progress and risk roll-ups. It hides nothing and grants nothing.",
     "attrs": {
      "tier": 2,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0005",
-     "task": "W2"
+     "stored": [
+      "collections",
+      "collection_projects"
+     ]
     }
    },
    {
@@ -1742,7 +1744,7 @@
     "id": "module:structure",
     "type": "module",
     "title": "Work structure",
-    "summary": "Teams; planned collections, goals, organization groups, further projects, fields and templates.",
+    "summary": "Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.",
     "attrs": {
      "lane": "Work"
     }
@@ -2426,7 +2428,7 @@
     "type": "requirement",
     "title": "WS-4 Collections",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {
@@ -5962,6 +5964,16 @@
     }
    },
    {
+    "id": "table:collection_projects",
+    "type": "table",
+    "title": "collection_projects"
+   },
+   {
+    "id": "table:collections",
+    "type": "table",
+    "title": "collections"
+   },
+   {
     "id": "table:project_teams",
     "type": "table",
     "title": "project_teams"
@@ -5975,6 +5987,54 @@
     "id": "table:teams",
     "type": "table",
     "title": "teams"
+   },
+   {
+    "id": "route:GET /api/collections",
+    "type": "route",
+    "title": "GET /api/collections",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/collections",
+    "type": "route",
+    "title": "POST /api/collections",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/collections/{id}",
+    "type": "route",
+    "title": "GET /api/collections/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/collections/{id}",
+    "type": "route",
+    "title": "PATCH /api/collections/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/collections/{id}/projects/{project_id}",
+    "type": "route",
+    "title": "DELETE /api/collections/{id}/projects/{project_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/collections/{id}/projects/{project_id}",
+    "type": "route",
+    "title": "PUT /api/collections/{id}/projects/{project_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
    },
    {
     "id": "route:GET /api/teams",
@@ -6041,11 +6101,27 @@
     }
    },
    {
+    "id": "tool:collections.list",
+    "type": "tool",
+    "title": "collections.list",
+    "attrs": {
+     "title": "Read the organization's collections"
+    }
+   },
+   {
     "id": "tool:teams.list",
     "type": "tool",
     "title": "teams.list",
     "attrs": {
      "title": "Read the organization's teams"
+    }
+   },
+   {
+    "id": "screen:/orgs/collections",
+    "type": "screen",
+    "title": "/orgs/collections",
+    "attrs": {
+     "file": "apps/web/app/orgs/collections/page.tsx"
     }
    },
    {
@@ -6062,6 +6138,14 @@
     "title": "teams-view.tsx",
     "attrs": {
      "file": "apps/web/src/components/teams-view.tsx"
+    }
+   },
+   {
+    "id": "screen:collections-view.tsx",
+    "type": "screen",
+    "title": "collections-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/collections-view.tsx"
     }
    },
    {
@@ -6814,6 +6898,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:collection",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:company",
     "to": "concept:organization",
     "type": "requires"
@@ -7014,6 +7103,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:collection",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
     "from": "concept:milestone",
     "to": "concept:project",
     "type": "requires"
@@ -7157,6 +7251,11 @@
     "from": "concept:collection",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:collection",
+    "to": "module:structure",
+    "type": "kept_by"
    },
    {
     "from": "concept:goal",
@@ -9087,12 +9186,22 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:collection",
+    "to": "requirement:WS-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
     "to": "requirement:WS-4",
     "type": "must_satisfy"
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-4",
     "type": "must_satisfy"
    },
@@ -9103,6 +9212,11 @@
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-5",
     "type": "must_satisfy"
    },
@@ -9113,6 +9227,11 @@
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-6",
     "type": "must_satisfy"
    },
@@ -9123,6 +9242,11 @@
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-7",
     "type": "must_satisfy"
    },
@@ -9133,6 +9257,11 @@
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-8",
     "type": "must_satisfy"
    },
@@ -9143,6 +9272,11 @@
    },
    {
     "from": "concept:team",
+    "to": "requirement:WS-9",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:collection",
     "to": "requirement:WS-9",
     "type": "must_satisfy"
    },
@@ -15651,6 +15785,16 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:collection_projects",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:collections",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:project_teams",
     "to": "module:structure",
     "type": "belongs_to"
@@ -15662,6 +15806,36 @@
    },
    {
     "from": "table:teams",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/collections",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/collections",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/collections/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/collections/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/collections/{id}/projects/{project_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/collections/{id}/projects/{project_id}",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -15706,7 +15880,17 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:collections.list",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:teams.list",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:/orgs/collections",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -15717,6 +15901,11 @@
    },
    {
     "from": "screen:teams-view.tsx",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:collections-view.tsx",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -17241,6 +17430,21 @@
     "type": "refers_to"
    },
    {
+    "from": "table:collection_projects",
+    "to": "table:collections",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:collection_projects",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:collections",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
     "from": "table:companies",
     "to": "table:workspaces",
     "type": "refers_to"
@@ -17743,6 +17947,16 @@
    {
     "from": "concept:task",
     "to": "table:tasks",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:collection",
+    "to": "table:collections",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:collection",
+    "to": "table:collection_projects",
     "type": "stored_in"
    },
    {
