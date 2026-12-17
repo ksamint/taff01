@@ -41,9 +41,14 @@ item is plan 0005 W2.
   under a collection it does not lead (403); a lead demoted to guest loses it
   at once (404); a demoted admin loses create and link (403); a lead who
   leaves the organization is cleared.
-- Validation: Rust `tests/collections.rs`; `pnpm rust:gate` 47 test binaries;
-  `pnpm test` (see the pull request); `e2e/collections.spec.ts` with
-  `e2e/teams.spec.ts` in three locales.
+- Validation: Rust `tests/collections.rs` (every rule above); `pnpm rust:gate`
+  fmt, clippy, 47 test binaries, parity replay and licences; `pnpm test`
+  2473 passed, 3 skipped; `pnpm lint`; typecheck of every package;
+  `e2e/collections.spec.ts` and `e2e/teams.spec.ts` 6 of 6 in three locales.
+  Not run here: `pnpm build`, `perf:budget` (the route is lazy and Today
+  imports nothing new) and the rest of the browser suite.
+- Found by the compose test before commit: the new Caddy block first used the
+  old `api-rs` upstream; it is `taff-api-rs` like every Rust route (PR 176).
 - Not done: the release (v0.2.35 with W2) and its deploy need the deploy
   machine and the full `pnpm check`.
 - Open decisions: none.
