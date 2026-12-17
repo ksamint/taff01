@@ -1,5 +1,6 @@
 mod agent_memory;
 pub mod audit_map;
+mod collections;
 mod dashboards;
 mod mcp_read_tools;
 mod mcp_upstream;
@@ -212,6 +213,18 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/organization-settings/{id}",
             get(organization_settings::get).patch(organization_settings::edit),
+        )
+        .route(
+            "/api/collections",
+            get(collections::list).post(collections::create),
+        )
+        .route(
+            "/api/collections/{id}",
+            get(collections::get).patch(collections::edit),
+        )
+        .route(
+            "/api/collections/{id}/projects/{project_id}",
+            put(collections::add_project).delete(collections::remove_project),
         )
         .route("/api/teams", get(teams::list).post(teams::create))
         .route("/api/teams/{id}", get(teams::get).patch(teams::edit))

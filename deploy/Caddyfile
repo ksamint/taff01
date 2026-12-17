@@ -59,6 +59,10 @@
 	handle @organizationSettings {
 		reverse_proxy taff-api-rs:3003
 	}
+	@collections path /api/collections /api/collections/*
+	handle @collections {
+		reverse_proxy taff-api-rs:3003
+	}
 	@teams path /api/teams /api/teams/*
 	handle @teams {
 		reverse_proxy taff-api-rs:3003

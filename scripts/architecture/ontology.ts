@@ -200,14 +200,14 @@ export const THINGS: Thing[] = [
     "task",
     "A task whose parent is another task.",
   ),
-  plannedThing(
+  thing(
     "collection",
     "Collection of projects (initiative or portfolio)",
     2,
     "kind",
+    ["collections", "collection_projects"],
     "organization",
-    "W2",
-    "A nested collection of projects with progress and risk roll-ups.",
+    "A collection of projects nested at most three levels, with progress and risk roll-ups. It hides nothing and grants nothing.",
   ),
   plannedThing(
     "goal",

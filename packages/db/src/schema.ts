@@ -1288,6 +1288,85 @@ export const projectTeams = pgTable(
   ],
 );
 
+// Collections of projects (plan 0005 W2, spec work-structure.md WS-4): an
+// initiative or a portfolio, nested at most three levels. A collection hides
+// nothing and grants nothing; Rust owns every read and write. The lead's key
+// into `members` clears only `lead_member_id` (migration 0053).
+export const collections = pgTable(
+  "collections",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    name: text("name").notNull(),
+    parentId: uuid("parent_id"),
+    leadMemberId: uuid("lead_member_id"),
+    version: integer("version").default(1).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("collections_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "collections_parent_fk",
+      columns: [t.workspaceId, t.parentId],
+      foreignColumns: [t.workspaceId, t.id],
+    }),
+    index("collections_parent_idx").on(t.workspaceId, t.parentId),
+    check(
+      "collections_kind_check",
+      sql`${t.kind} IN ('initiative', 'portfolio')`,
+    ),
+    check(
+      "collections_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 80 AND btrim(${t.name}) <> ''`,
+    ),
+    check("collections_parent_check", sql`${t.parentId} <> ${t.id}`),
+    check("collections_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+// A project may sit in several collections; each link is one row.
+export const collectionProjects = pgTable(
+  "collection_projects",
+  {
+    id: uuid("id")
+      .defaultRandom()
+      .notNull()
+      .unique("collection_projects_id_unique"),
+    workspaceId: uuid("workspace_id").notNull(),
+    collectionId: uuid("collection_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({
+      name: "collection_projects_pk",
+      columns: [t.collectionId, t.projectId],
+    }),
+    foreignKey({
+      name: "collection_projects_collection_fk",
+      columns: [t.workspaceId, t.collectionId],
+      foreignColumns: [collections.workspaceId, collections.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "collection_projects_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    index("collection_projects_project_idx").on(t.workspaceId, t.projectId),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

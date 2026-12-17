@@ -1,0 +1,412 @@
+{
+  "collection": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "CollectionKind": {
+        "description": "Plan 0005 W2 (spec work-structure.md WS-4): an initiative and a portfolio are one object with a kind (ADR 0035 decision 2).",
+        "enum": [
+          "initiative",
+          "portfolio"
+        ],
+        "type": "string"
+      },
+      "CollectionRollup": {
+        "additionalProperties": false,
+        "description": "Figures over the projects of a collection and of its active descendants, each project counted once. Only projects that are not archived count.",
+        "properties": {
+          "atRisk": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "done": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "offTrack": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "onTrack": {
+            "description": "Projects by the health of their latest update; `unrated` has none.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "overdue": {
+            "description": "Tasks not done whose due time has passed.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "projects": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "tasks": {
+            "description": "Tasks that are not archived.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "unrated": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "atRisk",
+          "done",
+          "offTrack",
+          "onTrack",
+          "overdue",
+          "projects",
+          "tasks",
+          "unrated"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A collection of projects inside one organization. It hides nothing and grants nothing.",
+    "properties": {
+      "archivedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/CollectionKind"
+      },
+      "leadMemberId": {
+        "description": "A person of the organization who is not a guest, or none.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "parentId": {
+        "description": "The collection one level up, or none at the top. At most three levels.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "projectIds": {
+        "description": "Projects linked to this collection itself that are not archived.",
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 200,
+        "type": "array"
+      },
+      "rollup": {
+        "$ref": "#/definitions/CollectionRollup"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "projectIds",
+      "rollup",
+      "updatedAt",
+      "version",
+      "workspaceId"
+    ],
+    "title": "Collection",
+    "type": "object"
+  },
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "CollectionKind": {
+        "description": "Plan 0005 W2 (spec work-structure.md WS-4): an initiative and a portfolio are one object with a kind (ADR 0035 decision 2).",
+        "enum": [
+          "initiative",
+          "portfolio"
+        ],
+        "type": "string"
+      }
+    },
+    "description": "A whole replacement of the editable fields, checked against `version`. Only an admin changes the lead or archives; the lead edits the rest.",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "kind": {
+        "$ref": "#/definitions/CollectionKind"
+      },
+      "leadMemberId": {
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "parentId": {
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "archived",
+      "kind",
+      "name",
+      "version"
+    ],
+    "title": "CollectionEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "CollectionKind": {
+        "description": "Plan 0005 W2 (spec work-structure.md WS-4): an initiative and a portfolio are one object with a kind (ADR 0035 decision 2).",
+        "enum": [
+          "initiative",
+          "portfolio"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "kind": {
+        "$ref": "#/definitions/CollectionKind"
+      },
+      "leadMemberId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "parentId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "name",
+      "workspaceId"
+    ],
+    "title": "CollectionInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "Collection": {
+        "additionalProperties": false,
+        "description": "A collection of projects inside one organization. It hides nothing and grants nothing.",
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/definitions/CollectionKind"
+          },
+          "leadMemberId": {
+            "description": "A person of the organization who is not a guest, or none.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "parentId": {
+            "description": "The collection one level up, or none at the top. At most three levels.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectIds": {
+            "description": "Projects linked to this collection itself that are not archived.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "rollup": {
+            "$ref": "#/definitions/CollectionRollup"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "projectIds",
+          "rollup",
+          "updatedAt",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "CollectionKind": {
+        "description": "Plan 0005 W2 (spec work-structure.md WS-4): an initiative and a portfolio are one object with a kind (ADR 0035 decision 2).",
+        "enum": [
+          "initiative",
+          "portfolio"
+        ],
+        "type": "string"
+      },
+      "CollectionRollup": {
+        "additionalProperties": false,
+        "description": "Figures over the projects of a collection and of its active descendants, each project counted once. Only projects that are not archived count.",
+        "properties": {
+          "atRisk": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "done": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "offTrack": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "onTrack": {
+            "description": "Projects by the health of their latest update; `unrated` has none.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "overdue": {
+            "description": "Tasks not done whose due time has passed.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "projects": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "tasks": {
+            "description": "Tasks that are not archived.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "unrated": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "atRisk",
+          "done",
+          "offTrack",
+          "onTrack",
+          "overdue",
+          "projects",
+          "tasks",
+          "unrated"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/Collection"
+    },
+    "title": "Array_of_Collection",
+    "type": "array"
+  }
+}

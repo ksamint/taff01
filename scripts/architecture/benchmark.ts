@@ -28,14 +28,14 @@ export const ASSESSMENT: Assessment = {
       note: "Sector indicators are named but carry no values. Planned: plan 0005, W3.",
     },
     "initiatives-efforts-advance-goals": {
-      status: "no",
-      where: ["concept:collection"],
-      note: "Planned: plan 0005, W2.",
+      status: "partial",
+      where: ["concept:collection", "module:structure", "concept:goal"],
+      note: "Initiatives group projects in up to three levels with progress and risk roll-ups; they do not yet link to goals. Planned: plan 0005, W3.",
     },
     "portfolios-projects-managed-reported": {
-      status: "partial",
-      where: ["concept:brief", "concept:exported_image", "concept:collection"],
-      note: "The brief and the organization export show all projects; there is no portfolio object. Planned: plan 0005, W2.",
+      status: "yes",
+      where: ["concept:collection", "module:structure", "concept:brief"],
+      note: "Portfolios roll up their projects' tasks, overdue work and latest health; the brief and the organization export show all projects.",
     },
     projects: { status: "yes", where: ["concept:project", "module:projects"] },
     "phases-sections-inside-project": {

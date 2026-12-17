@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 84,
   "flows": 5,
-  "pages": 31
+  "pages": 32
  },
  "groups": [
   {
@@ -294,22 +294,26 @@
   {
    "id": "structure",
    "title": "Work structure",
-   "summary": "Teams; planned collections, goals, organization groups, further projects, fields and templates.",
+   "summary": "Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.",
    "group": "work",
    "functions": [],
    "pages": [
+    "/orgs/collections",
     "/orgs/teams"
    ],
    "screens": [
-    "teams-view.tsx"
+    "teams-view.tsx",
+    "collections-view.tsx"
    ],
    "tables": [
+    "collection_projects",
+    "collections",
     "project_teams",
     "team_members",
     "teams"
    ],
-   "routes": 8,
-   "tools": 1,
+   "routes": 14,
+   "tools": 2,
    "specs": [
     "work-structure.md"
    ],
@@ -1699,10 +1703,12 @@
    "title": "Collection of projects (initiative or portfolio)",
    "tier": 2,
    "kind": "kind",
-   "summary": "A nested collection of projects with progress and risk roll-ups.",
-   "modules": [],
+   "summary": "A collection of projects nested at most three levels, with progress and risk roll-ups. It hides nothing and grants nothing.",
+   "modules": [
+    "structure"
+   ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "goal",
