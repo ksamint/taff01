@@ -1065,11 +1065,14 @@ GET /api/workspaces/archived'
       mcp -> rules 'calls'
     }
     structure = module 'Work structure' {
-      description 'Teams, collections of projects and goals; planned organization groups, further projects, fields and templates.'
+      description 'Teams, collections of projects, goals and custom fields; planned organization groups, further projects and templates.'
       ui = layer 'Screens' {
         #web
         page_orgs_collections = screen '/orgs/collections' {
           link ../../apps/web/app/orgs/collections/page.tsx
+        }
+        page_orgs_fields = screen '/orgs/fields' {
+          link ../../apps/web/app/orgs/fields/page.tsx
         }
         page_orgs_goals = screen '/orgs/goals' {
           link ../../apps/web/app/orgs/goals/page.tsx
@@ -1086,6 +1089,12 @@ GET /api/workspaces/archived'
         goals_view = screen 'goals-view.tsx' {
           link ../../apps/web/src/components/goals-view.tsx
         }
+        fields_view = screen 'fields-view.tsx' {
+          link ../../apps/web/src/components/fields-view.tsx
+        }
+        field_values = screen 'field-values.tsx' {
+          link ../../apps/web/src/components/field-values.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
@@ -1096,6 +1105,16 @@ GET /api/collections/{id}
 PATCH /api/collections/{id}
 DELETE /api/collections/{id}/projects/{project_id}
 PUT /api/collections/{id}/projects/{project_id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_fields = routes '/api/fields (7)' {
+          description 'GET /api/fields
+POST /api/fields
+GET /api/fields/{id}
+PATCH /api/fields/{id}
+DELETE /api/fields/{id}/values/{target_id}
+PUT /api/fields/{id}/values/{target_id}
+GET /api/fields/values'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_goals = routes '/api/goals (8)' {
@@ -1140,6 +1159,8 @@ PUT /api/teams/{id}/projects/{project_id}'
         #db
         collection_projects = table 'collection_projects'
         collections = table 'collections'
+        field_definitions = table 'field_definitions'
+        field_values = table 'field_values'
         goal_links = table 'goal_links'
         goal_updates = table 'goal_updates'
         goals = table 'goals'
@@ -1210,6 +1231,10 @@ GET /api/projects/{id}/timeline'
         projects_edit = tool 'projects.edit' {
           description 'projects.edit'
           link ../../apps/api/src/mcp.ts
+        }
+        projects_fields_list = tool 'projects.fields.list' {
+          description 'Read a project\'s custom fields'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
         projects_list = tool 'projects.list' {
           description 'Read projects'
@@ -1349,6 +1374,10 @@ PATCH /api/time-entries/{id}'
         tasks_edit = tool 'tasks.edit' {
           description 'Edit task fields'
           link ../../apps/api/src/mcp.ts
+        }
+        tasks_fields_list = tool 'tasks.fields.list' {
+          description 'Read a task\'s custom fields'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
         tasks_links_list = tool 'tasks.links.list' {
           description 'Read task links'

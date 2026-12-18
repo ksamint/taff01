@@ -1021,6 +1021,7 @@ export * from "./agent-memory";
 export * from "./calendar-image";
 export * from "./collection";
 export * from "./dashboard";
+export * from "./field";
 export * from "./goal";
 export * from "./graph-image";
 export * from "./organization-settings";

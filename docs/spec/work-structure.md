@@ -1,6 +1,6 @@
 # Spec: Work structure
 
-Status: plan 0005. Teams (WS-3) shipped with W1, collections (WS-4) with W2 and goals (WS-5) with W3; the rest is planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. Teams (WS-3) shipped with W1, collections (WS-4) with W2, goals (WS-5) with W3 and custom fields (WS-8) with W6; the rest is planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -164,21 +164,45 @@ in every transaction. No action was added to the shared permission list.
 
 ### Custom fields (WS-8)
 
-- WS-8.1 (W6) A human admin with `field:define` shall define and archive text,
-  number, date, choice, person or boolean fields for tasks or projects.
-  Definitions restrict which values can be stored. An invalid or archived
-  choice cannot be newly saved, and a person value shall name a current
-  workspace member.
-- WS-8.2 (W6) A human with `field:set` and edit authority on the target shall
-  set or clear a value. `field:read` shall follow the task or project read,
-  including scoped agents. A person value shall disclose only the member
-  identity already visible to the reader. Archived definitions stay readable
-  on existing values.
+Shipped in plan 0005 W6 (migration 0055). `field:define` is `workspace:manage`
+(a human admin). `field:set` is `task:edit` on a task (an admin or the task's
+owner) and `project:manage` on a project (an admin), as for project phases.
+`field:read` is `collection:read` for people (anyone but a guest); an agent
+reads a task's fields when it may edit the task, as for acceptance criteria,
+and a project's fields with `tasks:read`. Every check reads the current role
+in the same transaction. No action was added to the shared permission list.
+
+- WS-8.1 (W6) A human admin shall define text, number, date, choice, person
+  or yes/no fields for tasks or for projects, rename them, edit a choice
+  field's choices, archive and restore them. A field's target and type never
+  change. Names are trimmed, 1–60 characters and unique among a target's
+  active fields regardless of case (a clash is a conflict). A choice field
+  has 1–50 choices with unique labels of 1–40 characters and at least one
+  that is not archived; an edit sends every existing choice again (archive
+  one instead of dropping it) and new choices get an id. An edit carries the
+  field's `version`; a stale version is a conflict.
+- WS-8.2 (W6) A person with `field:set` on a task or a project that is not
+  archived shall set or clear a value of an active field of its target. Values
+  are checked against the type: text 1–500 characters (trimmed), a finite
+  number within ±10¹², a calendar date `YYYY-MM-DD`, the id of a choice that is
+  not archived, the id of a person of the organization, or `true`/`false`. An
+  archived field takes no new value but its values stay readable and may be
+  cleared; an archived choice stays on its values. Anyone in the organization
+  but a guest reads a task's or a project's fields: the active definitions of
+  its target, archived ones that still hold a value there, and the values.
+  A guest, another organization or an unknown target finds nothing.
 - WS-8.3 (W6) Store `field_definitions(id, workspace_id, target_kind, name,
-  value_type, choices, version, archived_at)` and `field_values(id, workspace_id,
-  definition_id, task_id, project_id, value, version)` with one target and
-  one value per definition and target. Use `GET/POST /api/fields`,
-  `GET/PATCH /api/fields/{id}` and `GET/PUT/DELETE /api/fields/{id}/values/{target_id}`.
+  value_type, choices, version, archived_at)` and `field_values(id,
+  workspace_id, definition_id, task_id, project_id, value, version)` with one
+  target and one value per definition and target, each audited; deleting a
+  task or project deletes its values. Use `GET/POST /api/fields`, `GET/PATCH
+  /api/fields/{id}`, `GET /api/fields/values?taskId=…|projectId=…` and
+  `PUT/DELETE /api/fields/{id}/values/{target_id}` (Caddy routes them to
+  api-rs), and the agent read tools `tasks.fields.list` and
+  `projects.fields.list`. The screen `/orgs/fields` is its own lazy route
+  opened from the Organizations page for anyone but a guest; values show on
+  the task detail and on the project timeline, loaded with them, and follow
+  the realtime families `fields` and `field-values`.
 
 ### Project templates (WS-9)
 
@@ -222,7 +246,7 @@ in every transaction. No action was added to the shared permission list.
 | WS-5 | `backend/crates/taff-api/tests/goals.rs`, `e2e/goals.spec.ts` |
 | WS-6 | `backend/crates/taff-api/tests/org_groups.rs`, `e2e/org-groups.spec.ts` |
 | WS-7 | `backend/crates/taff-api/tests/task_projects.rs`, `e2e/task-projects.spec.ts` |
-| WS-8 | `backend/crates/taff-api/tests/custom_fields.rs`, `e2e/custom-fields.spec.ts` |
+| WS-8 | `backend/crates/taff-api/tests/fields.rs`, `e2e/fields.spec.ts` |
 | WS-9 | `backend/crates/taff-api/tests/project_templates.rs`, `e2e/project-templates.spec.ts` |
 
 ## Open decisions

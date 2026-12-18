@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 84,
   "flows": 5,
-  "pages": 33
+  "pages": 34
  },
  "groups": [
   {
@@ -134,7 +134,7 @@
     "time_entries"
    ],
    "routes": 28,
-   "tools": 10,
+   "tools": 11,
    "specs": [
     "time-tracking.md"
    ],
@@ -229,7 +229,7 @@
     "projects"
    ],
    "routes": 17,
-   "tools": 5,
+   "tools": 6,
    "specs": [
     "project-finance.md",
     "projects.md"
@@ -294,22 +294,27 @@
   {
    "id": "structure",
    "title": "Work structure",
-   "summary": "Teams, collections of projects and goals; planned organization groups, further projects, fields and templates.",
+   "summary": "Teams, collections of projects, goals and custom fields; planned organization groups, further projects and templates.",
    "group": "work",
    "functions": [],
    "pages": [
     "/orgs/collections",
+    "/orgs/fields",
     "/orgs/goals",
     "/orgs/teams"
    ],
    "screens": [
     "teams-view.tsx",
     "collections-view.tsx",
-    "goals-view.tsx"
+    "goals-view.tsx",
+    "fields-view.tsx",
+    "field-values.tsx"
    ],
    "tables": [
     "collection_projects",
     "collections",
+    "field_definitions",
+    "field_values",
     "goal_links",
     "goal_updates",
     "goals",
@@ -317,7 +322,7 @@
     "team_members",
     "teams"
    ],
-   "routes": 22,
+   "routes": 29,
    "tools": 3,
    "specs": [
     "work-structure.md"
@@ -1742,20 +1747,24 @@
    "title": "Field definition",
    "tier": 2,
    "kind": "kind",
-   "summary": "A named, typed field for tasks or projects.",
-   "modules": [],
+   "summary": "A named, typed field for tasks or projects: text, number, date, choice, person or yes/no. Choices keep their ids when archived.",
+   "modules": [
+    "structure"
+   ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "field-value",
    "title": "Field value",
    "tier": 2,
    "kind": "attribute",
-   "summary": "The typed value of a field on a task or project.",
-   "modules": [],
+   "summary": "The typed value of a field on a task or project, set by whoever may edit that task or manage that project.",
+   "modules": [
+    "structure"
+   ],
    "partOf": "task",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "project-template",

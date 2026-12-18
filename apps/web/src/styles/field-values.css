@@ -1,0 +1,40 @@
+/* Custom field values on a task or a project (plan 0005 W6). */
+.field-values {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+.field-values h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.field-values dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.field-values-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.field-values-row dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.field-values-row dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.field-values-row dd > input:not([type="checkbox"]),
+.field-values-row dd > select {
+  flex: 1;
+  min-width: 0;
+}

@@ -66,3 +66,8 @@ pub use collection::{
 };
 mod goal;
 pub use goal::{Goal, GoalEdit, GoalInput, GoalLink, GoalLinkInput, GoalUpdate, GoalUpdateInput};
+mod field;
+pub use field::{
+    FieldChoice, FieldChoiceInput, FieldDefinition, FieldDefinitionEdit, FieldDefinitionInput,
+    FieldTarget, FieldType, FieldValue, FieldValueInput, TargetFields,
+};

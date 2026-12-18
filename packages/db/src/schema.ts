@@ -1477,6 +1477,104 @@ export const goalUpdates = pgTable(
   ],
 );
 
+// Custom fields (plan 0005 W6): an admin defines a typed field for tasks or
+// for projects; editors of a task or a project set its value. Choices keep
+// their ids, so archiving a choice leaves the values that use it readable.
+export const fieldDefinitions = pgTable(
+  "field_definitions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    targetKind: text("target_kind").notNull(),
+    name: text("name").notNull(),
+    valueType: text("value_type").notNull(),
+    choices: jsonb("choices").default(sql`'[]'::jsonb`).notNull(),
+    version: integer("version").default(1).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("field_definitions_workspace_id_unique").on(t.workspaceId, t.id),
+    uniqueIndex("field_definitions_active_name_unique")
+      .on(t.workspaceId, t.targetKind, sql`lower(${t.name})`)
+      .where(sql`${t.archivedAt} IS NULL`),
+    check(
+      "field_definitions_target_check",
+      sql`${t.targetKind} IN ('task', 'project')`,
+    ),
+    check(
+      "field_definitions_type_check",
+      sql`${t.valueType} IN ('text', 'number', 'date', 'choice', 'person', 'boolean')`,
+    ),
+    check(
+      "field_definitions_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 60 AND btrim(${t.name}) <> ''`,
+    ),
+    check(
+      "field_definitions_choices_check",
+      sql`jsonb_typeof(${t.choices}) = 'array' AND jsonb_array_length(${t.choices}) <= 50`,
+    ),
+    check("field_definitions_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+// One value per definition and task or project.
+export const fieldValues = pgTable(
+  "field_values",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    definitionId: uuid("definition_id").notNull(),
+    taskId: uuid("task_id"),
+    projectId: uuid("project_id"),
+    value: jsonb("value").notNull(),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "field_values_definition_fk",
+      columns: [t.workspaceId, t.definitionId],
+      foreignColumns: [fieldDefinitions.workspaceId, fieldDefinitions.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "field_values_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "field_values_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    uniqueIndex("field_values_task_unique")
+      .on(t.definitionId, t.taskId)
+      .where(sql`${t.taskId} IS NOT NULL`),
+    uniqueIndex("field_values_project_unique")
+      .on(t.definitionId, t.projectId)
+      .where(sql`${t.projectId} IS NOT NULL`),
+    index("field_values_task_idx").on(t.workspaceId, t.taskId),
+    index("field_values_project_idx").on(t.workspaceId, t.projectId),
+    check(
+      "field_values_target_check",
+      sql`num_nonnulls(${t.taskId}, ${t.projectId}) = 1`,
+    ),
+    check("field_values_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

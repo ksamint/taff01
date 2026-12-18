@@ -63,9 +63,14 @@ export const ASSESSMENT: Assessment = {
     },
     labels: { status: "yes", where: ["concept:label"] },
     "custom-fields": {
-      status: "no",
-      where: ["concept:field-definition", "concept:field-value"],
-      note: "Planned: plan 0005, W6.",
+      status: "yes",
+      where: [
+        "concept:field-definition",
+        "concept:field-value",
+        "module:structure",
+        "tool:tasks.fields.list",
+      ],
+      note: "Admins define text, number, date, choice, person and yes/no fields for tasks or projects; task editors and project admins set them; agents read them.",
     },
     "views-regroup-work-template": {
       status: "yes",
