@@ -1,0 +1,61 @@
+/* Named states (plan 0005 E2): four status columns for one team or project. */
+.states-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .states-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .states-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.states-column {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+.states-column h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.states-list,
+.states-inherited {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.states-inherited li {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.states-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.states-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.states-add {
+  display: flex;
+  gap: 6px;
+}
+.states-add > input {
+  flex: 1;
+  min-width: 0;
+}

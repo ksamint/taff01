@@ -254,14 +254,14 @@ export const THINGS: Thing[] = [
     "W7",
     "A reusable blueprint for phases, milestones, tasks, dependencies and fields.",
   ),
-  plannedThing(
+  thing(
     "workflow-state",
     "Named state",
     2,
     "kind",
+    ["workflow_states", "task_states"],
     "team",
-    "E2",
-    "A named state for a team or project within one of the four fixed task statuses.",
+    "An ordered name for a team or project inside one of the four fixed task statuses. A task shows it only while it sits in that status.",
   ),
   plannedThing(
     "task-review",
@@ -792,6 +792,15 @@ export const THINGS: Thing[] = [
     "A saved choice of widgets and projects; every figure is reread with the viewer's access.",
   ),
   plannedThing(
+    "state-board",
+    "Named states on the board",
+    2,
+    "view",
+    "organization",
+    "E2b",
+    "The board, filters and agent task reads grouped by the named states the reader may see.",
+  ),
+  plannedThing(
     "multi-timeline",
     "Timeline over several projects",
     8,
@@ -1026,6 +1035,8 @@ export const COMPUTED_IN: Record<string, string[]> = {
   brief: ["assistant"],
   // Planned in plan 0005: /api/timelines (T2) and /api/capacity (T6) are claimed by Planning.
   "multi-timeline": ["planning"],
+  // Planned in plan 0005: the board and filters by named state (E2b), Workflow.
+  "state-board": ["workflow"],
   workload: ["planning"],
   // Planned in plan 0006: /api/utilization (G3) is claimed by Planning.
   utilization: ["planning"],

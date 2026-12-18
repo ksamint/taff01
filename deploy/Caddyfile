@@ -67,6 +67,10 @@
 	handle @fields {
 		reverse_proxy taff-api-rs:3003
 	}
+	@workflow_states path /api/workflow-states /api/workflow-states/*
+	handle @workflow_states {
+		reverse_proxy taff-api-rs:3003
+	}
 	@goals path /api/goals /api/goals/*
 	handle @goals {
 		reverse_proxy taff-api-rs:3003

@@ -14,8 +14,13 @@ export const ASSESSMENT: Assessment = {
     },
     "teams-inside-organization-settings": {
       status: "partial",
-      where: ["concept:team", "module:structure", "concept:workflow-state"],
-      note: "Teams with a lead, members and projects; settings per team start with named states. Planned: plan 0005, E2.",
+      where: [
+        "concept:team",
+        "module:structure",
+        "concept:workflow-state",
+        "concept:workflow-rule",
+      ],
+      note: "Teams with a lead, members and projects keep their own named states; rules on a change of state per team follow. Planned: plan 0005, E3.",
     },
     "level-above-organization": {
       status: "no",
@@ -157,9 +162,14 @@ export const ASSESSMENT: Assessment = {
       note: "To do, in progress, waiting for review, done.",
     },
     "configurable-states-team-project": {
-      status: "no",
-      where: ["concept:workflow-state"],
-      note: "Planned: plan 0005, E2.",
+      status: "partial",
+      where: [
+        "concept:workflow-state",
+        "module:workflow",
+        "tool:projects.states.list",
+        "concept:state-board",
+      ],
+      note: "Admins and team leads name states inside the four statuses for a team or project; task editors set them in task detail; agents read a project's states. The board and filters do not show them yet. Planned: plan 0005, E2b.",
     },
     "rules-state-change-who": {
       status: "partial",

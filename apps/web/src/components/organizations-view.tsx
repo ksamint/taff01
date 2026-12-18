@@ -333,6 +333,15 @@ export function OrganizationsView() {
           {t("fields.open")}
         </Link>
       )}
+      {workspace.role !== "guest" && (
+        <Link
+          className="button button-quiet"
+          href="/orgs/states"
+          data-testid="open-states"
+        >
+          {t("states.open")}
+        </Link>
+      )}
       {workspace.role === "admin" && (
         <Link
           className="button button-quiet"

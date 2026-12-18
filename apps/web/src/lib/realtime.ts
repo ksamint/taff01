@@ -40,6 +40,10 @@ const FAMILIES = [
   // ["field-values", "task" | "project", targetId].
   "fields",
   "field-values",
+  // Named states (plan 0005 E2): ["workflow-states", "team" | "project", id]
+  // and ["task-state", taskId].
+  "workflow-states",
+  "task-state",
   "projects",
   "search",
   "invites",

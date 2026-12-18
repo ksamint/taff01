@@ -448,7 +448,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 20,
+     "dependents": 21,
      "stored": [
       "workspaces",
       "workspace_invites"
@@ -477,7 +477,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 0,
+     "dependents": 1,
      "stored": [
       "teams",
       "team_members",
@@ -507,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 12,
+     "dependents": 13,
      "stored": [
       "projects"
      ]
@@ -547,7 +547,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 14,
+     "dependents": 15,
      "stored": [
       "tasks"
      ]
@@ -656,13 +656,15 @@
     "id": "concept:workflow-state",
     "type": "concept",
     "title": "Named state",
-    "summary": "A named state for a team or project within one of the four fixed task statuses.",
+    "summary": "An ordered name for a team or project inside one of the four fixed task statuses. A task shows it only while it sits in that status.",
     "attrs": {
      "tier": 2,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0005",
-     "task": "E2"
+     "stored": [
+      "workflow_states",
+      "task_states"
+     ]
     }
    },
    {
@@ -1445,6 +1447,19 @@
     }
    },
    {
+    "id": "concept:state-board",
+    "type": "concept",
+    "title": "Named states on the board",
+    "summary": "The board, filters and agent task reads grouped by the named states the reader may see.",
+    "attrs": {
+     "tier": 2,
+     "kind": "planned",
+     "dependents": 0,
+     "plan": "0005",
+     "task": "E2b"
+    }
+   },
+   {
     "id": "concept:multi-timeline",
     "type": "concept",
     "title": "Timeline over several projects",
@@ -1775,7 +1790,7 @@
     "id": "module:workflow",
     "type": "module",
     "title": "Workflow",
-    "summary": "Planned named states, transition rules, reviews of people's work, automations and intake.",
+    "summary": "Named states inside the four statuses; planned transition rules, reviews of people's work, automations and intake.",
     "attrs": {
      "lane": "Work"
     }
@@ -6347,6 +6362,104 @@
     }
    },
    {
+    "id": "table:task_states",
+    "type": "table",
+    "title": "task_states"
+   },
+   {
+    "id": "table:workflow_states",
+    "type": "table",
+    "title": "workflow_states"
+   },
+   {
+    "id": "route:GET /api/workflow-states",
+    "type": "route",
+    "title": "GET /api/workflow-states",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/workflow-states",
+    "type": "route",
+    "title": "POST /api/workflow-states",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/workflow-states/{id}",
+    "type": "route",
+    "title": "GET /api/workflow-states/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/workflow-states/{id}",
+    "type": "route",
+    "title": "PATCH /api/workflow-states/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/workflow-states/tasks/{task_id}",
+    "type": "route",
+    "title": "DELETE /api/workflow-states/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/workflow-states/tasks/{task_id}",
+    "type": "route",
+    "title": "GET /api/workflow-states/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/workflow-states/tasks/{task_id}",
+    "type": "route",
+    "title": "PUT /api/workflow-states/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "tool:projects.states.list",
+    "type": "tool",
+    "title": "projects.states.list",
+    "attrs": {
+     "title": "Read a project's named states"
+    }
+   },
+   {
+    "id": "screen:/orgs/states",
+    "type": "screen",
+    "title": "/orgs/states",
+    "attrs": {
+     "file": "apps/web/app/orgs/states/page.tsx"
+    }
+   },
+   {
+    "id": "screen:states-view.tsx",
+    "type": "screen",
+    "title": "states-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/states-view.tsx"
+    }
+   },
+   {
+    "id": "screen:task-state.tsx",
+    "type": "screen",
+    "title": "task-state.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/task-state.tsx"
+    }
+   },
+   {
     "id": "table:project_budgets",
     "type": "table",
     "title": "project_budgets"
@@ -7187,6 +7300,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:member",
     "to": "concept:organization",
     "type": "part_of"
@@ -7302,6 +7420,11 @@
     "type": "kept_by"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "concept:team",
+    "type": "requires"
+   },
+   {
     "from": "concept:agent",
     "to": "concept:organization",
     "type": "part_of"
@@ -7378,6 +7501,11 @@
    },
    {
     "from": "concept:team",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
+    "from": "concept:workflow-state",
     "to": "concept:project",
     "type": "requires"
    },
@@ -7477,6 +7605,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "concept:task",
+    "type": "requires"
+   },
+   {
     "from": "concept:subtask",
     "to": "concept:task",
     "type": "part_of"
@@ -7550,6 +7683,11 @@
     "from": "concept:workflow-state",
     "to": "concept:team",
     "type": "part_of"
+   },
+   {
+    "from": "concept:workflow-state",
+    "to": "module:workflow",
+    "type": "kept_by"
    },
    {
     "from": "concept:task-review",
@@ -8115,6 +8253,16 @@
     "from": "concept:dashboard",
     "to": "module:assistant",
     "type": "kept_by"
+   },
+   {
+    "from": "concept:state-board",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:state-board",
+    "to": "module:workflow",
+    "type": "computed_in"
    },
    {
     "from": "concept:multi-timeline",
@@ -9899,7 +10047,17 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "requirement:WF-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:workflow",
+    "to": "requirement:WF-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:workflow-state",
     "to": "requirement:WF-2",
     "type": "must_satisfy"
    },
@@ -9909,7 +10067,17 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "requirement:WF-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:workflow",
+    "to": "requirement:WF-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:workflow-state",
     "to": "requirement:WF-4",
     "type": "must_satisfy"
    },
@@ -9919,7 +10087,17 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:workflow-state",
+    "to": "requirement:WF-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:workflow",
+    "to": "requirement:WF-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:workflow-state",
     "to": "requirement:WF-6",
     "type": "must_satisfy"
    },
@@ -16409,6 +16587,71 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:task_states",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:workflow_states",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/workflow-states",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/workflow-states",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/workflow-states/{id}",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/workflow-states/{id}",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/workflow-states/tasks/{task_id}",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/workflow-states/tasks/{task_id}",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/workflow-states/tasks/{task_id}",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.states.list",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:/orgs/states",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:states-view.tsx",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:task-state.tsx",
+    "to": "module:workflow",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:project_budgets",
     "to": "module:projects",
     "type": "belongs_to"
@@ -18364,6 +18607,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:task_states",
+    "to": "table:tasks",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:task_states",
+    "to": "table:workflow_states",
+    "type": "refers_to"
+   },
+   {
     "from": "table:tasks",
     "to": "table:members",
     "type": "refers_to"
@@ -18400,6 +18653,21 @@
    },
    {
     "from": "table:trusted_review_receipts",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:workflow_states",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:workflow_states",
+    "to": "table:teams",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:workflow_states",
     "to": "table:workspaces",
     "type": "refers_to"
    },
@@ -18536,6 +18804,16 @@
    {
     "from": "concept:field-value",
     "to": "table:field_values",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:workflow-state",
+    "to": "table:workflow_states",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:workflow-state",
+    "to": "table:task_states",
     "type": "stored_in"
    },
    {

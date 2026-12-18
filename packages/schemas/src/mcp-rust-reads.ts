@@ -9,6 +9,7 @@ import { projectPhaseListSchema } from "./project-phase";
 import { taskCriteriaListSchema } from "./task-criteria";
 import { taskLinkListSchema } from "./task-link";
 import { teamListSchema } from "./team";
+import { workflowStateListSchema } from "./workflow-state";
 
 const taskArgs = strictObject({
   taskId: idSchema,
@@ -47,6 +48,13 @@ export const mcpRustReads = {
       "List the custom fields defined for projects in the agent's organization (active ones, and archived ones that still hold a value on this project) with the project's values. Requires tasks:read.",
     args: projectArgs,
     result: targetFieldsSchema,
+  },
+  "projects.states.list": {
+    title: "Read a project's named states",
+    description:
+      "List the active named states that apply to a project: its own and its team's, each with its status (todo, in_progress, needs_review or done) and order. Read-only; requires tasks:read.",
+    args: projectArgs,
+    result: workflowStateListSchema,
   },
   "projects.phases.list": {
     title: "Read project phases",

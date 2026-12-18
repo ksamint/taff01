@@ -1575,6 +1575,97 @@ export const fieldValues = pgTable(
   ],
 );
 
+// Named states (plan 0005 E2, spec workflow.md WF-2): ordered labels inside
+// the four fixed task statuses, kept for one team or one project. A label
+// never moves a task between statuses; Rust owns every read and write.
+export const workflowStates = pgTable(
+  "workflow_states",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id"),
+    projectId: uuid("project_id"),
+    category: taskStatus("category").notNull(),
+    name: text("name").notNull(),
+    position: integer("position").default(0).notNull(),
+    version: integer("version").default(1).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("workflow_states_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "workflow_states_team_fk",
+      columns: [t.workspaceId, t.teamId],
+      foreignColumns: [teams.workspaceId, teams.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "workflow_states_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    uniqueIndex("workflow_states_active_name_unique")
+      .on(
+        sql`coalesce(${t.teamId}, ${t.projectId})`,
+        t.category,
+        sql`lower(${t.name})`,
+      )
+      .where(sql`${t.archivedAt} IS NULL`),
+    index("workflow_states_team_idx").on(t.workspaceId, t.teamId),
+    index("workflow_states_project_idx").on(t.workspaceId, t.projectId),
+    check(
+      "workflow_states_scope_check",
+      sql`num_nonnulls(${t.teamId}, ${t.projectId}) = 1`,
+    ),
+    check(
+      "workflow_states_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 40 AND btrim(${t.name}) <> ''`,
+    ),
+    check("workflow_states_position_check", sql`${t.position} >= 0`),
+    check("workflow_states_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+// The named state a task carries. It is shown only while the state is active,
+// matches the task's status and still applies to the task's project.
+export const taskStates = pgTable(
+  "task_states",
+  {
+    id: uuid("id").defaultRandom().notNull().unique("task_states_id_unique"),
+    taskId: uuid("task_id").primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    stateId: uuid("state_id").notNull(),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "task_states_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "task_states_state_fk",
+      columns: [t.workspaceId, t.stateId],
+      foreignColumns: [workflowStates.workspaceId, workflowStates.id],
+    }).onDelete("cascade"),
+    index("task_states_state_idx").on(t.workspaceId, t.stateId),
+    check("task_states_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

@@ -1171,7 +1171,45 @@ PUT /api/teams/{id}/projects/{project_id}'
       ui -> rest 'calls'
     }
     workflow = module 'Workflow' {
-      description 'Planned named states, transition rules, reviews of people\'s work, automations and intake.'
+      description 'Named states inside the four statuses; planned transition rules, reviews of people\'s work, automations and intake.'
+      ui = layer 'Screens' {
+        #web
+        page_orgs_states = screen '/orgs/states' {
+          link ../../apps/web/app/orgs/states/page.tsx
+        }
+        states_view = screen 'states-view.tsx' {
+          link ../../apps/web/src/components/states-view.tsx
+        }
+        task_state = screen 'task-state.tsx' {
+          link ../../apps/web/src/components/task-state.tsx
+        }
+      }
+      rest = layer 'REST routes' {
+        #api
+        api_workflow_states = routes '/api/workflow-states (7)' {
+          description 'GET /api/workflow-states
+POST /api/workflow-states
+GET /api/workflow-states/{id}
+PATCH /api/workflow-states/{id}
+DELETE /api/workflow-states/tasks/{task_id}
+GET /api/workflow-states/tasks/{task_id}
+PUT /api/workflow-states/tasks/{task_id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+      }
+      mcp = layer 'MCP tools' {
+        #mcp
+        projects_states_list = tool 'projects.states.list' {
+          description 'Read a project\'s named states'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
+      }
+      data = layer 'Tables' {
+        #db
+        task_states = table 'task_states'
+        workflow_states = table 'workflow_states'
+      }
+      ui -> rest 'calls'
     }
     documents = module 'Documents' {
       description 'Planned versioned Markdown for organizations and projects.'

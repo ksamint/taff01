@@ -19,6 +19,7 @@ export const RUST_PATH_PREFIXES = [
   "/api/task-links",
   "/api/teams",
   "/api/time-entries",
+  "/api/workflow-states",
 ] as const;
 
 export function isRustPath(pathname: string): boolean {
