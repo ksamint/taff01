@@ -114,9 +114,13 @@ export const ASSESSMENT: Assessment = {
       where: ["concept:gantt", "concept:completion"],
     },
     "saved-baseline-variance-against": {
-      status: "no",
-      where: ["concept:plan-baseline"],
-      note: "Planned: plan 0005, T1.",
+      status: "yes",
+      where: [
+        "concept:plan-baseline",
+        "module:planning",
+        "tool:projects.baselines.list",
+      ],
+      note: "A project's lead or an admin saves the Gantt as a named baseline; readers and agents see each bar's saved and live dates, the variance in days and what was added, removed or unscheduled.",
     },
     "timeline-across-several-projects": {
       status: "no",

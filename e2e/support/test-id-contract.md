@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (613 distinct, 2585 uses)
+## Test ids (619 distinct, 2594 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -578,6 +578,17 @@ several do). “Also rendered by” lists the other files.
 | `team-add-agent` | 8 |  | agent-creation.spec.ts, release/support.ts |
 | `team-invite` | 4 |  | me.spec.ts, planning.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
 | `workspace-lifecycle` | 2 | workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
+
+### plan-baselines.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `baseline-name` | 1 | summaries-admin.tsx | plan-baselines.spec.ts |
+| `baseline-row` | 3 |  | plan-baselines.spec.ts |
+| `baseline-save` | 1 |  | plan-baselines.spec.ts |
+| `baseline-summary` | 1 |  | plan-baselines.spec.ts |
+| `baselines-empty` | 1 |  | plan-baselines.spec.ts |
+| `plan-baselines` | 2 |  | plan-baselines.spec.ts |
 
 ### print-button.tsx
 
@@ -1306,6 +1317,8 @@ read (`data-event-id`, `data-date`).
 | `[data-testid="audience-tag-row"][data-tag="*"]` | 1 | audience-editing.spec.ts |
 | `[data-testid="audit-row"][data-action="projects.insert"][data-resource="*"]` | 1 | audit.spec.ts |
 | `[data-testid="audit-row"][data-action="view.export"][data-resource="*"]` | 1 | audit.spec.ts |
+| `[data-testid="baseline-row"][data-change="moved"]` | 2 | plan-baselines.spec.ts |
+| `[data-testid="baseline-row"][data-change="unscheduled"]` | 1 | plan-baselines.spec.ts |
 | `[data-testid="brief-risk"][data-project="*"]` | 1 | timeline.spec.ts |
 | `[data-testid="contact-link"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
 | `[data-testid="contact-row"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |

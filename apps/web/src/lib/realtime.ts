@@ -44,6 +44,10 @@ const FAMILIES = [
   // and ["task-state", taskId].
   "workflow-states",
   "task-state",
+  // Saved baselines (plan 0005 T1): ["baselines", projectId] and
+  // ["baseline", baselineId].
+  "baselines",
+  "baseline",
   "projects",
   "search",
   "invites",

@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: planned, plan 0005. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 shipped (milestone 222); PT-2 to PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -23,17 +23,34 @@ rates are excluded from these routes and tools.
 
 ### Saved baselines (PT-1)
 
-- PT-1.1 (T1) A human project editor with `plan_baseline:save` shall save
-  a named, immutable Gantt snapshot in one transaction. With
-  `plan_baseline:read`, project readers and scoped agents shall compare
-  snapshot and live civil dates, show start and finish variance in days and
-  identify added, removed and unscheduled items.
-- PT-1.2 (T1) Store `plan_baselines(id, workspace_id, project_id, name,
+- PT-1.1 (T1) An organization admin, or the project's lead who is not a
+  guest, shall save a named, immutable snapshot of the project's Gantt in
+  one transaction: every task and milestone bar the live timeline shows,
+  plus its unscheduled tasks with no dates. Names are 1 to 80 characters
+  after trimming; a project keeps at most 100 baselines and a baseline at
+  most 10,000 items. An archived project cannot be saved (409). There is no
+  edit or delete (405).
+- PT-1.2 (T1) Anyone who reads the project's timeline, guests included,
+  shall list its baselines (newest first) and compare one with the live
+  plan: start and finish variance in whole days per item, each item marked
+  unchanged, moved, scheduled, unscheduled, added or removed, and a summary
+  with the counts and the change of the project's last finish. Live items
+  come first in timeline order, then removed items in snapshot order.
+  Phases are not part of a snapshot.
+- PT-1.3 (T1) Dates are civil dates in the organization's time zone at the
+  moment of saving; the zone is stored with the baseline. Store
+  `plan_baselines(id, workspace_id, project_id, name, time_zone,
   created_by, created_at)` and `plan_baseline_items(id, workspace_id,
-  baseline_id, item_kind, source_id, label, start_date, finish_date)`.
-  Snapshot item identifiers and dates survive removal of the live item,
-  with the same project authority for reads. Use `GET/POST /api/baselines`
-  scoped to a project and `GET /api/baselines/{id}`.
+  baseline_id, item_kind, source_id, label, start_date, finish_date,
+  position)`. Items keep their identifier, label and dates after the live
+  item is removed. Saving is audited on `plan_baselines`; item rows are
+  written in the same transaction and not audited one by one. Routes:
+  `GET /api/baselines?projectId=`, `POST /api/baselines`,
+  `GET /api/baselines/{id}`.
+- PT-1.4 (T1) The comparison shows under the project's timeline as a
+  panel with a saved bar and a live bar per changed item; "only changes"
+  is on by default. Agents read the project's baselines and the latest
+  comparison through `projects.baselines.list` (`tasks:read`).
 
 ### Timeline over projects (PT-2)
 

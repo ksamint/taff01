@@ -1,0 +1,691 @@
+{
+  "agent": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "BaselineChange": {
+        "description": "How one bar compares with the baseline.",
+        "oneOf": [
+          {
+            "description": "Same start and finish.",
+            "enum": [
+              "unchanged"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Start or finish moved; the variances say by how many days.",
+            "enum": [
+              "moved"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Had no dates in the baseline and has them now.",
+            "enum": [
+              "scheduled"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Has no dates now.",
+            "enum": [
+              "unscheduled"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Not in the baseline.",
+            "enum": [
+              "added"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "In the baseline, no longer on the project's Gantt.",
+            "enum": [
+              "removed"
+            ],
+            "type": "string"
+          }
+        ]
+      },
+      "BaselineComparison": {
+        "additionalProperties": false,
+        "description": "A baseline set against the project's live Gantt: the live bars in Gantt order, then the removed ones in baseline order.",
+        "properties": {
+          "baseline": {
+            "$ref": "#/definitions/PlanBaseline"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/definitions/BaselineVariance"
+            },
+            "maxItems": 10000,
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/definitions/BaselineSummary"
+          }
+        },
+        "required": [
+          "baseline",
+          "items",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "BaselineItemKind": {
+        "description": "Plan 0005 T1 (spec planning-time.md PT-1): what a Gantt bar is.",
+        "enum": [
+          "task",
+          "milestone"
+        ],
+        "type": "string"
+      },
+      "BaselineSummary": {
+        "additionalProperties": false,
+        "description": "Counts by change and how far the project's last finish moved.",
+        "properties": {
+          "added": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "finishVarianceDays": {
+            "description": "The latest live finish minus the latest baseline finish, in days.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "moved": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "removed": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "unscheduled": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "moved",
+          "removed",
+          "unscheduled"
+        ],
+        "type": "object"
+      },
+      "BaselineVariance": {
+        "additionalProperties": false,
+        "description": "One bar: the baseline's dates, the live dates and the difference in days (live minus baseline; positive is later).",
+        "properties": {
+          "baselineFinish": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baselineStart": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change": {
+            "$ref": "#/definitions/BaselineChange"
+          },
+          "finishVarianceDays": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/definitions/BaselineItemKind"
+          },
+          "label": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "liveFinish": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "liveStart": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startVarianceDays": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "kind",
+          "label",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "PlanBaseline": {
+        "additionalProperties": false,
+        "description": "A saved, immutable copy of a project's Gantt dates.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "The member who saved it; null once that member is gone.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemCount": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "The organization's time zone the dates were read in.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "itemCount",
+          "name",
+          "projectId",
+          "timeZone",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "What `projects.baselines.list` returns: the project's baselines and the newest one set against the live plan.",
+    "properties": {
+      "baselines": {
+        "items": {
+          "$ref": "#/definitions/PlanBaseline"
+        },
+        "maxItems": 100,
+        "type": "array"
+      },
+      "latest": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/BaselineComparison"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "baselines"
+    ],
+    "title": "AgentBaselines",
+    "type": "object"
+  },
+  "baseline": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A saved, immutable copy of a project's Gantt dates.",
+    "properties": {
+      "createdAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "createdBy": {
+        "description": "The member who saved it; null once that member is gone.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "itemCount": {
+        "format": "int32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "projectId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "timeZone": {
+        "description": "The organization's time zone the dates were read in.",
+        "maxLength": 100,
+        "minLength": 1,
+        "type": "string"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "createdAt",
+      "id",
+      "itemCount",
+      "name",
+      "projectId",
+      "timeZone",
+      "workspaceId"
+    ],
+    "title": "PlanBaseline",
+    "type": "object"
+  },
+  "comparison": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "BaselineChange": {
+        "description": "How one bar compares with the baseline.",
+        "oneOf": [
+          {
+            "description": "Same start and finish.",
+            "enum": [
+              "unchanged"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Start or finish moved; the variances say by how many days.",
+            "enum": [
+              "moved"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Had no dates in the baseline and has them now.",
+            "enum": [
+              "scheduled"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Has no dates now.",
+            "enum": [
+              "unscheduled"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Not in the baseline.",
+            "enum": [
+              "added"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "In the baseline, no longer on the project's Gantt.",
+            "enum": [
+              "removed"
+            ],
+            "type": "string"
+          }
+        ]
+      },
+      "BaselineItemKind": {
+        "description": "Plan 0005 T1 (spec planning-time.md PT-1): what a Gantt bar is.",
+        "enum": [
+          "task",
+          "milestone"
+        ],
+        "type": "string"
+      },
+      "BaselineSummary": {
+        "additionalProperties": false,
+        "description": "Counts by change and how far the project's last finish moved.",
+        "properties": {
+          "added": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "finishVarianceDays": {
+            "description": "The latest live finish minus the latest baseline finish, in days.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "moved": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "removed": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "unscheduled": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "moved",
+          "removed",
+          "unscheduled"
+        ],
+        "type": "object"
+      },
+      "BaselineVariance": {
+        "additionalProperties": false,
+        "description": "One bar: the baseline's dates, the live dates and the difference in days (live minus baseline; positive is later).",
+        "properties": {
+          "baselineFinish": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baselineStart": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change": {
+            "$ref": "#/definitions/BaselineChange"
+          },
+          "finishVarianceDays": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/definitions/BaselineItemKind"
+          },
+          "label": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "liveFinish": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "liveStart": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "startVarianceDays": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "kind",
+          "label",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "PlanBaseline": {
+        "additionalProperties": false,
+        "description": "A saved, immutable copy of a project's Gantt dates.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "The member who saved it; null once that member is gone.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemCount": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "The organization's time zone the dates were read in.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "itemCount",
+          "name",
+          "projectId",
+          "timeZone",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A baseline set against the project's live Gantt: the live bars in Gantt order, then the removed ones in baseline order.",
+    "properties": {
+      "baseline": {
+        "$ref": "#/definitions/PlanBaseline"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/definitions/BaselineVariance"
+        },
+        "maxItems": 10000,
+        "type": "array"
+      },
+      "summary": {
+        "$ref": "#/definitions/BaselineSummary"
+      }
+    },
+    "required": [
+      "baseline",
+      "items",
+      "summary"
+    ],
+    "title": "BaselineComparison",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "projectId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "projectId"
+    ],
+    "title": "PlanBaselineInput",
+    "type": "object"
+  },
+  "project": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "PlanBaseline": {
+        "additionalProperties": false,
+        "description": "A saved, immutable copy of a project's Gantt dates.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "The member who saved it; null once that member is gone.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "itemCount": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "The organization's time zone the dates were read in.",
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "itemCount",
+          "name",
+          "projectId",
+          "timeZone",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A project's baselines, newest first, and whether the reader may save one.",
+    "properties": {
+      "baselines": {
+        "items": {
+          "$ref": "#/definitions/PlanBaseline"
+        },
+        "maxItems": 100,
+        "type": "array"
+      },
+      "canSave": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "baselines",
+      "canSave"
+    ],
+    "title": "ProjectBaselines",
+    "type": "object"
+  }
+}

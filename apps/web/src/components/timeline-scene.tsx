@@ -76,6 +76,10 @@ import { ViewExportButton } from "./view-export";
 const FieldValues = dynamic(() =>
   import("./field-values").then((module) => module.FieldValues),
 );
+// Plan 0005 T1: saved baselines, loaded with the project.
+const PlanBaselines = dynamic(() =>
+  import("./plan-baselines").then((module) => module.PlanBaselines),
+);
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 type Drag = {
@@ -1141,6 +1145,9 @@ function ProjectTimeline({ project }: { project: Project }) {
             </svg>
           </div>
         </div>
+      )}
+      {confirmed && (
+        <PlanBaselines key={`baselines-${project.id}`} projectId={project.id} />
       )}
       {selected && (
         <SelectionFooter

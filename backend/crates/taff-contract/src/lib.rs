@@ -76,3 +76,8 @@ pub use workflow_state::{
     ScopeStates, StateCategory, TaskState, TaskStateInput, WorkflowState, WorkflowStateEdit,
     WorkflowStateInput,
 };
+mod plan_baseline;
+pub use plan_baseline::{
+    AgentBaselines, BaselineChange, BaselineComparison, BaselineItemKind, BaselineSummary,
+    BaselineVariance, PlanBaseline, PlanBaselineInput, ProjectBaselines,
+};

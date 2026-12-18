@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies. Computes the critical path, forecast and project risk on read.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.",
    "group": "work",
    "functions": [
     {
@@ -347,15 +347,18 @@
    "pages": [],
    "screens": [
     "timeline-view.tsx",
-    "timeline-scene.tsx"
+    "timeline-scene.tsx",
+    "plan-baselines.tsx"
    ],
    "tables": [
     "milestones",
+    "plan_baseline_items",
+    "plan_baselines",
     "task_dependencies",
     "task_plans"
    ],
-   "routes": 8,
-   "tools": 4,
+   "routes": 11,
+   "tools": 5,
    "specs": [
     "planning-time.md"
    ],
@@ -2031,10 +2034,12 @@
    "title": "Plan baseline",
    "tier": 5,
    "kind": "output",
-   "summary": "A saved snapshot of the project plan for variance comparison.",
-   "modules": [],
+   "summary": "A named, immutable copy of a project's Gantt dates, compared with the live plan for start and finish variance.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "project",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "cycle",
