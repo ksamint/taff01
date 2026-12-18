@@ -393,6 +393,13 @@
       "when": 1797595815469,
       "tag": "0055_custom_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797599731535,
+      "tag": "0056_named_states",
+      "breakpoints": true
     }
   ]
 }

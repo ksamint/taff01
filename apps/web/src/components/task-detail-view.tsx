@@ -34,6 +34,10 @@ import { SheetDialog } from "./ui/sheet-dialog";
 const FieldValues = dynamic(() =>
   import("./field-values").then((module) => module.FieldValues),
 );
+// Plan 0005 E2: the task's named state, loaded with the task.
+const TaskStatePicker = dynamic(() =>
+  import("./task-state").then((module) => module.TaskStatePicker),
+);
 
 /**
  * Task detail (prototype v2): a sheet on phone, the right-hand panel on
@@ -308,6 +312,13 @@ export function TaskDetailView({
               )}
               {confirmed && access.isSuccess && access.data.canEdit && (
                 <TaskLinks key={taskId} task={task.data} />
+              )}
+              {confirmed && workspace.role !== "guest" && (
+                <TaskStatePicker
+                  key={`state-${taskId}`}
+                  taskId={taskId}
+                  status={task.data.status}
+                />
               )}
               {confirmed && workspace.role !== "guest" && (
                 <FieldValues

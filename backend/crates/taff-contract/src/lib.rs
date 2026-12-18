@@ -71,3 +71,8 @@ pub use field::{
     FieldChoice, FieldChoiceInput, FieldDefinition, FieldDefinitionEdit, FieldDefinitionInput,
     FieldTarget, FieldType, FieldValue, FieldValueInput, TargetFields,
 };
+mod workflow_state;
+pub use workflow_state::{
+    ScopeStates, StateCategory, TaskState, TaskStateInput, WorkflowState, WorkflowStateEdit,
+    WorkflowStateInput,
+};

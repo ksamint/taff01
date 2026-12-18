@@ -3,9 +3,9 @@
  "counts": {
   "modules": 21,
   "functions": 60,
-  "things": 84,
+  "things": 85,
   "flows": 5,
-  "pages": 34
+  "pages": 35
  },
  "groups": [
   {
@@ -395,14 +395,22 @@
   {
    "id": "workflow",
    "title": "Workflow",
-   "summary": "Planned named states, transition rules, reviews of people's work, automations and intake.",
+   "summary": "Named states inside the four statuses; planned transition rules, reviews of people's work, automations and intake.",
    "group": "work",
    "functions": [],
-   "pages": [],
-   "screens": [],
-   "tables": [],
-   "routes": 0,
-   "tools": 0,
+   "pages": [
+    "/orgs/states"
+   ],
+   "screens": [
+    "states-view.tsx",
+    "task-state.tsx"
+   ],
+   "tables": [
+    "task_states",
+    "workflow_states"
+   ],
+   "routes": 7,
+   "tools": 1,
    "specs": [
     "workflow.md"
    ],
@@ -1781,10 +1789,12 @@
    "title": "Named state",
    "tier": 2,
    "kind": "kind",
-   "summary": "A named state for a team or project within one of the four fixed task statuses.",
-   "modules": [],
+   "summary": "An ordered name for a team or project inside one of the four fixed task statuses. A task shows it only while it sits in that status.",
+   "modules": [
+    "workflow"
+   ],
    "partOf": "team",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "task-review",
@@ -2425,6 +2435,18 @@
    ],
    "partOf": "organization",
    "state": "stored"
+  },
+  {
+   "id": "state-board",
+   "title": "Named states on the board",
+   "tier": 2,
+   "kind": "view",
+   "summary": "The board, filters and agent task reads grouped by the named states the reader may see.",
+   "modules": [
+    "workflow"
+   ],
+   "partOf": "organization",
+   "state": "planned"
   },
   {
    "id": "multi-timeline",

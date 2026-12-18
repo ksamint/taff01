@@ -1,6 +1,6 @@
 # Spec: Workflow and documents
 
-Status: planned, plan 0005. Change this contract in the same commit as its implementation.
+Status: plan 0005. Named states (WF-2.1 to WF-2.3) shipped with E2; the rest is planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -42,22 +42,48 @@ administrative data shall be excluded from agent projections.
 
 ### Named states (WF-2)
 
-- WF-2.1 (E2) A human workspace admin or current team lead with
-  `workflow_state:manage` shall configure ordered labels for a team
-  or for one of its projects within `todo`, `in_progress`,
-  `needs_review` or `done`. A project label applies to its own project.
-  A team label applies to its projects. A label cannot redefine a category.
-- WF-2.2 (E2) A human task editor with `workflow_state:set` shall
-  associate an active label in the task's current category. Changing or
-  archiving a label shall not move tasks between categories. Task readers
-  using `workflow_state:read` shall see the label and its fixed category.
-  A label from a previous category shall not be displayed. At E2, scoped
-  agents may read the state definitions for teams or projects they can see.
+Shipped in plan 0005 E2 (migration 0056). `workflow_state:manage` is a human
+admin (`workspace:manage`) or the current lead of the team that holds the
+states or that the project belongs to; `workflow_state:read` is
+`workspace:read` for anyone but a guest; `workflow_state:set` is `task:edit`.
+No action was added to the shared permission list; each is rechecked against
+the current role, team lead and project team in every transaction.
+
+- WF-2.1 (E2) A human workspace admin or the current lead of the team shall
+  add, rename, reorder, archive and restore ordered states for a team or for
+  one of the team's projects inside `todo`, `in_progress`, `needs_review` or
+  `done`. A project state applies to its own project; a team state applies to
+  the team's projects while the project stays in that active team. Names are
+  trimmed, 1–40 characters, and unique among the scope's active states of one
+  status ignoring case (a duplicate is a conflict); a scope keeps at most 30
+  states per status. An edit carries the state's `version` and a `position`
+  among the states of its scope and status; a stale version is a conflict.
+  The status of a state never changes. An archived team or project takes no
+  state changes (a conflict). Only an admin manages the states of a project
+  that is in no team.
+- WF-2.2 (E2) A human who may edit the task shall give it one active state
+  of the task's current status that applies to its project; any other state
+  is invalid input. Clearing is idempotent. A state never moves a task
+  between statuses: the task shows its state only while the state is active,
+  in the task's current status and still applies to its project, so a status
+  change, an archive or a project leaving its team hides it and the reverse
+  shows it again. Anyone in the organization but a guest reads the states of
+  a team or project and a task's state; a guest or a person of another
+  organization is told it does not exist. The agent read
+  `projects.states.list` returns the active states that apply to a project,
+  in status and position order, and needs `tasks:read`; agents cannot write.
 - WF-2.3 (E2) Store `workflow_states(id, workspace_id, team_id, project_id,
-  category, name, position, version, archived_at)` with one scope and
-  `task_state(workspace_id, task_id, state_id, version)`. Use
-  `GET/POST /api/workflow-states`, `GET/PATCH /api/workflow-states/{id}`
-  and `GET/PUT/DELETE /api/workflow-states/tasks/{task_id}`.
+  category, name, position, version, archived_at)` with exactly one scope and
+  `task_states(id, workspace_id, task_id, state_id, version)`, one row per
+  task, both audited and removed with their team, project or task. Use
+  `GET /api/workflow-states?teamId=|projectId=` (the scope's states, its
+  team's active states for a project, and whether the reader manages them),
+  `POST /api/workflow-states`, `GET/PATCH /api/workflow-states/{id}` and
+  `GET/PUT/DELETE /api/workflow-states/tasks/{task_id}` (Caddy routes them to
+  api-rs). The screen is `/orgs/states`, its own lazy route opened from the
+  Organizations page for anyone but a guest; the task's state is picked in
+  task detail. Both follow the realtime families `workflow-states` and
+  `task-state`.
 - WF-2.4 (E2b) The board and filters shall display authorized named states
   by category. Scoped agents shall read state IDs, labels and categories
   for readable tasks without gaining state-write access. E2b adds no table
@@ -159,7 +185,7 @@ administrative data shall be excluded from agent projections.
 
 ## Acceptance
 
-| Requirement | Planned evidence |
+| Requirement | Evidence (planned where not yet built) |
 | --- | --- |
 | WF-1 | `backend/crates/taff-api/tests/documents.rs`, `e2e/documents.spec.ts` |
 | WF-2 | `backend/crates/taff-api/tests/workflow_states.rs`, `e2e/workflow-states.spec.ts` |

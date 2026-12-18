@@ -407,8 +407,8 @@ export const MODULES: ModuleMap[] = [
     id: "workflow",
     title: "Workflow",
     summary:
-      "Planned named states, transition rules, reviews of people's work, automations and intake.",
-    tables: [],
+      "Named states inside the four statuses; planned transition rules, reviews of people's work, automations and intake.",
+    tables: ["workflow_states", "task_states"],
     core: [],
     routes: [
       /^\/api\/workflow-states(\/|$)/,
@@ -417,8 +417,9 @@ export const MODULES: ModuleMap[] = [
       /^\/api\/automations(\/|$)/,
       /^\/api\/intake(\/|$)/,
     ],
-    tools: [],
-    pages: [],
+    tools: [/^projects\.states\./],
+    pages: [/^\/orgs\/states$/],
+    components: ["states-view.tsx", "task-state.tsx"],
   },
   {
     id: "documents",

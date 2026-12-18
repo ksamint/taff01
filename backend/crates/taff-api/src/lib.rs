@@ -17,6 +17,7 @@ mod teams;
 mod time_tracking;
 mod timeline;
 mod timeline_export;
+mod workflow_states;
 
 use axum::{
     Json, Router,
@@ -245,6 +246,20 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/goals/{id}/updates",
             get(goals::updates).post(goals::add_update),
+        )
+        .route(
+            "/api/workflow-states",
+            get(workflow_states::list).post(workflow_states::create),
+        )
+        .route(
+            "/api/workflow-states/{id}",
+            get(workflow_states::get).patch(workflow_states::edit),
+        )
+        .route(
+            "/api/workflow-states/tasks/{task_id}",
+            get(workflow_states::task)
+                .put(workflow_states::set_task)
+                .delete(workflow_states::clear_task),
         )
         .route("/api/teams", get(teams::list).post(teams::create))
         .route("/api/teams/{id}", get(teams::get).patch(teams::edit))

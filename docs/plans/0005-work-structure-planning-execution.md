@@ -123,7 +123,7 @@ with a path list, so a function adds one path.
 | T6 | `workload-capacity-planning` | Hours a week per person; load by week from planned tasks and logged time | `member_capacity` | Admins see all; a person sees their own |
 | T7 | `if-scenarios-before-committing` | A scenario holds plan changes and compares finish, critical path and load with the live plan. It changes nothing. | `scenarios`, `scenario_changes` | Project editors |
 | E1 | `documents-beside-work` | Documents on a project or an organization: versioned Markdown, linked from tasks | `documents`, `document_links` | Members write; readers of the project read |
-| E2 | `configurable-states-team-project` | Named states inside each of the four statuses, per team or project. Display and grouping only in this wave. | `workflow_states`, `task_state` | Admins and team leads define; task editors set |
+| E2 | `configurable-states-team-project` | Named states inside each of the four statuses, per team or project. Display and grouping only in this wave. Done in milestone 221. | `workflow_states`, `task_state` | Admins and team leads define; task editors set |
 
 ## Wave C · The work-item core in Rust (plan 0001, reordered)
 

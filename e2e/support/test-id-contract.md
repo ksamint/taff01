@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (603 distinct, 2570 uses)
+## Test ids (613 distinct, 2585 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -232,6 +232,7 @@ several do). “Also rendered by” lists the other files.
 | `restore-*` | 8 | crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
 | `review-check-*` | 12 | crm/contact-role-row.tsx, relations-view.tsx, review-view.tsx, summaries-admin.tsx | accessibility.spec.ts, agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
 | `role-*` | 7 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx | live/release/checklist.spec.ts, planning.spec.ts, release/checklist.spec.ts |
+| `state-add` | 2 | states-view.tsx | workflow-states.spec.ts |
 | `summary-share-revoke-confirm` | 1 | summary-share-panel.tsx | summaries.spec.ts |
 | `task-contact-add` | 4 | task-contacts.tsx | crm.spec.ts, live/crm.spec.ts, task-contacts.spec.ts |
 | `task-contact-confirm` | 3 | task-contacts.tsx | crm.spec.ts, live/crm.spec.ts, task-contacts.spec.ts |
@@ -570,6 +571,7 @@ several do). “Also rendered by” lists the other files.
 | `open-collections` | 1 |  | collections.spec.ts |
 | `open-fields` | 1 |  | fields.spec.ts |
 | `open-goals` | 1 |  | goals.spec.ts |
+| `open-states` | 1 |  | workflow-states.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
 | `open-teams` | 1 |  | teams.spec.ts |
 | `open-workspace-administration` | 1 |  | workspace-lifecycle.spec.ts |
@@ -770,6 +772,18 @@ several do). “Also rendered by” lists the other files.
 | `sms-resend` | 4 |  | sms-auth.spec.ts |
 | `sms-submit` | 4 |  | live/release/checklist.spec.ts, release/checklist.spec.ts, sms-auth.spec.ts |
 
+### states-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `state-name` | 3 | summaries-admin.tsx | workflow-states.spec.ts |
+| `state-new-name` | 2 | summaries-admin.tsx | workflow-states.spec.ts |
+| `state-up` | 1 |  | workflow-states.spec.ts |
+| `states-column-in_progress` | 1 |  | workflow-states.spec.ts |
+| `states-column-todo` | 1 |  | workflow-states.spec.ts |
+| `states-manage` | 1 |  | workflow-states.spec.ts |
+| `states-scope` | 1 |  | workflow-states.spec.ts |
+
 ### summaries-admin.tsx
 
 | Test id | Uses | Also rendered by | Used in |
@@ -884,6 +898,12 @@ several do). “Also rendered by” lists the other files.
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `task-schedule` | 13 |  | calendar.spec.ts, planning.spec.ts, task-detail.spec.ts, ui-v2.spec.ts |
+
+### task-state.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `task-state-select` | 2 |  | workflow-states.spec.ts |
 
 ### teams-view.tsx
 
