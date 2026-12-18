@@ -1025,6 +1025,7 @@ export * from "./field";
 export * from "./goal";
 export * from "./graph-image";
 export * from "./organization-settings";
+export * from "./plan-baseline";
 export * from "./project-actual";
 export * from "./project-health";
 export * from "./project-margin";

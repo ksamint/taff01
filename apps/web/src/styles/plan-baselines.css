@@ -1,0 +1,116 @@
+/* Saved baselines on the project timeline (plan 0005 T1). */
+.plan-baselines {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block: 16px;
+  min-width: 0;
+}
+.plan-baselines h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.plan-baselines-save,
+.plan-baselines-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.plan-baselines-save > input {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 360px;
+}
+.plan-baselines-pick select {
+  min-height: 36px;
+  max-width: 100%;
+  font: inherit;
+}
+.plan-baselines-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.plan-baselines-summary {
+  margin: 0;
+  font-weight: var(--weight-label);
+}
+.plan-baselines-rows {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-baselines-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: var(--hairline) solid var(--border);
+}
+@media (min-width: 900px) {
+  .plan-baselines-row {
+    grid-template-columns: minmax(160px, 28%) minmax(0, 1fr) minmax(200px, 26%);
+    align-items: center;
+    gap: 12px;
+  }
+}
+.plan-baselines-label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-baselines-change {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.plan-baselines-change.is-moved,
+.plan-baselines-change.is-unscheduled {
+  color: var(--warning);
+}
+.plan-baselines-change.is-removed {
+  color: var(--danger-text);
+}
+.plan-baselines-change.is-added,
+.plan-baselines-change.is-scheduled {
+  color: var(--success);
+}
+.plan-baselines-track {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius-control);
+  background: var(--accent-wash);
+}
+.plan-baselines-bar {
+  position: absolute;
+  height: 8px;
+  border-radius: 4px;
+}
+.plan-baselines-bar.is-saved {
+  top: 2px;
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+}
+.plan-baselines-bar.is-live {
+  bottom: 2px;
+  background: var(--accent);
+}
+.plan-baselines-dates {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 8px;
+  margin: 0;
+  font-size: 12px;
+}
+.plan-baselines-dates div {
+  display: contents;
+}
+.plan-baselines-dates dt {
+  color: var(--text-muted);
+}
+.plan-baselines-dates dd {
+  margin: 0;
+}

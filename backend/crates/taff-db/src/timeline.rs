@@ -604,3 +604,99 @@ impl Db {
         ))
     }
 }
+
+/// One bar of a project's Gantt as a baseline keeps it (plan 0005 T1).
+pub(crate) struct PlanBar {
+    pub(crate) kind: taff_contract::BaselineItemKind,
+    pub(crate) source_id: Uuid,
+    pub(crate) label: String,
+    pub(crate) start: Option<NaiveDate>,
+    pub(crate) finish: Option<NaiveDate>,
+}
+
+/// The organization's time zone, which baselines read dates in.
+pub(crate) async fn organization_zone(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+) -> Result<String> {
+    sqlx::query_scalar("SELECT time_zone FROM workspaces WHERE id = $1")
+        .bind(workspace_id)
+        .fetch_optional(connection)
+        .await
+        .map_err(database_error)?
+        .ok_or(CoreError::NotFound)
+}
+
+/// The bars the project's Gantt shows, in its order and in `time_zone`, then
+/// the project's tasks that have no bar (unscheduled), in task order. The
+/// caller has checked that `actor` may read the project.
+pub(crate) async fn plan_bars(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+    project_id: Uuid,
+    actor: Actor,
+    time_zone: &str,
+) -> Result<Vec<PlanBar>> {
+    let scope = ProjectScope {
+        workspace_id,
+        contract_amount: None,
+        currency: None,
+        actor,
+        resource: Resource {
+            workspace_id: Some(workspace_id.to_string()),
+            ..Resource::default()
+        },
+    };
+    let model = Db::timeline_model(connection, project_id, scope, time_zone, false).await?;
+    let invalid = || CoreError::Other(anyhow::anyhow!("invalid timeline item"));
+    let date = |value: &Value| -> Result<Option<NaiveDate>> {
+        value
+            .as_str()
+            .map(|text| NaiveDate::parse_from_str(text, "%Y-%m-%d").map_err(|_| invalid()))
+            .transpose()
+    };
+    let mut bars = Vec::new();
+    for item in model["items"].as_array().ok_or_else(invalid)? {
+        let kind = item["kind"]
+            .as_str()
+            .and_then(taff_contract::BaselineItemKind::parse)
+            .ok_or_else(invalid)?;
+        let source_id = item["id"]
+            .as_str()
+            .and_then(|id| Uuid::parse_str(id).ok())
+            .ok_or_else(invalid)?;
+        let (start, finish) = (date(&item["start"])?, date(&item["end"])?);
+        let (start, finish) = match (start, finish) {
+            (Some(start), Some(finish)) => (Some(start.min(finish)), Some(start.max(finish))),
+            _ => (None, None),
+        };
+        bars.push(PlanBar {
+            kind,
+            source_id,
+            label: item["title"].as_str().ok_or_else(invalid)?.to_owned(),
+            start,
+            finish,
+        });
+    }
+    let shown: Vec<Uuid> = bars.iter().map(|bar| bar.source_id).collect();
+    let unscheduled: Vec<(Uuid, String)> = sqlx::query_as(
+        "SELECT id, title FROM tasks
+         WHERE workspace_id = $1 AND project_id = $2 AND archived_at IS NULL
+           AND NOT (id = ANY($3::uuid[]))
+         ORDER BY number",
+    )
+    .bind(workspace_id)
+    .bind(project_id)
+    .bind(&shown)
+    .fetch_all(connection)
+    .await
+    .map_err(database_error)?;
+    bars.extend(unscheduled.into_iter().map(|(source_id, label)| PlanBar {
+        kind: taff_contract::BaselineItemKind::Task,
+        source_id,
+        label,
+        start: None,
+        finish: None,
+    }));
+    Ok(bars)
+}

@@ -460,14 +460,14 @@ export const THINGS: Thing[] = [
     "Who did what to which thing. Also drives live refresh.",
   ),
 
-  plannedThing(
+  thing(
     "plan-baseline",
     "Plan baseline",
     5,
     "output",
+    ["plan_baselines", "plan_baseline_items"],
     "project",
-    "T1",
-    "A saved snapshot of the project plan for variance comparison.",
+    "A named, immutable copy of a project's Gantt dates, compared with the live plan for start and finish variance.",
   ),
   plannedThing(
     "cycle",

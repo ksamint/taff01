@@ -3,6 +3,7 @@ import { agentMemoryListSchema } from "./agent-memory";
 import { collectionListSchema } from "./collection";
 import { targetFieldsSchema } from "./field";
 import { goalListSchema } from "./goal";
+import { agentBaselinesSchema } from "./plan-baseline";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
@@ -48,6 +49,13 @@ export const mcpRustReads = {
       "List the custom fields defined for projects in the agent's organization (active ones, and archived ones that still hold a value on this project) with the project's values. Requires tasks:read.",
     args: projectArgs,
     result: targetFieldsSchema,
+  },
+  "projects.baselines.list": {
+    title: "Read a project's saved baselines",
+    description:
+      "List a project's saved baselines, newest first, and compare the newest with the live plan: each task and milestone with its saved and live dates, the start and finish variance in days, and whether it moved, was added, removed, scheduled or is unscheduled. Read-only; requires tasks:read.",
+    args: projectArgs,
+    result: agentBaselinesSchema,
   },
   "projects.states.list": {
     title: "Read a project's named states",

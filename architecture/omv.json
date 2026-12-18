@@ -507,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 13,
+     "dependents": 14,
      "stored": [
       "projects"
      ]
@@ -954,13 +954,15 @@
     "id": "concept:plan-baseline",
     "type": "concept",
     "title": "Plan baseline",
-    "summary": "A saved snapshot of the project plan for variance comparison.",
+    "summary": "A named, immutable copy of a project's Gantt dates, compared with the live plan for start and finish variance.",
     "attrs": {
      "tier": 5,
-     "kind": "planned",
+     "kind": "output",
      "dependents": 0,
-     "plan": "0005",
-     "task": "T1"
+     "stored": [
+      "plan_baselines",
+      "plan_baseline_items"
+     ]
     }
    },
    {
@@ -1773,7 +1775,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies. Computes the critical path, forecast and project risk on read.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.",
     "attrs": {
      "lane": "Work"
     }
@@ -2504,7 +2506,7 @@
     "type": "requirement",
     "title": "PT-1 Saved baselines",
     "attrs": {
-     "statements": 2
+     "statements": 4
     }
    },
    {
@@ -3516,6 +3518,16 @@
     "title": "milestones"
    },
    {
+    "id": "table:plan_baseline_items",
+    "type": "table",
+    "title": "plan_baseline_items"
+   },
+   {
+    "id": "table:plan_baselines",
+    "type": "table",
+    "title": "plan_baselines"
+   },
+   {
     "id": "table:task_dependencies",
     "type": "table",
     "title": "task_dependencies"
@@ -3524,6 +3536,30 @@
     "id": "table:task_plans",
     "type": "table",
     "title": "task_plans"
+   },
+   {
+    "id": "route:GET /api/baselines",
+    "type": "route",
+    "title": "GET /api/baselines",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/baselines",
+    "type": "route",
+    "title": "POST /api/baselines",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/baselines/{id}",
+    "type": "route",
+    "title": "GET /api/baselines/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
    },
    {
     "id": "route:POST /api/dependencies",
@@ -3606,6 +3642,14 @@
     }
    },
    {
+    "id": "tool:projects.baselines.list",
+    "type": "tool",
+    "title": "projects.baselines.list",
+    "attrs": {
+     "title": "Read a project's saved baselines"
+    }
+   },
+   {
     "id": "tool:tasks.plan",
     "type": "tool",
     "title": "tasks.plan",
@@ -3667,6 +3711,14 @@
     "title": "timeline-scene.tsx",
     "attrs": {
      "file": "apps/web/src/components/timeline-scene.tsx"
+    }
+   },
+   {
+    "id": "screen:plan-baselines.tsx",
+    "type": "screen",
+    "title": "plan-baselines.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/plan-baselines.tsx"
     }
    },
    {
@@ -7475,6 +7527,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
     "from": "concept:project-budget",
     "to": "concept:project",
     "type": "requires"
@@ -7908,6 +7965,11 @@
     "from": "concept:plan-baseline",
     "to": "concept:project",
     "type": "part_of"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "module:planning",
+    "type": "kept_by"
    },
    {
     "from": "concept:cycle",
@@ -9818,6 +9880,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "concept:plan",
     "to": "function:dependency:edit",
     "type": "has_function"
@@ -9877,6 +9944,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-1",
     "type": "must_satisfy"
@@ -9897,6 +9969,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-2",
     "type": "must_satisfy"
@@ -9917,6 +9994,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-3",
     "type": "must_satisfy"
@@ -9937,6 +10019,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-4",
     "type": "must_satisfy"
@@ -9957,6 +10044,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-5",
     "type": "must_satisfy"
@@ -9977,6 +10069,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-6",
     "type": "must_satisfy"
@@ -9997,6 +10094,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-7",
     "type": "must_satisfy"
@@ -10013,6 +10115,11 @@
    },
    {
     "from": "module:planning",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:plan-baseline",
     "to": "requirement:PT-8",
     "type": "must_satisfy"
    },
@@ -14247,6 +14354,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:plan-baseline",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "concept:plan",
     "to": "flow:plan",
     "type": "in_flow"
@@ -14692,12 +14804,37 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:plan_baseline_items",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:plan_baselines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:task_dependencies",
     "to": "module:planning",
     "type": "belongs_to"
    },
    {
     "from": "table:task_plans",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/baselines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/baselines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/baselines/{id}",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -14752,6 +14889,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.baselines.list",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:tasks.plan",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14788,6 +14930,11 @@
    },
    {
     "from": "screen:timeline-scene.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:plan-baselines.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -18417,6 +18564,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:plan_baseline_items",
+    "to": "table:plan_baselines",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:plan_baselines",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
     "from": "table:project_audience_tags",
     "to": "table:audience_tags",
     "type": "refers_to"
@@ -18924,6 +19081,16 @@
    {
     "from": "concept:audit_record",
     "to": "table:activity",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "table:plan_baselines",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "table:plan_baseline_items",
     "type": "stored_in"
    },
    {

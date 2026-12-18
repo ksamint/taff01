@@ -7,6 +7,7 @@ mod goals;
 mod mcp_read_tools;
 mod mcp_upstream;
 mod organization_settings;
+mod plan_baselines;
 mod project_actual;
 mod project_health;
 mod project_phases;
@@ -247,6 +248,11 @@ pub fn router() -> Router<AppState> {
             "/api/goals/{id}/updates",
             get(goals::updates).post(goals::add_update),
         )
+        .route(
+            "/api/baselines",
+            get(plan_baselines::list).post(plan_baselines::create),
+        )
+        .route("/api/baselines/{id}", get(plan_baselines::get))
         .route(
             "/api/workflow-states",
             get(workflow_states::list).post(workflow_states::create),

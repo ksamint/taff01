@@ -6,6 +6,7 @@ mod dashboards;
 mod fields;
 mod goals;
 mod mcp_calls;
+mod plan_baselines;
 mod project_actual;
 mod project_health;
 mod project_margin;

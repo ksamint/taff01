@@ -4,7 +4,7 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies. Computes the critical path, forecast and project risk on read.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.'
       ui = layer 'Screens' {
         #web
         timeline_view = screen 'timeline-view.tsx' {
@@ -13,9 +13,18 @@ model {
         timeline_scene = screen 'timeline-scene.tsx' {
           link ../../apps/web/src/components/timeline-scene.tsx
         }
+        plan_baselines = screen 'plan-baselines.tsx' {
+          link ../../apps/web/src/components/plan-baselines.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
+        api_baselines = routes '/api/baselines (3)' {
+          description 'GET /api/baselines
+POST /api/baselines
+GET /api/baselines/{id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
         api_dependencies = routes '/api/dependencies (2)' {
           description 'POST /api/dependencies
 DELETE /api/dependencies/:id'
@@ -47,6 +56,10 @@ GET /api/projects/:id/timeline'
           description 'Remove dependency'
           link ../../apps/api/src/mcp-timeline.ts
         }
+        projects_baselines_list = tool 'projects.baselines.list' {
+          description 'Read a project\'s saved baselines'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         tasks_plan = tool 'tasks.plan' {
           description 'Plan task dates'
           link ../../apps/api/src/mcp-timeline.ts
@@ -76,6 +89,8 @@ GET /api/projects/:id/timeline'
       data = layer 'Tables' {
         #db
         milestones = table 'milestones'
+        plan_baseline_items = table 'plan_baseline_items'
+        plan_baselines = table 'plan_baselines'
         task_dependencies = table 'task_dependencies'
         task_plans = table 'task_plans'
       }

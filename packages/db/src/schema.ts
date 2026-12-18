@@ -1666,6 +1666,83 @@ export const taskStates = pgTable(
   ],
 );
 
+// Saved baselines (plan 0005 T1, spec planning-time.md PT-1): an immutable,
+// named copy of a project's Gantt dates. Items keep their source id, label
+// and dates when the live task or milestone goes away; Rust owns every read
+// and write.
+export const planBaselines = pgTable(
+  "plan_baselines",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    name: text("name").notNull(),
+    timeZone: text("time_zone").notNull(),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("plan_baselines_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "plan_baselines_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    index("plan_baselines_project_idx").on(t.projectId, t.createdAt),
+    check(
+      "plan_baselines_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 80 AND btrim(${t.name}) <> ''`,
+    ),
+    check(
+      "plan_baselines_time_zone_check",
+      sql`length(${t.timeZone}) BETWEEN 1 AND 100`,
+    ),
+  ],
+);
+
+export const planBaselineItems = pgTable(
+  "plan_baseline_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    baselineId: uuid("baseline_id").notNull(),
+    itemKind: text("item_kind").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    label: text("label").notNull(),
+    startDate: date("start_date"),
+    finishDate: date("finish_date"),
+    position: integer("position").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "plan_baseline_items_baseline_fk",
+      columns: [t.workspaceId, t.baselineId],
+      foreignColumns: [planBaselines.workspaceId, planBaselines.id],
+    }).onDelete("cascade"),
+    uniqueIndex("plan_baseline_items_source_unique").on(
+      t.baselineId,
+      t.itemKind,
+      t.sourceId,
+    ),
+    index("plan_baseline_items_baseline_idx").on(t.baselineId, t.position),
+    check(
+      "plan_baseline_items_kind_check",
+      sql`${t.itemKind} IN ('task', 'milestone')`,
+    ),
+    check(
+      "plan_baseline_items_label_check",
+      sql`char_length(${t.label}) BETWEEN 1 AND 500`,
+    ),
+    check(
+      "plan_baseline_items_dates_check",
+      sql`num_nulls(${t.startDate}, ${t.finishDate}) IN (0, 2) AND (${t.startDate} IS NULL OR ${t.startDate} <= ${t.finishDate})`,
+    ),
+    check("plan_baseline_items_position_check", sql`${t.position} >= 0`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(
