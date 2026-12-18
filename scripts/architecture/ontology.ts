@@ -209,14 +209,14 @@ export const THINGS: Thing[] = [
     "organization",
     "A collection of projects nested at most three levels, with progress and risk roll-ups. It hides nothing and grants nothing.",
   ),
-  plannedThing(
+  thing(
     "goal",
     "Goal",
     2,
     "kind",
+    ["goals", "goal_links", "goal_updates"],
     "organization",
-    "W3",
-    "An outcome measured by a unit, starting value, target and current value.",
+    "An outcome measured by a unit, starting value, target and current value, linked to the collections and projects it advances. It hides nothing and grants nothing.",
   ),
   plannedThing(
     "task-project",

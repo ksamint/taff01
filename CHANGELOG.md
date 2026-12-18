@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Organizations can set goals: anyone but a guest creates a goal with a start, a target and an optional unit, records new values with a note and links the collections and projects it advances. The goal shows its progress and every measurement. Only the owner and admins change a goal, and only an admin hands it to someone else. Members read goals under Organizations → Goals; guests do not. Agents read them through the new `goals.list` tool; the catalog now has 46 tools.
 - Organizations can have collections of projects: an admin creates an initiative or a portfolio, nests it up to three levels and names a lead, who can rename it, move it and link projects. Each collection shows its projects, tasks done, overdue tasks and how many of its projects are at risk, counted across the collections inside it. Members read them under Organizations → Collections; guests do not. Agents read them through the new `collections.list` tool; the catalog now has 45 tools.
 - A project timeline starts loading its rows together with its own code instead of after it, so on a slow phone connection the rows arrive one round trip sooner.
 - Tooling only: the Lighthouse and LCP probes measure the project board on a phone again (they waited for a desktop-only tab), accept the calendar's first-paint grid, and say which check failed and that the probe needs the API running. `TAFF_SOURCE_MAPS=1` builds the web app with browser source maps for profiling.

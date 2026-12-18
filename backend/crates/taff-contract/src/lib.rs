@@ -64,3 +64,5 @@ mod collection;
 pub use collection::{
     Collection, CollectionEdit, CollectionInput, CollectionKind, CollectionRollup,
 };
+mod goal;
+pub use goal::{Goal, GoalEdit, GoalInput, GoalLink, GoalLinkInput, GoalUpdate, GoalUpdateInput};

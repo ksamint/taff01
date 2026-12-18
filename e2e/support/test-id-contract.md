@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (566 distinct, 2508 uses)
+## Test ids (586 distinct, 2541 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -243,7 +243,7 @@ several do). “Also rendered by” lists the other files.
 | `team-supervisor-*` | 1 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx | agent-creation.spec.ts |
 | `token-confirm` | 8 | mcp-view.tsx | live/oauth-member.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, release/checklist.spec.ts |
 | `verify-email-confirm` | 3 | email-verification.tsx | planning.spec.ts |
-| `workspace-*` | 59 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, collections.spec.ts, crm.spec.ts, finance-visibility.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, organization-time-zone.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, teams.spec.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
+| `workspace-*` | 60 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | access.spec.ts, agent-creation.spec.ts, agent-memory.spec.ts, audience-editing.spec.ts, audit.spec.ts, board-access.spec.ts, calendar.spec.ts, collections.spec.ts, crm.spec.ts, finance-visibility.spec.ts, goals.spec.ts, live/live.ts, live/oauth-member.spec.ts, live/platform.spec.ts, live/release/checklist.spec.ts, mcp-oauth.spec.ts, me.spec.ts, mind.spec.ts, operation-templates.spec.ts, optimistic-m4.spec.ts, organization-default.spec.ts, organization-time-zone.spec.ts, planning.spec.ts, project-finance.spec.ts, project-graph-view.spec.ts, project-profile.spec.ts, release/checklist.spec.ts, support/agent-workspace.ts, teams.spec.ts, timeline.spec.ts, workspace-lifecycle.spec.ts |
 
 ### crm/contact-role-row.tsx
 
@@ -327,6 +327,30 @@ several do). “Also rendered by” lists the other files.
 | --- | ---: | --- | --- |
 | `email-delivery-status` | 1 |  | planning.spec.ts |
 | `request-email-verification` | 1 |  | planning.spec.ts |
+
+### goals-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `goal-add-link` | 1 |  | goals.spec.ts |
+| `goal-add-link-save` | 1 |  | goals.spec.ts |
+| `goal-detail` | 2 |  | goals.spec.ts |
+| `goal-history` | 2 |  | goals.spec.ts |
+| `goal-links` | 1 |  | goals.spec.ts |
+| `goal-name` | 2 | summaries-admin.tsx | goals.spec.ts |
+| `goal-new` | 2 |  | goals.spec.ts |
+| `goal-note` | 1 |  | goals.spec.ts |
+| `goal-owner` | 1 |  | goals.spec.ts |
+| `goal-progress` | 3 |  | goals.spec.ts |
+| `goal-rename` | 2 |  | goals.spec.ts |
+| `goal-row` | 2 |  | goals.spec.ts |
+| `goal-save` | 2 |  | goals.spec.ts |
+| `goal-start` | 1 |  | goals.spec.ts |
+| `goal-target` | 2 |  | goals.spec.ts |
+| `goal-unit` | 1 |  | goals.spec.ts |
+| `goal-value` | 3 |  | goals.spec.ts |
+| `goal-value-save` | 1 |  | goals.spec.ts |
+| `goals-empty` | 1 |  | goals.spec.ts |
 
 ### grant-actions.tsx
 
@@ -518,6 +542,7 @@ several do). “Also rendered by” lists the other files.
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
 | `open-collections` | 1 |  | collections.spec.ts |
+| `open-goals` | 1 |  | goals.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
 | `open-teams` | 1 |  | teams.spec.ts |
 | `open-workspace-administration` | 1 |  | workspace-lifecycle.spec.ts |

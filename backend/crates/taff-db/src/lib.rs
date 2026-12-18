@@ -3,6 +3,7 @@ mod agent_memory;
 mod collections;
 mod costs;
 mod dashboards;
+mod goals;
 mod mcp_calls;
 mod project_actual;
 mod project_health;

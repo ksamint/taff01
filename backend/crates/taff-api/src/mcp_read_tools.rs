@@ -299,6 +299,11 @@ async fn handle_call(
                             serde_json::to_value(collections)
                                 .map_err(|error| CoreError::Other(error.into()))
                         })
+                } else if tool.name == "goals.list" {
+                    // Plan 0005 W3: the goals of the agent's organization with current values.
+                    state.db.agent_goals(&agent).await.and_then(|goals| {
+                        serde_json::to_value(goals).map_err(|error| CoreError::Other(error.into()))
+                    })
                 } else if tool.name == "teams.list" {
                     // Plan 0005 W1: the teams of the agent's organization; no id to pass.
                     state.db.agent_teams(&agent).await.and_then(|teams| {

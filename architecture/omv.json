@@ -448,7 +448,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 18,
+     "dependents": 19,
      "stored": [
       "workspaces",
       "workspace_invites"
@@ -507,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 10,
+     "dependents": 11,
      "stored": [
       "projects"
      ]
@@ -575,7 +575,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 0,
+     "dependents": 1,
      "stored": [
       "collections",
       "collection_projects"
@@ -586,13 +586,16 @@
     "id": "concept:goal",
     "type": "concept",
     "title": "Goal",
-    "summary": "An outcome measured by a unit, starting value, target and current value.",
+    "summary": "An outcome measured by a unit, starting value, target and current value, linked to the collections and projects it advances. It hides nothing and grants nothing.",
     "attrs": {
      "tier": 2,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0005",
-     "task": "W3"
+     "stored": [
+      "goals",
+      "goal_links",
+      "goal_updates"
+     ]
     }
    },
    {
@@ -1744,7 +1747,7 @@
     "id": "module:structure",
     "type": "module",
     "title": "Work structure",
-    "summary": "Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.",
+    "summary": "Teams, collections of projects and goals; planned organization groups, further projects, fields and templates.",
     "attrs": {
      "lane": "Work"
     }
@@ -5974,6 +5977,21 @@
     "title": "collections"
    },
    {
+    "id": "table:goal_links",
+    "type": "table",
+    "title": "goal_links"
+   },
+   {
+    "id": "table:goal_updates",
+    "type": "table",
+    "title": "goal_updates"
+   },
+   {
+    "id": "table:goals",
+    "type": "table",
+    "title": "goals"
+   },
+   {
     "id": "table:project_teams",
     "type": "table",
     "title": "project_teams"
@@ -6032,6 +6050,70 @@
     "id": "route:PUT /api/collections/{id}/projects/{project_id}",
     "type": "route",
     "title": "PUT /api/collections/{id}/projects/{project_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/goals",
+    "type": "route",
+    "title": "GET /api/goals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/goals",
+    "type": "route",
+    "title": "POST /api/goals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/goals/{id}",
+    "type": "route",
+    "title": "GET /api/goals/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/goals/{id}",
+    "type": "route",
+    "title": "PATCH /api/goals/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/goals/{id}/links",
+    "type": "route",
+    "title": "POST /api/goals/{id}/links",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/goals/{id}/links/{link_id}",
+    "type": "route",
+    "title": "DELETE /api/goals/{id}/links/{link_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/goals/{id}/updates",
+    "type": "route",
+    "title": "GET /api/goals/{id}/updates",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/goals/{id}/updates",
+    "type": "route",
+    "title": "POST /api/goals/{id}/updates",
     "attrs": {
      "file": "backend/crates/taff-api/src/lib.rs"
     }
@@ -6109,6 +6191,14 @@
     }
    },
    {
+    "id": "tool:goals.list",
+    "type": "tool",
+    "title": "goals.list",
+    "attrs": {
+     "title": "Read the organization's goals"
+    }
+   },
+   {
     "id": "tool:teams.list",
     "type": "tool",
     "title": "teams.list",
@@ -6122,6 +6212,14 @@
     "title": "/orgs/collections",
     "attrs": {
      "file": "apps/web/app/orgs/collections/page.tsx"
+    }
+   },
+   {
+    "id": "screen:/orgs/goals",
+    "type": "screen",
+    "title": "/orgs/goals",
+    "attrs": {
+     "file": "apps/web/app/orgs/goals/page.tsx"
     }
    },
    {
@@ -6146,6 +6244,14 @@
     "title": "collections-view.tsx",
     "attrs": {
      "file": "apps/web/src/components/collections-view.tsx"
+    }
+   },
+   {
+    "id": "screen:goals-view.tsx",
+    "type": "screen",
+    "title": "goals-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/goals-view.tsx"
     }
    },
    {
@@ -6913,6 +7019,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:goal",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:member",
     "to": "concept:organization",
     "type": "requires"
@@ -7108,6 +7219,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:goal",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
     "from": "concept:milestone",
     "to": "concept:project",
     "type": "requires"
@@ -7259,8 +7375,18 @@
    },
    {
     "from": "concept:goal",
+    "to": "concept:collection",
+    "type": "requires"
+   },
+   {
+    "from": "concept:goal",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:goal",
+    "to": "module:structure",
+    "type": "kept_by"
    },
    {
     "from": "concept:task-project",
@@ -9191,6 +9317,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:goal",
+    "to": "requirement:WS-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
     "to": "requirement:WS-4",
     "type": "must_satisfy"
@@ -9206,6 +9337,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:goal",
+    "to": "requirement:WS-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "module:structure",
     "to": "requirement:WS-5",
     "type": "must_satisfy"
@@ -9217,6 +9353,11 @@
    },
    {
     "from": "concept:collection",
+    "to": "requirement:WS-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:goal",
     "to": "requirement:WS-5",
     "type": "must_satisfy"
    },
@@ -9232,6 +9373,11 @@
    },
    {
     "from": "concept:collection",
+    "to": "requirement:WS-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:goal",
     "to": "requirement:WS-6",
     "type": "must_satisfy"
    },
@@ -9247,6 +9393,11 @@
    },
    {
     "from": "concept:collection",
+    "to": "requirement:WS-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:goal",
     "to": "requirement:WS-7",
     "type": "must_satisfy"
    },
@@ -9262,6 +9413,11 @@
    },
    {
     "from": "concept:collection",
+    "to": "requirement:WS-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:goal",
     "to": "requirement:WS-8",
     "type": "must_satisfy"
    },
@@ -9277,6 +9433,11 @@
    },
    {
     "from": "concept:collection",
+    "to": "requirement:WS-9",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:goal",
     "to": "requirement:WS-9",
     "type": "must_satisfy"
    },
@@ -15795,6 +15956,21 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:goal_links",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:goal_updates",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:goals",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:project_teams",
     "to": "module:structure",
     "type": "belongs_to"
@@ -15836,6 +16012,46 @@
    },
    {
     "from": "route:PUT /api/collections/{id}/projects/{project_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/goals",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/goals",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/goals/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/goals/{id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/goals/{id}/links",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/goals/{id}/links/{link_id}",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/goals/{id}/updates",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/goals/{id}/updates",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -15885,12 +16101,22 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:goals.list",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:teams.list",
     "to": "module:structure",
     "type": "belongs_to"
    },
    {
     "from": "screen:/orgs/collections",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:/orgs/goals",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -15906,6 +16132,11 @@
    },
    {
     "from": "screen:collections-view.tsx",
+    "to": "module:structure",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:goals-view.tsx",
     "to": "module:structure",
     "type": "belongs_to"
    },
@@ -17490,6 +17721,31 @@
     "type": "refers_to"
    },
    {
+    "from": "table:goal_links",
+    "to": "table:collections",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:goal_links",
+    "to": "table:goals",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:goal_links",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:goal_updates",
+    "to": "table:goals",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:goals",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
     "from": "table:grants",
     "to": "table:members",
     "type": "refers_to"
@@ -17957,6 +18213,21 @@
    {
     "from": "concept:collection",
     "to": "table:collection_projects",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:goal",
+    "to": "table:goals",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:goal",
+    "to": "table:goal_links",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:goal",
+    "to": "table:goal_updates",
     "type": "stored_in"
    },
    {

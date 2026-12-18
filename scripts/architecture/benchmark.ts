@@ -23,14 +23,14 @@ export const ASSESSMENT: Assessment = {
       note: "Search and the brief can read across organizations. Planned: plan 0005, W4.",
     },
     "goals-measure-target": {
-      status: "no",
-      where: ["concept:goal"],
-      note: "Sector indicators are named but carry no values. Planned: plan 0005, W3.",
+      status: "yes",
+      where: ["concept:goal", "module:structure", "tool:goals.list"],
+      note: "The owner records values against a start and a target; members and agents read the history.",
     },
     "initiatives-efforts-advance-goals": {
-      status: "partial",
+      status: "yes",
       where: ["concept:collection", "module:structure", "concept:goal"],
-      note: "Initiatives group projects in up to three levels with progress and risk roll-ups; they do not yet link to goals. Planned: plan 0005, W3.",
+      note: "Initiatives group projects in up to three levels with progress and risk roll-ups, and goals name the initiatives and projects they advance.",
     },
     "portfolios-projects-managed-reported": {
       status: "yes",

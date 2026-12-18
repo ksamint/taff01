@@ -122,3 +122,24 @@
   font-size: 14px;
   font-weight: 400;
 }
+/* Goals (plan 0005 W3) */
+.goals-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  margin-block: 4px;
+  border-radius: 3px;
+  background: var(--border-line);
+  overflow: hidden;
+}
+.goals-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+}
+.goals-measure input {
+  max-inline-size: 9rem;
+}
+.goals-history li {
+  flex-wrap: wrap;
+}

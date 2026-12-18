@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 84,
   "flows": 5,
-  "pages": 32
+  "pages": 33
  },
  "groups": [
   {
@@ -294,26 +294,31 @@
   {
    "id": "structure",
    "title": "Work structure",
-   "summary": "Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.",
+   "summary": "Teams, collections of projects and goals; planned organization groups, further projects, fields and templates.",
    "group": "work",
    "functions": [],
    "pages": [
     "/orgs/collections",
+    "/orgs/goals",
     "/orgs/teams"
    ],
    "screens": [
     "teams-view.tsx",
-    "collections-view.tsx"
+    "collections-view.tsx",
+    "goals-view.tsx"
    ],
    "tables": [
     "collection_projects",
     "collections",
+    "goal_links",
+    "goal_updates",
+    "goals",
     "project_teams",
     "team_members",
     "teams"
    ],
-   "routes": 14,
-   "tools": 2,
+   "routes": 22,
+   "tools": 3,
    "specs": [
     "work-structure.md"
    ],
@@ -1715,10 +1720,12 @@
    "title": "Goal",
    "tier": 2,
    "kind": "kind",
-   "summary": "An outcome measured by a unit, starting value, target and current value.",
-   "modules": [],
+   "summary": "An outcome measured by a unit, starting value, target and current value, linked to the collections and projects it advances. It hides nothing and grants nothing.",
+   "modules": [
+    "structure"
+   ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "task-project",
