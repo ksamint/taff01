@@ -1,0 +1,483 @@
+{
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A whole replacement of the editable fields, checked against `version`. Only an admin changes the owner.",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "name": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "ownerMemberId": {
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "startValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "targetValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "unit": {
+        "maxLength": 24,
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "archived",
+      "name",
+      "startValue",
+      "targetValue",
+      "unit",
+      "version"
+    ],
+    "title": "GoalEdit",
+    "type": "object"
+  },
+  "goal": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "GoalLink": {
+        "additionalProperties": false,
+        "description": "One collection or one project a goal advances.",
+        "properties": {
+          "collectionId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "Plan 0005 W3 (spec work-structure.md WS-5): a goal measures one number from a starting value toward a target. Its current value is the latest update, or the starting value before any.",
+    "properties": {
+      "archivedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "currentValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "links": {
+        "description": "Collections and projects it advances that are not archived.",
+        "items": {
+          "$ref": "#/definitions/GoalLink"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "measuredAt": {
+        "description": "When the current value was measured; none before the first update.",
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "ownerMemberId": {
+        "description": "The person who updates it; none after the owner left.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "startValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "targetValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "unit": {
+        "maxLength": 24,
+        "type": "string"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "currentValue",
+      "id",
+      "links",
+      "name",
+      "startValue",
+      "targetValue",
+      "unit",
+      "updatedAt",
+      "version",
+      "workspaceId"
+    ],
+    "title": "Goal",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A new goal, owned by the person who creates it.",
+    "properties": {
+      "name": {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+      },
+      "startValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "targetValue": {
+        "format": "double",
+        "type": "number"
+      },
+      "unit": {
+        "default": "",
+        "maxLength": 24,
+        "type": "string"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "startValue",
+      "targetValue",
+      "workspaceId"
+    ],
+    "title": "GoalInput",
+    "type": "object"
+  },
+  "link": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Exactly one of the two.",
+    "properties": {
+      "collectionId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "projectId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "title": "GoalLinkInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "Goal": {
+        "additionalProperties": false,
+        "description": "Plan 0005 W3 (spec work-structure.md WS-5): a goal measures one number from a starting value toward a target. Its current value is the latest update, or the starting value before any.",
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currentValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "links": {
+            "description": "Collections and projects it advances that are not archived.",
+            "items": {
+              "$ref": "#/definitions/GoalLink"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "measuredAt": {
+            "description": "When the current value was measured; none before the first update.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ownerMemberId": {
+            "description": "The person who updates it; none after the owner left.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "targetValue": {
+            "format": "double",
+            "type": "number"
+          },
+          "unit": {
+            "maxLength": 24,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentValue",
+          "id",
+          "links",
+          "name",
+          "startValue",
+          "targetValue",
+          "unit",
+          "updatedAt",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "GoalLink": {
+        "additionalProperties": false,
+        "description": "One collection or one project a goal advances.",
+        "properties": {
+          "collectionId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/Goal"
+    },
+    "title": "Array_of_Goal",
+    "type": "array"
+  },
+  "update": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "One measurement of a goal.",
+    "properties": {
+      "createdAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "goalId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "memberId": {
+        "description": "The person who measured it; none after they left.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "note": {
+        "maxLength": 280,
+        "type": "string"
+      },
+      "value": {
+        "format": "double",
+        "type": "number"
+      }
+    },
+    "required": [
+      "createdAt",
+      "goalId",
+      "id",
+      "note",
+      "value"
+    ],
+    "title": "GoalUpdate",
+    "type": "object"
+  },
+  "updateInput": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "note": {
+        "default": "",
+        "maxLength": 280,
+        "type": "string"
+      },
+      "value": {
+        "format": "double",
+        "type": "number"
+      }
+    },
+    "required": [
+      "value"
+    ],
+    "title": "GoalUpdateInput",
+    "type": "object"
+  },
+  "updates": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "GoalUpdate": {
+        "additionalProperties": false,
+        "description": "One measurement of a goal.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "goalId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "memberId": {
+            "description": "The person who measured it; none after they left.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "value": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "createdAt",
+          "goalId",
+          "id",
+          "note",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/GoalUpdate"
+    },
+    "title": "Array_of_GoalUpdate",
+    "type": "array"
+  }
+}

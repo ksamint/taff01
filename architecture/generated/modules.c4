@@ -1065,11 +1065,14 @@ GET /api/workspaces/archived'
       mcp -> rules 'calls'
     }
     structure = module 'Work structure' {
-      description 'Teams and collections of projects; planned goals, organization groups, further projects, fields and templates.'
+      description 'Teams, collections of projects and goals; planned organization groups, further projects, fields and templates.'
       ui = layer 'Screens' {
         #web
         page_orgs_collections = screen '/orgs/collections' {
           link ../../apps/web/app/orgs/collections/page.tsx
+        }
+        page_orgs_goals = screen '/orgs/goals' {
+          link ../../apps/web/app/orgs/goals/page.tsx
         }
         page_orgs_teams = screen '/orgs/teams' {
           link ../../apps/web/app/orgs/teams/page.tsx
@@ -1079,6 +1082,9 @@ GET /api/workspaces/archived'
         }
         collections_view = screen 'collections-view.tsx' {
           link ../../apps/web/src/components/collections-view.tsx
+        }
+        goals_view = screen 'goals-view.tsx' {
+          link ../../apps/web/src/components/goals-view.tsx
         }
       }
       rest = layer 'REST routes' {
@@ -1090,6 +1096,17 @@ GET /api/collections/{id}
 PATCH /api/collections/{id}
 DELETE /api/collections/{id}/projects/{project_id}
 PUT /api/collections/{id}/projects/{project_id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_goals = routes '/api/goals (8)' {
+          description 'GET /api/goals
+POST /api/goals
+GET /api/goals/{id}
+PATCH /api/goals/{id}
+POST /api/goals/{id}/links
+DELETE /api/goals/{id}/links/{link_id}
+GET /api/goals/{id}/updates
+POST /api/goals/{id}/updates'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_teams = routes '/api/teams (8)' {
@@ -1110,6 +1127,10 @@ PUT /api/teams/{id}/projects/{project_id}'
           description 'Read the organization\'s collections'
           link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
+        goals_list = tool 'goals.list' {
+          description 'Read the organization\'s goals'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         teams_list = tool 'teams.list' {
           description 'Read the organization\'s teams'
           link ../../backend/crates/taff-api/src/mcp_read_tools.rs
@@ -1119,6 +1140,9 @@ PUT /api/teams/{id}/projects/{project_id}'
         #db
         collection_projects = table 'collection_projects'
         collections = table 'collections'
+        goal_links = table 'goal_links'
+        goal_updates = table 'goal_updates'
+        goals = table 'goals'
         project_teams = table 'project_teams'
         team_members = table 'team_members'
         teams = table 'teams'

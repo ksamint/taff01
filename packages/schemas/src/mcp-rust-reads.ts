@@ -1,6 +1,7 @@
 import { optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
 import { collectionListSchema } from "./collection";
+import { goalListSchema } from "./goal";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
@@ -59,6 +60,13 @@ export const mcpRustReads = {
       "List the active collections (initiatives and portfolios) of the agent's organization with kind, parent, lead, linked projects that are not archived and a roll-up over the collection and its active descendants: projects, tasks, done, overdue and project health. A collection grants no access. Requires tasks:read.",
     args: strictObject({ workspaceId: optional(idSchema) }),
     result: collectionListSchema,
+  },
+  "goals.list": {
+    title: "Read the organization's goals",
+    description:
+      "List the active goals of the agent's organization with owner, unit, starting value, target, current value (the latest measurement, or the starting value), when it was measured and the collections and projects each advances that are not archived. A goal grants no access. Requires tasks:read.",
+    args: strictObject({ workspaceId: optional(idSchema) }),
+    result: goalListSchema,
   },
   "teams.list": {
     title: "Read the organization's teams",

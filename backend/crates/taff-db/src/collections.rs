@@ -187,12 +187,12 @@ fn workspace(workspace_id: Uuid) -> Resource {
 }
 
 /// `collection:read`: a member, admin or agent that may read the organization; never a guest.
-fn reads(actor: &Actor, workspace_id: Uuid) -> bool {
+pub(crate) fn reads(actor: &Actor, workspace_id: Uuid) -> bool {
     actor.role != Role::Guest && can(Some(actor), Action::WorkspaceRead, &workspace(workspace_id))
 }
 
 /// A human admin of the organization.
-fn admin(actor: &Actor, workspace_id: Uuid) -> bool {
+pub(crate) fn admin(actor: &Actor, workspace_id: Uuid) -> bool {
     can(
         Some(actor),
         Action::WorkspaceManage,
@@ -284,7 +284,7 @@ async fn managed(connection: &mut PgConnection, user_id: &str, id: Uuid) -> Resu
 }
 
 /// A lead is a person of the organization who is not a guest.
-async fn require_lead(
+pub(crate) async fn require_lead(
     connection: &mut PgConnection,
     workspace_id: Uuid,
     member: Uuid,

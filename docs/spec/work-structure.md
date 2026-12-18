@@ -1,13 +1,13 @@
 # Spec: Work structure
 
-Status: plan 0005. Teams (WS-3) shipped with W1 and collections (WS-4) with W2; the rest is planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. Teams (WS-3) shipped with W1, collections (WS-4) with W2 and goals (WS-5) with W3; the rest is planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
 | Role | Planned authority |
 | --- | --- |
 | System administrator | Manage organization groups. Group reads still filter by the reader's memberships. |
-| Workspace admin | Manage teams, collections and field definitions. Save and use templates. |
+| Workspace admin | Manage teams, collections, goals and field definitions. Save and use templates. |
 | Non-guest member | Read teams and goals. Collection leads, goal owners and project leads receive only their listed write permissions. |
 | Guest | Project- or task-derived reads only when the underlying resource is visible. |
 | Agent | Scoped reads after A1c, including current workspace grant and task-read capability. All writes require a person. |
@@ -98,20 +98,43 @@ role in every transaction. No action was added to the shared permission list.
 
 ### Goals (WS-5)
 
-- WS-5.1 (W3) A non-guest person shall create a goal they own. Its current
-  human owner with `goal:manage` shall set the unit, starting value, target
-  and links to authorized collections and projects, and append updates to
-  the numeric current value. A goal starts at its starting value.
-- WS-5.2 (W3) Non-guest members and scoped agents with `goal:read` shall
-  see measurements and update history. Include linked resources only when
-  the reader may open them. Guests and foreign workspaces have no goal read.
+Shipped in plan 0005 W3 (migration 0054). `goal:read` is `collection:read`:
+the Rust `workspace:read` action for anyone but a guest. `goal:manage` is the
+goal's current owner while the owner is a person who is not a guest, or a
+human admin (`workspace:manage`); both are rechecked against the current role
+in every transaction. No action was added to the shared permission list.
+
+- WS-5.1 (W3) A person of the organization who is not a guest shall create a
+  goal and own it. The owner or an admin shall rename it, change its unit
+  (0–24 characters), starting value and target, record measurements with an
+  optional note (0–280 characters), link and unlink active collections and
+  projects that are not archived, archive and restore it. Only an admin hands
+  a goal to another owner, who must be a person who is not a guest. Names are
+  trimmed and 1–120 characters. Values are finite numbers within ±10¹²; the
+  start and the target differ. An edit carries the goal's `version`; a stale
+  version is a conflict. An archived goal takes no measurement or link and is
+  hidden from the list. A goal starts at its starting value; its current value
+  is its newest measurement. Linking twice and unlinking an absent link change
+  nothing; a goal has at most 50 links.
+- WS-5.2 (W3) A non-guest member or admin, and an agent with `tasks:read`
+  through `goals.list`, shall see the organization's active goals with owner,
+  unit, start, target, current value, when it was measured and the links whose
+  collection or project is not archived, each with its name. People read the
+  newest 100 measurements of a goal with who recorded them. A guest shall have
+  no goal directory: the list is forbidden and one goal is not found. A goal
+  grants no project or collection authority.
 - WS-5.3 (W3) Store `goals(id, workspace_id, owner_member_id, name, unit,
-  start_value, target_value, version, archived_at)`,
-  `goal_links(id, workspace_id, goal_id, collection_id, project_id)` with
-  exactly one target, and `goal_updates(id, workspace_id, goal_id, member_id,
-  value, created_at)`. Use `GET/POST /api/goals`, `GET/PATCH /api/goals/{id}`,
-  `POST /api/goals/{id}/links`, `DELETE /api/goals/{id}/links/{link_id}` and
-  `GET/POST /api/goals/{id}/updates`.
+  start_value, target_value, version, archived_at)`, `goal_links(id,
+  workspace_id, goal_id, collection_id, project_id)` with exactly one target,
+  and `goal_updates(id, workspace_id, goal_id, member_id, value, note,
+  created_at)`, each audited. An owner or a measurer who leaves the
+  organization is cleared by the database; the measurements stay. Use
+  `GET/POST /api/goals`, `GET/PATCH /api/goals/{id}`, `POST
+  /api/goals/{id}/links`, `DELETE /api/goals/{id}/links/{link_id}` and
+  `GET/POST /api/goals/{id}/updates` (Caddy routes them to api-rs). The screen
+  is `/orgs/goals`, its own lazy route opened from the Organizations page for
+  anyone but a guest; it follows changes through the realtime families
+  `goals` and `goal-updates`.
 
 ### Groups of organizations (WS-6)
 

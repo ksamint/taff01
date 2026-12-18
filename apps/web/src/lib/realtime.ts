@@ -33,6 +33,9 @@ const FAMILIES = [
   "teams",
   // Collections (plan 0005 W2): ["collections", workspaceId]; roll-ups follow tasks.
   "collections",
+  // Goals (plan 0005 W3): ["goals", workspaceId] and ["goal-updates", goalId].
+  "goals",
+  "goal-updates",
   "projects",
   "search",
   "invites",

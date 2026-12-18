@@ -5,6 +5,7 @@ import {
   check,
   customType,
   date,
+  doublePrecision,
   foreignKey,
   index,
   integer,
@@ -1364,6 +1365,115 @@ export const collectionProjects = pgTable(
       foreignColumns: [projects.workspaceId, projects.id],
     }).onDelete("cascade"),
     index("collection_projects_project_idx").on(t.workspaceId, t.projectId),
+  ],
+);
+
+// Goals (plan 0005 W3): a measure with a unit, a starting value and a target.
+// The current value is the latest update, or the starting value before any.
+export const goals = pgTable(
+  "goals",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    ownerMemberId: uuid("owner_member_id"),
+    name: text("name").notNull(),
+    unit: text("unit").default("").notNull(),
+    startValue: doublePrecision("start_value").notNull(),
+    targetValue: doublePrecision("target_value").notNull(),
+    version: integer("version").default(1).notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("goals_workspace_id_unique").on(t.workspaceId, t.id),
+    index("goals_owner_idx").on(t.workspaceId, t.ownerMemberId),
+    check(
+      "goals_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 120 AND btrim(${t.name}) <> ''`,
+    ),
+    check("goals_unit_check", sql`char_length(${t.unit}) <= 24`),
+    check(
+      "goals_values_check",
+      sql`${t.startValue} <> ${t.targetValue} AND abs(${t.startValue}) <= 1e12 AND abs(${t.targetValue}) <= 1e12`,
+    ),
+    check("goals_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+// A goal advances collections or projects; each link names exactly one.
+export const goalLinks = pgTable(
+  "goal_links",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    goalId: uuid("goal_id").notNull(),
+    collectionId: uuid("collection_id"),
+    projectId: uuid("project_id"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "goal_links_goal_fk",
+      columns: [t.workspaceId, t.goalId],
+      foreignColumns: [goals.workspaceId, goals.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "goal_links_collection_fk",
+      columns: [t.workspaceId, t.collectionId],
+      foreignColumns: [collections.workspaceId, collections.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "goal_links_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    uniqueIndex("goal_links_collection_unique")
+      .on(t.goalId, t.collectionId)
+      .where(sql`${t.collectionId} IS NOT NULL`),
+    uniqueIndex("goal_links_project_unique")
+      .on(t.goalId, t.projectId)
+      .where(sql`${t.projectId} IS NOT NULL`),
+    index("goal_links_collection_idx").on(t.workspaceId, t.collectionId),
+    index("goal_links_project_idx").on(t.workspaceId, t.projectId),
+    check(
+      "goal_links_target_check",
+      sql`num_nonnulls(${t.collectionId}, ${t.projectId}) = 1`,
+    ),
+  ],
+);
+
+// Each measurement of a goal; the newest is its current value.
+export const goalUpdates = pgTable(
+  "goal_updates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    goalId: uuid("goal_id").notNull(),
+    memberId: uuid("member_id"),
+    value: doublePrecision("value").notNull(),
+    note: text("note").default("").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "goal_updates_goal_fk",
+      columns: [t.workspaceId, t.goalId],
+      foreignColumns: [goals.workspaceId, goals.id],
+    }).onDelete("cascade"),
+    index("goal_updates_goal_idx").on(t.goalId, t.createdAt),
+    check("goal_updates_value_check", sql`abs(${t.value}) <= 1e12`),
+    check("goal_updates_note_check", sql`char_length(${t.note}) <= 280`),
   ],
 );
 
