@@ -1,0 +1,723 @@
+{
+  "definition": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "FieldChoice": {
+        "additionalProperties": false,
+        "description": "One option of a choice field. An archived choice stays on the values that use it and cannot be newly chosen.",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "archived",
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "FieldTarget": {
+        "description": "Plan 0005 W6 (spec work-structure.md WS-8): what a field is set on.",
+        "enum": [
+          "task",
+          "project"
+        ],
+        "type": "string"
+      },
+      "FieldType": {
+        "description": "The kind of value a field holds. It cannot change after the field exists.",
+        "oneOf": [
+          {
+            "description": "A string of 1 to 500 characters.",
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A finite number within ±10¹².",
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A calendar date, `YYYY-MM-DD`.",
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of one choice that is not archived.",
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of a person of the organization.",
+            "enum": [
+              "person"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "`true` or `false`.",
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "properties": {
+      "archivedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "choices": {
+        "description": "Options of a choice field, in order; empty for other types.",
+        "items": {
+          "$ref": "#/definitions/FieldChoice"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "target": {
+        "$ref": "#/definitions/FieldTarget"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "valueType": {
+        "$ref": "#/definitions/FieldType"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "choices",
+      "id",
+      "name",
+      "target",
+      "updatedAt",
+      "valueType",
+      "version",
+      "workspaceId"
+    ],
+    "title": "FieldDefinition",
+    "type": "object"
+  },
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "FieldChoiceInput": {
+        "additionalProperties": false,
+        "description": "A choice as an admin sends it: a new one has no id.",
+        "properties": {
+          "archived": {
+            "default": false,
+            "type": "boolean"
+          },
+          "id": {
+            "default": null,
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A whole replacement of the editable parts, checked against `version`. Every existing choice must be sent again; archive one instead of dropping it.",
+    "properties": {
+      "archived": {
+        "type": "boolean"
+      },
+      "choices": {
+        "items": {
+          "$ref": "#/definitions/FieldChoiceInput"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "name": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "archived",
+      "choices",
+      "name",
+      "version"
+    ],
+    "title": "FieldDefinitionEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "FieldChoiceInput": {
+        "additionalProperties": false,
+        "description": "A choice as an admin sends it: a new one has no id.",
+        "properties": {
+          "archived": {
+            "default": false,
+            "type": "boolean"
+          },
+          "id": {
+            "default": null,
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
+      "FieldTarget": {
+        "description": "Plan 0005 W6 (spec work-structure.md WS-8): what a field is set on.",
+        "enum": [
+          "task",
+          "project"
+        ],
+        "type": "string"
+      },
+      "FieldType": {
+        "description": "The kind of value a field holds. It cannot change after the field exists.",
+        "oneOf": [
+          {
+            "description": "A string of 1 to 500 characters.",
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A finite number within ±10¹².",
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A calendar date, `YYYY-MM-DD`.",
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of one choice that is not archived.",
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of a person of the organization.",
+            "enum": [
+              "person"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "`true` or `false`.",
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "properties": {
+      "choices": {
+        "items": {
+          "$ref": "#/definitions/FieldChoiceInput"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "name": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string"
+      },
+      "target": {
+        "$ref": "#/definitions/FieldTarget"
+      },
+      "valueType": {
+        "$ref": "#/definitions/FieldType"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "target",
+      "valueType",
+      "workspaceId"
+    ],
+    "title": "FieldDefinitionInput",
+    "type": "object"
+  },
+  "list": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "FieldChoice": {
+        "additionalProperties": false,
+        "description": "One option of a choice field. An archived choice stays on the values that use it and cannot be newly chosen.",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "archived",
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "FieldDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "choices": {
+            "description": "Options of a choice field, in order; empty for other types.",
+            "items": {
+              "$ref": "#/definitions/FieldChoice"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/definitions/FieldTarget"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "valueType": {
+            "$ref": "#/definitions/FieldType"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choices",
+          "id",
+          "name",
+          "target",
+          "updatedAt",
+          "valueType",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "FieldTarget": {
+        "description": "Plan 0005 W6 (spec work-structure.md WS-8): what a field is set on.",
+        "enum": [
+          "task",
+          "project"
+        ],
+        "type": "string"
+      },
+      "FieldType": {
+        "description": "The kind of value a field holds. It cannot change after the field exists.",
+        "oneOf": [
+          {
+            "description": "A string of 1 to 500 characters.",
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A finite number within ±10¹².",
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A calendar date, `YYYY-MM-DD`.",
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of one choice that is not archived.",
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of a person of the organization.",
+            "enum": [
+              "person"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "`true` or `false`.",
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/FieldDefinition"
+    },
+    "title": "Array_of_FieldDefinition",
+    "type": "array"
+  },
+  "target": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "FieldChoice": {
+        "additionalProperties": false,
+        "description": "One option of a choice field. An archived choice stays on the values that use it and cannot be newly chosen.",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "archived",
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "FieldDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "archivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "choices": {
+            "description": "Options of a choice field, in order; empty for other types.",
+            "items": {
+              "$ref": "#/definitions/FieldChoice"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/definitions/FieldTarget"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "valueType": {
+            "$ref": "#/definitions/FieldType"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "choices",
+          "id",
+          "name",
+          "target",
+          "updatedAt",
+          "valueType",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "FieldTarget": {
+        "description": "Plan 0005 W6 (spec work-structure.md WS-8): what a field is set on.",
+        "enum": [
+          "task",
+          "project"
+        ],
+        "type": "string"
+      },
+      "FieldType": {
+        "description": "The kind of value a field holds. It cannot change after the field exists.",
+        "oneOf": [
+          {
+            "description": "A string of 1 to 500 characters.",
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A finite number within ±10¹².",
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "A calendar date, `YYYY-MM-DD`.",
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of one choice that is not archived.",
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "The id of a person of the organization.",
+            "enum": [
+              "person"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "`true` or `false`.",
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          }
+        ]
+      },
+      "FieldValue": {
+        "additionalProperties": false,
+        "description": "The value of one field on one task or project.",
+        "properties": {
+          "definitionId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "targetId": {
+            "description": "The task or the project, as the definition's target says.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": true,
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "definitionId",
+          "targetId",
+          "updatedAt",
+          "value",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "The fields of one task or project: the active definitions for its kind, archived ones that still hold a value here, and the values.",
+    "properties": {
+      "definitions": {
+        "items": {
+          "$ref": "#/definitions/FieldDefinition"
+        },
+        "maxItems": 200,
+        "type": "array"
+      },
+      "values": {
+        "items": {
+          "$ref": "#/definitions/FieldValue"
+        },
+        "maxItems": 200,
+        "type": "array"
+      }
+    },
+    "required": [
+      "definitions",
+      "values"
+    ],
+    "title": "TargetFields",
+    "type": "object"
+  },
+  "value": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "The value of one field on one task or project.",
+    "properties": {
+      "definitionId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "targetId": {
+        "description": "The task or the project, as the definition's target says.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "updatedAt": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "value": true,
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "definitionId",
+      "targetId",
+      "updatedAt",
+      "value",
+      "version"
+    ],
+    "title": "FieldValue",
+    "type": "object"
+  },
+  "valueInput": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "value": true
+    },
+    "required": [
+      "value"
+    ],
+    "title": "FieldValueInput",
+    "type": "object"
+  }
+}

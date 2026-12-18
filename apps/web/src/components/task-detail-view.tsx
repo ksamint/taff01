@@ -4,6 +4,7 @@ import "../styles/task-detail.css";
 import { taskReference } from "@taff/schemas";
 import { useIsMutating, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, ChevronDown, Sparkles, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,6 +29,11 @@ import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
 import { SheetDialog } from "./ui/sheet-dialog";
+
+// Plan 0005 W6: loaded with the task, not with Today.
+const FieldValues = dynamic(() =>
+  import("./field-values").then((module) => module.FieldValues),
+);
 
 /**
  * Task detail (prototype v2): a sheet on phone, the right-hand panel on
@@ -302,6 +308,14 @@ export function TaskDetailView({
               )}
               {confirmed && access.isSuccess && access.data.canEdit && (
                 <TaskLinks key={taskId} task={task.data} />
+              )}
+              {confirmed && workspace.role !== "guest" && (
+                <FieldValues
+                  key={`fields-${taskId}`}
+                  target="task"
+                  targetId={taskId}
+                  canEdit={access.data?.canEdit === true}
+                />
               )}
               {(assign.isError ||
                 start.isError ||

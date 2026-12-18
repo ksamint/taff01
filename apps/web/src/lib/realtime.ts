@@ -36,6 +36,10 @@ const FAMILIES = [
   // Goals (plan 0005 W3): ["goals", workspaceId] and ["goal-updates", goalId].
   "goals",
   "goal-updates",
+  // Custom fields (plan 0005 W6): ["fields", workspaceId] and
+  // ["field-values", "task" | "project", targetId].
+  "fields",
+  "field-values",
   "projects",
   "search",
   "invites",

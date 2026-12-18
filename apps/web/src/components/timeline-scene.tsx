@@ -21,6 +21,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -70,6 +71,11 @@ import { ProjectPhaseSheet } from "./project-phase-sheet";
 import { Button } from "./ui/button";
 import { SheetDialog } from "./ui/sheet-dialog";
 import { ViewExportButton } from "./view-export";
+
+// Plan 0005 W6: a project's custom fields, loaded with the project.
+const FieldValues = dynamic(() =>
+  import("./field-values").then((module) => module.FieldValues),
+);
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 type Drag = {
@@ -576,6 +582,14 @@ function ProjectTimeline({ project }: { project: Project }) {
           project={project}
           members={members.data ?? []}
         />
+        {confirmed && workspace.role !== "guest" && (
+          <FieldValues
+            key={`fields-${project.id}`}
+            target="project"
+            targetId={project.id}
+            canEdit={workspace.role === "admin"}
+          />
+        )}
         {desktop && (
           <ul className="timeline-legend" aria-label={t("timeline.legend")}>
             <li>

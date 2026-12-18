@@ -63,6 +63,10 @@
 	handle @collections {
 		reverse_proxy taff-api-rs:3003
 	}
+	@fields path /api/fields /api/fields/*
+	handle @fields {
+		reverse_proxy taff-api-rs:3003
+	}
 	@goals path /api/goals /api/goals/*
 	handle @goals {
 		reverse_proxy taff-api-rs:3003

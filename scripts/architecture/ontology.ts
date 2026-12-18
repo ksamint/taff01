@@ -227,23 +227,23 @@ export const THINGS: Thing[] = [
     "W5",
     "A link that shows a task in a further project while its home project retains authority and cost.",
   ),
-  plannedThing(
+  thing(
     "field-definition",
     "Field definition",
     2,
     "kind",
+    ["field_definitions"],
     "organization",
-    "W6",
-    "A named, typed field for tasks or projects.",
+    "A named, typed field for tasks or projects: text, number, date, choice, person or yes/no. Choices keep their ids when archived.",
   ),
-  plannedThing(
+  thing(
     "field-value",
     "Field value",
     2,
     "attribute",
+    ["field_values"],
     "task",
-    "W6",
-    "The typed value of a field on a task or project.",
+    "The typed value of a field on a task or project, set by whoever may edit that task or manage that project.",
   ),
   plannedThing(
     "project-template",

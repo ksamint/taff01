@@ -214,6 +214,10 @@ async fn read_tool(
             serde_json::to_value(state.db.agent_task_criteria(agent, id).await?)
         }
         "tasks.links.list" => serde_json::to_value(state.db.agent_task_links(agent, id).await?),
+        "tasks.fields.list" => serde_json::to_value(state.db.agent_task_fields(agent, id).await?),
+        "projects.fields.list" => {
+            serde_json::to_value(state.db.agent_project_fields(agent, id).await?)
+        }
         "projects.phases.list" => {
             serde_json::to_value(state.db.agent_project_phases(agent, id).await?)
         }

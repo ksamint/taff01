@@ -114,7 +114,7 @@ with a path list, so a function adds one path.
 | W3 | `goals-measure-target` | Goals with a unit, start, target and current value, linked to collections and projects. Done in milestone 219. | `goals`, `goal_links`, `goal_updates` | The goal owner updates; members read |
 | W4 | `level-above-organization` | A named group of organizations for roll-up reading | `org_groups`, `org_group_workspaces` | System administrators edit; a person sees only their own organizations in it |
 | W5 | `task-several-projects` | A task shown in further projects. Its home project keeps authority and cost. | `task_projects` | Editors of both the task and the further project |
-| W6 | `custom-fields` | Field definitions (text, number, date, choice, person, yes or no) for tasks and projects, and their values | `field_definitions`, `field_values` | Admins define; task and project editors set values |
+| W6 | `custom-fields` | Field definitions (text, number, date, choice, person, yes or no) for tasks and projects, and their values. Done in milestone 220. | `field_definitions`, `field_values` | Admins define; task and project editors set values |
 | T1 | `saved-baseline-variance-against` | Save a baseline of a project's plan; show variance on the Gantt | `plan_baselines`, `plan_baseline_items` | Project editors save; readers see |
 | T2 | `timeline-across-several-projects` | One Gantt over chosen projects, a team or a collection. Read only. | none | Project readers, per project |
 | T3 | `cycles-sprints-iterations` | Cycles per team: dates, tasks in the cycle, carry-over at the end | `cycles`, `cycle_tasks` | Team members plan; members read |

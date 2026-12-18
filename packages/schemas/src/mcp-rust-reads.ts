@@ -1,6 +1,7 @@
 import { optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
 import { collectionListSchema } from "./collection";
+import { targetFieldsSchema } from "./field";
 import { goalListSchema } from "./goal";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
@@ -32,6 +33,20 @@ export const mcpRustReads = {
       "List related and duplicate links the agent can see. Requires tasks:read and permission to edit the assigned task.",
     args: taskArgs,
     result: taskLinkListSchema,
+  },
+  "tasks.fields.list": {
+    title: "Read a task's custom fields",
+    description:
+      "List the custom fields defined for tasks in the agent's organization (active ones, and archived ones that still hold a value on this task) with the task's values. Requires tasks:read and permission to edit the assigned task.",
+    args: taskArgs,
+    result: targetFieldsSchema,
+  },
+  "projects.fields.list": {
+    title: "Read a project's custom fields",
+    description:
+      "List the custom fields defined for projects in the agent's organization (active ones, and archived ones that still hold a value on this project) with the project's values. Requires tasks:read.",
+    args: projectArgs,
+    result: targetFieldsSchema,
   },
   "projects.phases.list": {
     title: "Read project phases",

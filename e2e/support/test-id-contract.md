@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (586 distinct, 2541 uses)
+## Test ids (603 distinct, 2570 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -221,6 +221,7 @@ several do). “Also rendered by” lists the other files.
 | `board-column-*` | 3 | crm/contact-role-row.tsx, projects-scene.tsx, relations-view.tsx, summaries-admin.tsx | board-access.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
 | `contact-search` | 2 | crm/contacts-view.tsx | crm.spec.ts, live/crm.spec.ts |
 | `crm-section-*` | 1 | crm/contact-role-row.tsx, crm/crm-sections.tsx, projects-scene.tsx, relations-view.tsx, summaries-admin.tsx | project-header.spec.ts |
+| `field-choice-add` | 1 | fields-view.tsx | fields.spec.ts |
 | `grant-confirm` | 4 | mcp-view.tsx, token-policy-control.tsx | access.spec.ts, token-grants.spec.ts |
 | `lifecycle-*` | 1 | crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
 | `me-workspace-*` | 1 | crm/contact-role-row.tsx, me-view.tsx, relations-view.tsx, summaries-admin.tsx | me.spec.ts |
@@ -327,6 +328,31 @@ several do). “Also rendered by” lists the other files.
 | --- | ---: | --- | --- |
 | `email-delivery-status` | 1 |  | planning.spec.ts |
 | `request-email-verification` | 1 |  | planning.spec.ts |
+
+### field-values.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `field-input` | 5 |  | fields.spec.ts |
+| `field-values-project` | 1 |  | fields.spec.ts |
+| `field-values-task` | 3 |  | fields.spec.ts |
+
+### fields-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `field-choice-new` | 1 |  | fields.spec.ts |
+| `field-choices` | 2 |  | fields.spec.ts |
+| `field-detail` | 1 |  | fields.spec.ts |
+| `field-edit-save` | 1 |  | fields.spec.ts |
+| `field-name` | 2 | summaries-admin.tsx | fields.spec.ts |
+| `field-new` | 2 |  | fields.spec.ts |
+| `field-rename` | 2 |  | fields.spec.ts |
+| `field-row` | 2 |  | fields.spec.ts |
+| `field-save` | 2 |  | fields.spec.ts |
+| `field-target` | 1 |  | fields.spec.ts |
+| `field-type` | 1 |  | fields.spec.ts |
+| `fields-empty` | 1 |  | fields.spec.ts |
 
 ### goals-view.tsx
 
@@ -542,6 +568,7 @@ several do). “Also rendered by” lists the other files.
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
 | `open-collections` | 1 |  | collections.spec.ts |
+| `open-fields` | 1 |  | fields.spec.ts |
 | `open-goals` | 1 |  | goals.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
 | `open-teams` | 1 |  | teams.spec.ts |
@@ -1008,7 +1035,7 @@ several do). “Also rendered by” lists the other files.
 | `button — name: text.revokeGrant` | 1 | mcp.spec.ts |
 | `button — name: text.saveGrant` | 1 | mcp.spec.ts |
 | `button — name: undo` | 1 | agent-review.spec.ts |
-| `checkbox` | 1 | dashboards.spec.ts |
+| `checkbox` | 3 | dashboards.spec.ts, fields.spec.ts |
 | `checkbox — name: "summaries:read"` | 1 | access.spec.ts |
 | `checkbox — name: first` | 1 | task-criteria.spec.ts |
 | `checkbox — name: m.audience.includeFinance` | 1 | audience-editing.spec.ts |
