@@ -463,7 +463,7 @@
     "attrs": {
      "tier": 1,
      "kind": "role",
-     "dependents": 22,
+     "dependents": 23,
      "stored": [
       "members"
      ]
@@ -1013,13 +1013,14 @@
     "id": "concept:member-capacity",
     "type": "concept",
     "title": "Capacity",
-    "summary": "The member's available hours per week.",
+    "summary": "The hours an admin records a person as available in one organization-local week, Monday to Sunday.",
     "attrs": {
      "tier": 5,
-     "kind": "planned",
+     "kind": "attribute",
      "dependents": 0,
-     "plan": "0005",
-     "task": "T6"
+     "stored": [
+      "member_capacity"
+     ]
     }
    },
    {
@@ -1481,13 +1482,11 @@
     "id": "concept:workload",
     "type": "concept",
     "title": "Workload by week",
-    "summary": "Weekly load computed from planned tasks and logged time.",
+    "summary": "Each person's weeks: hours available, task-days of their open planned tasks and hours logged, kept in their own units; an admin reads everyone, anyone else their own.",
     "attrs": {
      "tier": 8,
-     "kind": "planned",
-     "dependents": 0,
-     "plan": "0005",
-     "task": "T6"
+     "kind": "view",
+     "dependents": 0
     }
    },
    {
@@ -1778,7 +1777,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
     "attrs": {
      "lane": "Work"
     }
@@ -3536,6 +3535,11 @@
     "title": "hill_points"
    },
    {
+    "id": "table:member_capacity",
+    "type": "table",
+    "title": "member_capacity"
+   },
+   {
     "id": "table:milestones",
     "type": "table",
     "title": "milestones"
@@ -3633,6 +3637,22 @@
     "id": "route:GET /api/baselines/{id}",
     "type": "route",
     "title": "GET /api/baselines/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/capacity",
+    "type": "route",
+    "title": "GET /api/capacity",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/capacity/{member_id}/weeks/{week_start}",
+    "type": "route",
+    "title": "PUT /api/capacity/{member_id}/weeks/{week_start}",
     "attrs": {
      "file": "backend/crates/taff-api/src/lib.rs"
     }
@@ -3894,6 +3914,14 @@
     }
    },
    {
+    "id": "screen:/orgs/capacity",
+    "type": "screen",
+    "title": "/orgs/capacity",
+    "attrs": {
+     "file": "apps/web/app/orgs/capacity/page.tsx"
+    }
+   },
+   {
     "id": "screen:/orgs/cycles",
     "type": "screen",
     "title": "/orgs/cycles",
@@ -3963,6 +3991,14 @@
     "title": "plan-hill.tsx",
     "attrs": {
      "file": "apps/web/src/components/plan-hill.tsx"
+    }
+   },
+   {
+    "id": "screen:capacity-view.tsx",
+    "type": "screen",
+    "title": "capacity-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/capacity-view.tsx"
     }
    },
    {
@@ -7656,6 +7692,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
     "from": "concept:organization",
     "to": "concept:member",
     "type": "requires"
@@ -8279,6 +8320,11 @@
     "from": "concept:member-capacity",
     "to": "concept:member",
     "type": "part_of"
+   },
+   {
+    "from": "concept:member-capacity",
+    "to": "module:planning",
+    "type": "kept_by"
    },
    {
     "from": "concept:scenario",
@@ -10189,6 +10235,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "concept:plan",
     "to": "function:dependency:edit",
     "type": "has_function"
@@ -10268,6 +10319,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-1",
     "type": "must_satisfy"
@@ -10308,6 +10364,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-2",
     "type": "must_satisfy"
@@ -10348,6 +10409,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-3",
     "type": "must_satisfy"
@@ -10388,6 +10454,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-4",
     "type": "must_satisfy"
@@ -10428,6 +10499,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-5",
     "type": "must_satisfy"
@@ -10468,6 +10544,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-6",
     "type": "must_satisfy"
@@ -10508,6 +10589,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-7",
     "type": "must_satisfy"
@@ -10544,6 +10630,11 @@
    },
    {
     "from": "concept:hill-point",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:member-capacity",
     "to": "requirement:PT-8",
     "type": "must_satisfy"
    },
@@ -14798,6 +14889,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:member-capacity",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "concept:plan",
     "to": "flow:plan",
     "type": "in_flow"
@@ -15258,6 +15354,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:member_capacity",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:milestones",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15329,6 +15430,16 @@
    },
    {
     "from": "route:GET /api/baselines/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/capacity",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/capacity/{member_id}/weeks/{week_start}",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -15493,6 +15604,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "screen:/orgs/capacity",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:/orgs/cycles",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15534,6 +15650,11 @@
    },
    {
     "from": "screen:plan-hill.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:capacity-view.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -19113,6 +19234,11 @@
     "type": "refers_to"
    },
    {
+    "from": "table:member_capacity",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
     "from": "table:member_rates",
     "to": "table:workspaces",
     "type": "refers_to"
@@ -19755,6 +19881,11 @@
    {
     "from": "concept:hill-point",
     "to": "table:hill_points",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:member-capacity",
+    "to": "table:member_capacity",
     "type": "stored_in"
    },
    {

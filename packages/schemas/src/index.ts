@@ -1020,6 +1020,7 @@ export { type AgentCost, agentCostSchema } from "./agent-cost";
 export * from "./agent-memory";
 export * from "./appetite";
 export * from "./calendar-image";
+export * from "./capacity";
 export * from "./collection";
 export * from "./combined-timeline";
 export * from "./cycle";

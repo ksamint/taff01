@@ -496,14 +496,14 @@ export const THINGS: Thing[] = [
     "project-phase",
     "A person's recorded position for a phase or parent task, appended to its history; a dot whose two latest positions match is flagged as not moved.",
   ),
-  plannedThing(
+  thing(
     "member-capacity",
     "Capacity",
     5,
     "attribute",
+    ["member_capacity"],
     "member",
-    "T6",
-    "The member's available hours per week.",
+    "The hours an admin records a person as available in one organization-local week, Monday to Sunday.",
   ),
   plannedThing(
     "scenario",
@@ -809,14 +809,14 @@ export const THINGS: Thing[] = [
     "organization",
     "One read-only Gantt over chosen projects, a team or a collection, computed from the live plans of the projects the reader can see.",
   ),
-  plannedThing(
+  thing(
     "workload",
     "Workload by week",
     8,
     "view",
+    [],
     "organization",
-    "T6",
-    "Weekly load computed from planned tasks and logged time.",
+    "Each person's weeks: hours available, task-days of their open planned tasks and hours logged, kept in their own units; an admin reads everyone, anyone else their own.",
   ),
   plannedThing(
     "utilization",

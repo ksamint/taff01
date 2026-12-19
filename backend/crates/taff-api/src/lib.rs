@@ -10,6 +10,7 @@ mod goals;
 mod hill_points;
 mod mcp_read_tools;
 mod mcp_upstream;
+mod member_capacity;
 mod organization_settings;
 mod plan_baselines;
 mod project_actual;
@@ -258,6 +259,11 @@ pub fn router() -> Router<AppState> {
         )
         .route("/api/baselines/{id}", get(plan_baselines::get))
         .route("/api/timelines", get(combined_timeline::read))
+        .route("/api/capacity", get(member_capacity::read))
+        .route(
+            "/api/capacity/{member_id}/weeks/{week_start}",
+            put(member_capacity::set),
+        )
         .route(
             "/api/hill-points",
             get(hill_points::read).post(hill_points::create),

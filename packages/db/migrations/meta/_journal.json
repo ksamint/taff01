@@ -428,6 +428,13 @@
       "when": 1797660127046,
       "tag": "0060_hill_points",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797680618702,
+      "tag": "0061_member_capacity",
+      "breakpoints": true
     }
   ]
 }

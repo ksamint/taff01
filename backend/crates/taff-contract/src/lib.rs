@@ -77,6 +77,7 @@ pub use workflow_state::{
     WorkflowStateInput,
 };
 mod appetite;
+mod capacity;
 mod combined_timeline;
 mod cycle;
 mod hill;
@@ -85,6 +86,7 @@ pub use appetite::{
     Appetite, AppetiteEdit, AppetiteInput, ProjectAppetites, ScopeImportance, ScopeInput,
     ScopedTask,
 };
+pub use capacity::{CapacityInput, CapacityView, CapacityWeek, MemberCapacity, PersonCapacity};
 pub use combined_timeline::{
     CombinedTimeline, CombinedTimelineDependency, CombinedTimelineEnd, CombinedTimelineItem,
     CombinedTimelinePhase, CombinedTimelineProject, TimelineScope, TimelineScopeKind,

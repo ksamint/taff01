@@ -55,6 +55,8 @@ const FAMILIES = [
   "appetites",
   // Hill positions (plan 0005 T5): ["hill", projectId].
   "hill",
+  // Capacity (plan 0005 T6): ["capacity", workspaceId, from].
+  "capacity",
   // Cycles (plan 0005 T3): ["cycles", teamId] and ["cycle", cycleId].
   "cycles",
   "cycle",

@@ -1930,6 +1930,53 @@ export const hillPoints = pgTable(
   ],
 );
 
+// Weekly capacity (plan 0005 T6, spec planning-time.md PT-6): the hours a
+// person is available in one organization-local week, which starts on a
+// Monday. An admin records it; the person reads their own. Workload has no
+// table: it reads task plans and time entries. Rust owns every read and
+// write.
+export const memberCapacity = pgTable(
+  "member_capacity",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    memberId: uuid("member_id").notNull(),
+    weekStartDate: date("week_start_date", { mode: "string" }).notNull(),
+    availableHours: numeric("available_hours", {
+      precision: 5,
+      scale: 2,
+    }).notNull(),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("member_capacity_week_unique").on(t.memberId, t.weekStartDate),
+    foreignKey({
+      name: "member_capacity_member_fk",
+      columns: [t.workspaceId, t.memberId],
+      foreignColumns: [members.workspaceId, members.id],
+    }).onDelete("cascade"),
+    index("member_capacity_workspace_week_idx").on(
+      t.workspaceId,
+      t.weekStartDate,
+    ),
+    check(
+      "member_capacity_hours_check",
+      sql`${t.availableHours} BETWEEN 0 AND 168`,
+    ),
+    check(
+      "member_capacity_monday_check",
+      sql`extract(isodow from ${t.weekStartDate}) = 1`,
+    ),
+    check("member_capacity_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(
