@@ -4,9 +4,12 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team\'s cycles.'
       ui = layer 'Screens' {
         #web
+        page_orgs_cycles = screen '/orgs/cycles' {
+          link ../../apps/web/app/orgs/cycles/page.tsx
+        }
         page_orgs_timelines = screen '/orgs/timelines' {
           link ../../apps/web/app/orgs/timelines/page.tsx
         }
@@ -22,6 +25,9 @@ model {
         timelines_view = screen 'timelines-view.tsx' {
           link ../../apps/web/src/components/timelines-view.tsx
         }
+        cycles_view = screen 'cycles-view.tsx' {
+          link ../../apps/web/src/components/cycles-view.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
@@ -29,6 +35,16 @@ model {
           description 'GET /api/baselines
 POST /api/baselines
 GET /api/baselines/{id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_cycles = routes '/api/cycles (7)' {
+          description 'GET /api/cycles
+POST /api/cycles
+GET /api/cycles/{id}
+PATCH /api/cycles/{id}
+POST /api/cycles/{id}/close
+DELETE /api/cycles/{id}/tasks/{task_id}
+PUT /api/cycles/{id}/tasks/{task_id}'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_dependencies = routes '/api/dependencies (2)' {
@@ -58,6 +74,10 @@ GET /api/projects/:id/timeline'
       }
       mcp = layer 'MCP tools' {
         #mcp
+        cycles_list = tool 'cycles.list' {
+          description 'Read a team\'s cycles'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         dependencies_add = tool 'dependencies.add' {
           description 'Add dependency'
           link ../../apps/api/src/mcp-timeline.ts
@@ -102,6 +122,8 @@ GET /api/projects/:id/timeline'
       }
       data = layer 'Tables' {
         #db
+        cycle_tasks = table 'cycle_tasks'
+        cycles = table 'cycles'
         milestones = table 'milestones'
         plan_baseline_items = table 'plan_baseline_items'
         plan_baselines = table 'plan_baselines'

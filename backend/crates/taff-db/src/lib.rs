@@ -3,6 +3,7 @@ mod agent_memory;
 mod collections;
 mod combined_timeline;
 mod costs;
+mod cycles;
 mod dashboards;
 mod fields;
 mod goals;

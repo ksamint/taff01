@@ -477,7 +477,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 1,
+     "dependents": 2,
      "stored": [
       "teams",
       "team_members",
@@ -547,7 +547,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 15,
+     "dependents": 16,
      "stored": [
       "tasks"
      ]
@@ -969,13 +969,15 @@
     "id": "concept:cycle",
     "type": "concept",
     "title": "Cycle",
-    "summary": "A dated team iteration with task membership and carry-over.",
+    "summary": "A dated team iteration with task membership; closing it carries unfinished tasks to the next cycle and keeps its own as history.",
     "attrs": {
      "tier": 5,
-     "kind": "planned",
+     "kind": "kind",
      "dependents": 0,
-     "plan": "0005",
-     "task": "T3"
+     "stored": [
+      "cycles",
+      "cycle_tasks"
+     ]
     }
    },
    {
@@ -1773,7 +1775,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team's cycles.",
     "attrs": {
      "lane": "Work"
     }
@@ -2520,7 +2522,7 @@
     "type": "requirement",
     "title": "PT-3 Cycles",
     "attrs": {
-     "statements": 3
+     "statements": 5
     }
    },
    {
@@ -3511,6 +3513,16 @@
     }
    },
    {
+    "id": "table:cycle_tasks",
+    "type": "table",
+    "title": "cycle_tasks"
+   },
+   {
+    "id": "table:cycles",
+    "type": "table",
+    "title": "cycles"
+   },
+   {
     "id": "table:milestones",
     "type": "table",
     "title": "milestones"
@@ -3555,6 +3567,62 @@
     "id": "route:GET /api/baselines/{id}",
     "type": "route",
     "title": "GET /api/baselines/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/cycles",
+    "type": "route",
+    "title": "GET /api/cycles",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/cycles",
+    "type": "route",
+    "title": "POST /api/cycles",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/cycles/{id}",
+    "type": "route",
+    "title": "GET /api/cycles/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/cycles/{id}",
+    "type": "route",
+    "title": "PATCH /api/cycles/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/cycles/{id}/close",
+    "type": "route",
+    "title": "POST /api/cycles/{id}/close",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/cycles/{id}/tasks/{task_id}",
+    "type": "route",
+    "title": "DELETE /api/cycles/{id}/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/cycles/{id}/tasks/{task_id}",
+    "type": "route",
+    "title": "PUT /api/cycles/{id}/tasks/{task_id}",
     "attrs": {
      "file": "backend/crates/taff-api/src/lib.rs"
     }
@@ -3629,6 +3697,14 @@
     "title": "GET /api/timelines",
     "attrs": {
      "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "tool:cycles.list",
+    "type": "tool",
+    "title": "cycles.list",
+    "attrs": {
+     "title": "Read a team's cycles"
     }
    },
    {
@@ -3712,6 +3788,14 @@
     }
    },
    {
+    "id": "screen:/orgs/cycles",
+    "type": "screen",
+    "title": "/orgs/cycles",
+    "attrs": {
+     "file": "apps/web/app/orgs/cycles/page.tsx"
+    }
+   },
+   {
     "id": "screen:/orgs/timelines",
     "type": "screen",
     "title": "/orgs/timelines",
@@ -3749,6 +3833,14 @@
     "title": "timelines-view.tsx",
     "attrs": {
      "file": "apps/web/src/components/timelines-view.tsx"
+    }
+   },
+   {
+    "id": "screen:cycles-view.tsx",
+    "type": "screen",
+    "title": "cycles-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/cycles-view.tsx"
     }
    },
    {
@@ -7502,6 +7594,11 @@
     "type": "kept_by"
    },
    {
+    "from": "concept:cycle",
+    "to": "concept:team",
+    "type": "requires"
+   },
+   {
     "from": "concept:workflow-state",
     "to": "concept:team",
     "type": "requires"
@@ -7628,6 +7725,11 @@
    },
    {
     "from": "concept:comment",
+    "to": "concept:task",
+    "type": "requires"
+   },
+   {
+    "from": "concept:cycle",
     "to": "concept:task",
     "type": "requires"
    },
@@ -8005,6 +8107,11 @@
     "from": "concept:cycle",
     "to": "concept:team",
     "type": "part_of"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "module:planning",
+    "type": "kept_by"
    },
    {
     "from": "concept:appetite",
@@ -9915,6 +10022,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:cycle",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "concept:plan",
     "to": "function:dependency:edit",
     "type": "has_function"
@@ -9979,6 +10091,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:cycle",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-1",
     "type": "must_satisfy"
@@ -10000,6 +10117,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-2",
     "type": "must_satisfy"
    },
@@ -10025,6 +10147,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-3",
     "type": "must_satisfy"
    },
@@ -10050,6 +10177,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-4",
     "type": "must_satisfy"
    },
@@ -10075,6 +10207,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-5",
     "type": "must_satisfy"
    },
@@ -10100,6 +10237,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-6",
     "type": "must_satisfy"
    },
@@ -10125,6 +10267,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-7",
     "type": "must_satisfy"
    },
@@ -10150,6 +10297,11 @@
    },
    {
     "from": "concept:plan-baseline",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:cycle",
     "to": "requirement:PT-8",
     "type": "must_satisfy"
    },
@@ -14389,6 +14541,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:cycle",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "concept:plan",
     "to": "flow:plan",
     "type": "in_flow"
@@ -14829,6 +14986,16 @@
     "type": "in_flow"
    },
    {
+    "from": "table:cycle_tasks",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:cycles",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:milestones",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14865,6 +15032,41 @@
    },
    {
     "from": "route:GET /api/baselines/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/cycles",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/cycles",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/cycles/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/cycles/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/cycles/{id}/close",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/cycles/{id}/tasks/{task_id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/cycles/{id}/tasks/{task_id}",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -14910,6 +15112,11 @@
    },
    {
     "from": "route:GET /api/timelines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:cycles.list",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -14964,6 +15171,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "screen:/orgs/cycles",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:/orgs/timelines",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14985,6 +15197,11 @@
    },
    {
     "from": "screen:timelines-view.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:cycles-view.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -18414,6 +18631,21 @@
     "type": "refers_to"
    },
    {
+    "from": "table:cycle_tasks",
+    "to": "table:cycles",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:cycle_tasks",
+    "to": "table:tasks",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:cycles",
+    "to": "table:teams",
+    "type": "refers_to"
+   },
+   {
     "from": "table:daily_digests",
     "to": "table:members",
     "type": "refers_to"
@@ -19141,6 +19373,16 @@
    {
     "from": "concept:plan-baseline",
     "to": "table:plan_baseline_items",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "table:cycles",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "table:cycle_tasks",
     "type": "stored_in"
    },
    {

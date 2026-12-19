@@ -77,10 +77,15 @@ pub use workflow_state::{
     WorkflowStateInput,
 };
 mod combined_timeline;
+mod cycle;
 mod plan_baseline;
 pub use combined_timeline::{
     CombinedTimeline, CombinedTimelineDependency, CombinedTimelineEnd, CombinedTimelineItem,
     CombinedTimelinePhase, CombinedTimelineProject, TimelineScope, TimelineScopeKind,
+};
+pub use cycle::{
+    AgentCycle, Cycle, CycleCandidate, CycleClose, CycleDetail, CycleEdit, CycleInput, CycleTask,
+    TeamCycles,
 };
 pub use plan_baseline::{
     AgentBaselines, BaselineChange, BaselineComparison, BaselineItemKind, BaselineSummary,

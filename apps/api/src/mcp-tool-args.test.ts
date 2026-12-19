@@ -60,12 +60,15 @@ describe("MCP tool argument map", () => {
     for (const name of mcpRustReadNames) {
       const { args, result, title, description } = mcpRustReads[name];
       // Organization-scoped reads (agents.memory.list, plan 0006 G1;
-      // teams.list, plan 0005 W1) take only an optional workspaceId.
+      // teams.list, plan 0005 W1) take only an optional workspaceId; a
+      // team's cycles (cycles.list, plan 0005 T3) take its teamId.
       const key = name.startsWith("tasks.")
         ? "taskId"
         : name.startsWith("projects.")
           ? "projectId"
-          : null;
+          : name.startsWith("cycles.")
+            ? "teamId"
+            : null;
       const input = key ? { [key]: resource } : {};
       expect(args.safeParse(input).success).toBe(true);
       expect(args.safeParse({ ...input, workspaceId: resource }).success).toBe(

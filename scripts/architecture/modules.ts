@@ -28,13 +28,15 @@ export const MODULES: ModuleMap[] = [
     id: "planning",
     title: "Planning (Gantt)",
     summary:
-      "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.",
+      "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team's cycles.",
     tables: [
       "task_plans",
       "milestones",
       "task_dependencies",
       "plan_baselines",
       "plan_baseline_items",
+      "cycles",
+      "cycle_tasks",
     ],
     core: ["timeline.ts", "plan-model.ts"],
     routes: [
@@ -58,13 +60,15 @@ export const MODULES: ModuleMap[] = [
       /^dependencies\./,
       /^projects\.baselines\./,
       /^timelines\./,
+      /^cycles\./,
     ],
-    pages: [/^\/orgs\/timelines$/],
+    pages: [/^\/orgs\/timelines$/, /^\/orgs\/cycles$/],
     components: [
       "timeline-view.tsx",
       "timeline-scene.tsx",
       "plan-baselines.tsx",
       "timelines-view.tsx",
+      "cycles-view.tsx",
     ],
     sources: [
       "apps/web/src/lib/timeline-geometry.ts",
