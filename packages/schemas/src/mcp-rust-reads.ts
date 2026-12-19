@@ -9,6 +9,7 @@ import {
 import { agentCycleListSchema, cyclesToolArgsSchema } from "./cycle";
 import { targetFieldsSchema } from "./field";
 import { goalListSchema } from "./goal";
+import { projectHillSchema } from "./hill";
 import { agentBaselinesSchema } from "./plan-baseline";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
@@ -62,6 +63,13 @@ export const mcpRustReads = {
       "List a project's saved baselines, newest first, and compare the newest with the live plan: each task and milestone with its saved and live dates, the start and finish variance in days, and whether it moved, was added, removed, scheduled or is unscheduled. Read-only; requires tasks:read.",
     args: projectArgs,
     result: agentBaselinesSchema,
+  },
+  "projects.hill.list": {
+    title: "Read a project's hill chart",
+    description:
+      "List a project's hill: its phases in order, then its parent tasks (tasks with a live subtask), each with its latest position (0 to 50 still figuring it out, 50 to 100 getting it done), whether its two latest positions are the same (stale), how many points it has and its latest 20 points. Read-only; requires tasks:read.",
+    args: projectArgs,
+    result: projectHillSchema,
   },
   "projects.appetites.list": {
     title: "Read a project's appetites",

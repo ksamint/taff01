@@ -4,7 +4,7 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, and appetites read against the forecast.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.'
       ui = layer 'Screens' {
         #web
         page_orgs_cycles = screen '/orgs/cycles' {
@@ -30,6 +30,9 @@ model {
         }
         plan_appetites = screen 'plan-appetites.tsx' {
           link ../../apps/web/src/components/plan-appetites.tsx
+        }
+        plan_hill = screen 'plan-hill.tsx' {
+          link ../../apps/web/src/components/plan-hill.tsx
         }
       }
       rest = layer 'REST routes' {
@@ -63,6 +66,11 @@ PUT /api/cycles/{id}/tasks/{task_id}'
           description 'POST /api/dependencies
 DELETE /api/dependencies/:id'
           link ../../apps/api/src/routes/timeline.ts
+        }
+        api_hill_points = routes '/api/hill-points (2)' {
+          description 'GET /api/hill-points
+POST /api/hill-points'
+          link ../../backend/crates/taff-api/src/lib.rs
         }
         api_milestones = routes '/api/milestones (2)' {
           description 'DELETE /api/milestones/:id
@@ -106,6 +114,10 @@ GET /api/projects/:id/timeline'
           description 'Read a project\'s saved baselines'
           link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
+        projects_hill_list = tool 'projects.hill.list' {
+          description 'Read a project\'s hill chart'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         tasks_plan = tool 'tasks.plan' {
           description 'Plan task dates'
           link ../../apps/api/src/mcp-timeline.ts
@@ -145,6 +157,7 @@ GET /api/projects/:id/timeline'
         appetites = table 'appetites'
         cycle_tasks = table 'cycle_tasks'
         cycles = table 'cycles'
+        hill_points = table 'hill_points'
         milestones = table 'milestones'
         plan_baseline_items = table 'plan_baseline_items'
         plan_baselines = table 'plan_baselines'

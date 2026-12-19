@@ -2026,6 +2026,19 @@
     "importance": "Importance",
     "add": "Add"
   },
+  "hill": {
+    "title": "Hill chart",
+    "hint": "Each phase and parent task is a dot on the hill: the left side while the work is still being figured out, the right side while it is being done. Its editors record a new position; every move is kept, and a dot whose last two positions are the same is flagged as not moved.",
+    "chartLabel": "Hill chart: {{placed}} of {{total}} placed",
+    "figuring": "Figuring it out",
+    "doing": "Getting it done",
+    "top": "Figured out",
+    "stale": "Not moved",
+    "unplaced": "Not placed yet",
+    "positionFor": "Position of {{name}}",
+    "record": "Record position",
+    "history": "Moves:"
+  },
   "timelines": {
     "open": "Timelines",
     "back": "Organizations",

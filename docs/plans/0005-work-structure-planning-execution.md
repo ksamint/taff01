@@ -119,7 +119,7 @@ with a path list, so a function adds one path.
 | T2 | `timeline-across-several-projects` | One Gantt over chosen projects, a team or a collection. Read only. Done in milestone 223. | none | Project readers, per project |
 | T3 | `cycles-sprints-iterations` | Cycles per team: dates, tasks in the cycle, carry-over at the end. Done in milestone 224. | `cycles`, `cycle_tasks` | Team members plan; members read |
 | T4 | `appetite-fix-time-vary` | An appetite in days on a project or phase; tasks marked must-have or nice-to-have; the Gantt flags scope to cut, not a date to move. Done in milestone 225. | `appetites`, `task_scope` | Project editors |
-| T5 | `hill-chart-figuring-it` | A hill position per phase or parent task, moved by a person, with history; a dot that has not moved is flagged | `hill_points` | The task or phase editors |
+| T5 | `hill-chart-figuring-it` | A hill position per phase or parent task, moved by a person, with history; a dot that has not moved is flagged. Done in milestone 226. | `hill_points` | The task or phase editors |
 | T6 | `workload-capacity-planning` | Hours a week per person; load by week from planned tasks and logged time | `member_capacity` | Admins see all; a person sees their own |
 | T7 | `if-scenarios-before-committing` | A scenario holds plan changes and compares finish, critical path and load with the live plan. It changes nothing. | `scenarios`, `scenario_changes` | Project editors |
 | E1 | `documents-beside-work` | Documents on a project or an organization: versioned Markdown, linked from tasks | `documents`, `document_links` | Members write; readers of the project read |

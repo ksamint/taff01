@@ -1,0 +1,115 @@
+/* Hill chart on the project timeline (plan 0005 T5). */
+.plan-hill {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block: 16px;
+  min-width: 0;
+}
+.plan-hill h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.plan-hill > .section-hint {
+  margin: 0;
+}
+.plan-hill-chart {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+.plan-hill-curve {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+.plan-hill-middle {
+  stroke: var(--text-muted);
+  stroke-dasharray: 3 3;
+}
+.plan-hill-side {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.plan-hill-dot circle {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.plan-hill-dot text {
+  fill: var(--text-on-accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+.plan-hill-dot.is-stale circle {
+  fill: var(--bg);
+  stroke: var(--warning);
+  stroke-width: 2.5;
+}
+.plan-hill-dot.is-stale text {
+  fill: var(--warning);
+}
+.plan-hill-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-hill-row {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: var(--hairline) solid var(--border);
+}
+.plan-hill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.plan-hill-index {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+.plan-hill-name {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-hill-where,
+.plan-hill-history {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.plan-hill-history {
+  margin: 0;
+}
+.plan-hill-flag {
+  padding: 1px 8px;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: var(--weight-label);
+}
+.plan-hill-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.plan-hill-move input[type="range"] {
+  flex: 1 1 200px;
+  max-width: 360px;
+  accent-color: var(--accent);
+}
+.plan-hill-value {
+  min-width: 2.5ch;
+  font-variant-numeric: tabular-nums;
+}

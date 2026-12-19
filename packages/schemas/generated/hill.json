@@ -1,0 +1,261 @@
+{
+  "move": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Exactly one of `phaseId` and `taskId`.",
+    "properties": {
+      "phaseId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "position": {
+        "format": "int32",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "taskId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "position"
+    ],
+    "title": "HillMove",
+    "type": "object"
+  },
+  "project": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "HillPoint": {
+        "additionalProperties": false,
+        "description": "One recorded position: 0 is the foot of the hill, 50 the top (figured out), 100 done.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "movedBy": {
+            "description": "The member who moved it; null once that member is gone.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "format": "int32",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "position"
+        ],
+        "type": "object"
+      },
+      "HillTarget": {
+        "additionalProperties": false,
+        "description": "A phase or a parent task on the project's hill, with its latest points.",
+        "properties": {
+          "canMove": {
+            "type": "boolean"
+          },
+          "history": {
+            "description": "Newest first, at most 20.",
+            "items": {
+              "$ref": "#/definitions/HillPoint"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/definitions/HillTargetKind"
+          },
+          "name": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "pointCount": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "position": {
+            "description": "The latest position; null before the first move.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stale": {
+            "description": "The two latest positions are the same.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canMove",
+          "history",
+          "id",
+          "kind",
+          "name",
+          "pointCount",
+          "stale"
+        ],
+        "type": "object"
+      },
+      "HillTargetKind": {
+        "description": "Plan 0005 T5 (spec planning-time.md PT-5): what a hill dot stands for.",
+        "enum": [
+          "phase",
+          "task"
+        ],
+        "type": "string"
+      }
+    },
+    "description": "The project's hill: its phases in order, then its parent tasks by number.",
+    "properties": {
+      "projectId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "targets": {
+        "items": {
+          "$ref": "#/definitions/HillTarget"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "projectId",
+      "targets"
+    ],
+    "title": "ProjectHill",
+    "type": "object"
+  },
+  "target": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "HillPoint": {
+        "additionalProperties": false,
+        "description": "One recorded position: 0 is the foot of the hill, 50 the top (figured out), 100 done.",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "movedBy": {
+            "description": "The member who moved it; null once that member is gone.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "format": "int32",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "position"
+        ],
+        "type": "object"
+      },
+      "HillTargetKind": {
+        "description": "Plan 0005 T5 (spec planning-time.md PT-5): what a hill dot stands for.",
+        "enum": [
+          "phase",
+          "task"
+        ],
+        "type": "string"
+      }
+    },
+    "description": "A phase or a parent task on the project's hill, with its latest points.",
+    "properties": {
+      "canMove": {
+        "type": "boolean"
+      },
+      "history": {
+        "description": "Newest first, at most 20.",
+        "items": {
+          "$ref": "#/definitions/HillPoint"
+        },
+        "maxItems": 20,
+        "type": "array"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/HillTargetKind"
+      },
+      "name": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string"
+      },
+      "pointCount": {
+        "format": "int32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "position": {
+        "description": "The latest position; null before the first move.",
+        "format": "int32",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "stale": {
+        "description": "The two latest positions are the same.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canMove",
+      "history",
+      "id",
+      "kind",
+      "name",
+      "pointCount",
+      "stale"
+    ],
+    "title": "HillTarget",
+    "type": "object"
+  }
+}

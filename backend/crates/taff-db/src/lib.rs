@@ -8,6 +8,7 @@ mod cycles;
 mod dashboards;
 mod fields;
 mod goals;
+mod hill_points;
 mod mcp_calls;
 mod plan_baselines;
 mod project_actual;

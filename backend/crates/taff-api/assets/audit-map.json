@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, and appetites read against the forecast.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.",
    "group": "work",
    "functions": [
     {
@@ -354,12 +354,14 @@
     "plan-baselines.tsx",
     "timelines-view.tsx",
     "cycles-view.tsx",
-    "plan-appetites.tsx"
+    "plan-appetites.tsx",
+    "plan-hill.tsx"
    ],
    "tables": [
     "appetites",
     "cycle_tasks",
     "cycles",
+    "hill_points",
     "milestones",
     "plan_baseline_items",
     "plan_baselines",
@@ -367,8 +369,8 @@
     "task_plans",
     "task_scope"
    ],
-   "routes": 25,
-   "tools": 8,
+   "routes": 27,
+   "tools": 9,
    "specs": [
     "planning-time.md"
    ],
@@ -2080,10 +2082,12 @@
    "title": "Hill position",
    "tier": 5,
    "kind": "event",
-   "summary": "A person's recorded position for a phase or parent task, with history.",
-   "modules": [],
+   "summary": "A person's recorded position for a phase or parent task, appended to its history; a dot whose two latest positions match is flagged as not moved.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "project-phase",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "member-capacity",

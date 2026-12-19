@@ -146,9 +146,13 @@ export const ASSESSMENT: Assessment = {
       note: "The project's lead or an admin sets an appetite in days for the project or a phase and marks tasks must-have or nice-to-have; the timeline reads the forecast against it and flags nice-to-have scope for review while it runs over, without moving any date. Agents read it through projects.appetites.list.",
     },
     "hill-chart-figuring-it": {
-      status: "no",
-      where: ["concept:hill-point"],
-      note: "Planned: plan 0005, T5.",
+      status: "yes",
+      where: [
+        "concept:hill-point",
+        "module:planning",
+        "tool:projects.hill.list",
+      ],
+      note: "Each phase and parent task of a project is a dot on a hill chart on its timeline; its editors record positions, every move is kept, and a dot whose two latest positions match is flagged as not moved. Agents read it through projects.hill.list.",
     },
     "workload-capacity-planning": {
       status: "partial",

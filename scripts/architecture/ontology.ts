@@ -487,14 +487,14 @@ export const THINGS: Thing[] = [
     "project",
     "A time budget in days for a project or phase, read against the live forecast; tasks are marked must-have or nice-to-have, and nice-to-have scope is flagged for review while the forecast runs over.",
   ),
-  plannedThing(
+  thing(
     "hill-point",
     "Hill position",
     5,
     "event",
+    ["hill_points"],
     "project-phase",
-    "T5",
-    "A person's recorded position for a phase or parent task, with history.",
+    "A person's recorded position for a phase or parent task, appended to its history; a dot whose two latest positions match is flagged as not moved.",
   ),
   plannedThing(
     "member-capacity",
