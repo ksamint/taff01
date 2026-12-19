@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (653 distinct, 2640 uses)
+## Test ids (661 distinct, 2655 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -628,6 +628,19 @@ several do). “Also rendered by” lists the other files.
 | `baseline-summary` | 1 |  | plan-baselines.spec.ts |
 | `baselines-empty` | 1 |  | plan-baselines.spec.ts |
 | `plan-baselines` | 2 |  | plan-baselines.spec.ts |
+
+### plan-hill.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `hill-dot` | 4 |  | plan-hill.spec.ts |
+| `hill-history` | 2 |  | plan-hill.spec.ts |
+| `hill-position` | 1 |  | plan-hill.spec.ts |
+| `hill-record` | 2 |  | plan-hill.spec.ts |
+| `hill-slider` | 1 |  | plan-hill.spec.ts |
+| `hill-stale` | 3 |  | plan-hill.spec.ts |
+| `hill-target` | 1 |  | plan-hill.spec.ts |
+| `plan-hill` | 1 |  | plan-hill.spec.ts |
 
 ### print-button.tsx
 
@@ -1359,6 +1372,7 @@ read (`data-event-id`, `data-date`).
 | `[data-agent-id="*"]` | 1 | access.spec.ts |
 | `[data-grant-id="*"]` | 1 | access.spec.ts |
 | `[data-intent="load"]` | 1 | completion.spec.ts |
+| `[data-kind="phase"]` | 1 | plan-hill.spec.ts |
 | `[data-role="admin"]` | 1 | access.spec.ts |
 | `[data-role="member"]` | 2 | access.spec.ts |
 | `[data-source]` | 2 | brief.spec.ts, live/brief.spec.ts |

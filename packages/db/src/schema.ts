@@ -1893,6 +1893,43 @@ export const taskScope = pgTable(
   ],
 );
 
+// Hill positions (plan 0005 T5, spec planning-time.md PT-5): where a phase
+// or a parent task stands on the hill, from figuring out (0–50) to getting
+// it done (50–100). Each move appends a point; the history is never edited.
+// Rust owns every read and write.
+export const hillPoints = pgTable(
+  "hill_points",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectPhaseId: uuid("project_phase_id").references(
+      () => projectPhases.id,
+      { onDelete: "cascade" },
+    ),
+    taskId: uuid("task_id"),
+    position: integer("position").notNull(),
+    movedBy: uuid("moved_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("hill_points_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "hill_points_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }).onDelete("cascade"),
+    index("hill_points_phase_idx").on(t.projectPhaseId, t.createdAt),
+    index("hill_points_task_idx").on(t.workspaceId, t.taskId, t.createdAt),
+    check(
+      "hill_points_target_check",
+      sql`num_nonnulls(${t.projectPhaseId}, ${t.taskId}) = 1`,
+    ),
+    check("hill_points_position_check", sql`${t.position} BETWEEN 0 AND 100`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

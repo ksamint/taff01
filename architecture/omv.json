@@ -547,7 +547,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 17,
+     "dependents": 18,
      "stored": [
       "tasks"
      ]
@@ -999,13 +999,14 @@
     "id": "concept:hill-point",
     "type": "concept",
     "title": "Hill position",
-    "summary": "A person's recorded position for a phase or parent task, with history.",
+    "summary": "A person's recorded position for a phase or parent task, appended to its history; a dot whose two latest positions match is flagged as not moved.",
     "attrs": {
      "tier": 5,
-     "kind": "planned",
+     "kind": "event",
      "dependents": 0,
-     "plan": "0005",
-     "task": "T5"
+     "stored": [
+      "hill_points"
+     ]
     }
    },
    {
@@ -1777,7 +1778,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, and appetites read against the forecast.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.",
     "attrs": {
      "lane": "Work"
     }
@@ -2540,7 +2541,7 @@
     "type": "requirement",
     "title": "PT-5 Hill positions",
     "attrs": {
-     "statements": 2
+     "statements": 4
     }
    },
    {
@@ -3530,6 +3531,11 @@
     "title": "cycles"
    },
    {
+    "id": "table:hill_points",
+    "type": "table",
+    "title": "hill_points"
+   },
+   {
     "id": "table:milestones",
     "type": "table",
     "title": "milestones"
@@ -3704,6 +3710,22 @@
     }
    },
    {
+    "id": "route:GET /api/hill-points",
+    "type": "route",
+    "title": "GET /api/hill-points",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/hill-points",
+    "type": "route",
+    "title": "POST /api/hill-points",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "route:DELETE /api/milestones/:id",
     "type": "route",
     "title": "DELETE /api/milestones/:id",
@@ -3797,6 +3819,14 @@
     "title": "projects.baselines.list",
     "attrs": {
      "title": "Read a project's saved baselines"
+    }
+   },
+   {
+    "id": "tool:projects.hill.list",
+    "type": "tool",
+    "title": "projects.hill.list",
+    "attrs": {
+     "title": "Read a project's hill chart"
     }
    },
    {
@@ -3925,6 +3955,14 @@
     "title": "plan-appetites.tsx",
     "attrs": {
      "file": "apps/web/src/components/plan-appetites.tsx"
+    }
+   },
+   {
+    "id": "screen:plan-hill.tsx",
+    "type": "screen",
+    "title": "plan-hill.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/plan-hill.tsx"
     }
    },
    {
@@ -7848,6 +7886,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:hill-point",
+    "to": "concept:task",
+    "type": "requires"
+   },
+   {
     "from": "concept:inbox_item",
     "to": "concept:task",
     "type": "requires"
@@ -8226,6 +8269,11 @@
     "from": "concept:hill-point",
     "to": "concept:project-phase",
     "type": "part_of"
+   },
+   {
+    "from": "concept:hill-point",
+    "to": "module:planning",
+    "type": "kept_by"
    },
    {
     "from": "concept:member-capacity",
@@ -10136,6 +10184,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:hill-point",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "concept:plan",
     "to": "function:dependency:edit",
     "type": "has_function"
@@ -10210,6 +10263,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-1",
     "type": "must_satisfy"
@@ -10245,6 +10303,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-2",
     "type": "must_satisfy"
@@ -10280,6 +10343,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-3",
     "type": "must_satisfy"
@@ -10315,6 +10383,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-4",
     "type": "must_satisfy"
@@ -10350,6 +10423,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-5",
     "type": "must_satisfy"
@@ -10385,6 +10463,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-6",
     "type": "must_satisfy"
@@ -10420,6 +10503,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:hill-point",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-7",
     "type": "must_satisfy"
@@ -10451,6 +10539,11 @@
    },
    {
     "from": "concept:appetite",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:hill-point",
     "to": "requirement:PT-8",
     "type": "must_satisfy"
    },
@@ -14700,6 +14793,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:hill-point",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "concept:plan",
     "to": "flow:plan",
     "type": "in_flow"
@@ -15155,6 +15253,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:hill_points",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:milestones",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15275,6 +15378,16 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/hill-points",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/hill-points",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "route:DELETE /api/milestones/:id",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15331,6 +15444,11 @@
    },
    {
     "from": "tool:projects.baselines.list",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.hill.list",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -15411,6 +15529,11 @@
    },
    {
     "from": "screen:plan-appetites.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:plan-hill.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -18950,6 +19073,11 @@
     "type": "refers_to"
    },
    {
+    "from": "table:hill_points",
+    "to": "table:tasks",
+    "type": "refers_to"
+   },
+   {
     "from": "table:inbox_items",
     "to": "table:daily_digests",
     "type": "refers_to"
@@ -19622,6 +19750,11 @@
    {
     "from": "concept:appetite",
     "to": "table:task_scope",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:hill-point",
+    "to": "table:hill_points",
     "type": "stored_in"
    },
    {

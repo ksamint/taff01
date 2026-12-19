@@ -2026,6 +2026,19 @@
     "importance": "重要性",
     "add": "加入"
   },
+  "hill": {
+    "title": "進展坡圖",
+    "hint": "每個階段和父任務是坡上的一個點：左側表示還在理清，右側表示正在執行。負責人記錄新位置；每次移動都會保留，最近兩次位置相同的點會標為未移動。",
+    "chartLabel": "進展坡圖：{{total}} 項中已放置 {{placed}} 項",
+    "figuring": "理清中",
+    "doing": "執行中",
+    "top": "已理清",
+    "stale": "未移動",
+    "unplaced": "尚未放置",
+    "positionFor": "{{name}} 的位置",
+    "record": "記錄位置",
+    "history": "記錄："
+  },
   "timelines": {
     "open": "時間線",
     "back": "組織",

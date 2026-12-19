@@ -79,6 +79,7 @@ pub use workflow_state::{
 mod appetite;
 mod combined_timeline;
 mod cycle;
+mod hill;
 mod plan_baseline;
 pub use appetite::{
     Appetite, AppetiteEdit, AppetiteInput, ProjectAppetites, ScopeImportance, ScopeInput,
@@ -92,6 +93,7 @@ pub use cycle::{
     AgentCycle, Cycle, CycleCandidate, CycleClose, CycleDetail, CycleEdit, CycleInput, CycleTask,
     TeamCycles,
 };
+pub use hill::{HillMove, HillPoint, HillTarget, HillTargetKind, ProjectHill};
 pub use plan_baseline::{
     AgentBaselines, BaselineChange, BaselineComparison, BaselineItemKind, BaselineSummary,
     BaselineVariance, PlanBaseline, PlanBaselineInput, ProjectBaselines,

@@ -421,6 +421,13 @@
       "when": 1797655518402,
       "tag": "0059_appetites",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797660127046,
+      "tag": "0060_hill_points",
+      "breakpoints": true
     }
   ]
 }

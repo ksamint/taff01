@@ -53,6 +53,8 @@ const FAMILIES = [
   "timelines",
   // Appetites (plan 0005 T4): ["appetites", projectId].
   "appetites",
+  // Hill positions (plan 0005 T5): ["hill", projectId].
+  "hill",
   // Cycles (plan 0005 T3): ["cycles", teamId] and ["cycle", cycleId].
   "cycles",
   "cycle",

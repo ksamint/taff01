@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 to PT-4 shipped (milestones 222–225); PT-5 to PT-8 planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 to PT-5 shipped (milestones 222–226); PT-6 to PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -140,17 +140,28 @@ rates are excluded from these routes and tools.
 
 ### Hill positions (PT-5)
 
-- PT-5.1 (T5) Human phase or parent-task editors with `hill_point:move`
-  shall append a point to that target's history. The view shall show
-  figuring-out and execution portions and flag a point whose most recent
-  two recorded positions are identical. A target with only one point
-  shall not be flagged as stagnant.
-- PT-5.2 (T5) People and scoped agents with `hill_point:read` shall see
-  position and history only for targets they can read. Store
-  `hill_points(id, workspace_id, project_phase_id, task_id, position,
-  moved_by, created_at)` with exactly one target and ordered positions
-  from the beginning to the end of the hill. Use `GET/POST /api/hill-points`
-  scoped to a phase or parent task.
+- PT-5.1 (T5) A project's hill holds its phases in order, then its parent
+  tasks (live tasks of the project with at least one live subtask) by
+  number, at most 500. Positions run from 0 to 100: below 50 the work is
+  still being figured out, above 50 it is being done.
+- PT-5.2 (T5) A phase's editors (a human admin, or the project's current
+  lead who is not a guest; the baseline save rule) and a parent task's
+  editors (`task:edit` for a person who is not a guest: an admin or the
+  task's owner) append a point. Nothing moves on an archived project
+  (409); agents never move. A task outside any project, without a live
+  subtask, or both or neither target named is 400.
+- PT-5.3 (T5) Points are only appended; there is no route to change or
+  delete one. Deleting a phase or a task deletes its points. A target whose
+  two latest points have the same position is flagged as not moved; a
+  target with one point or none is not.
+- PT-5.4 (T5) Whoever reads the project's timeline (guests included) reads
+  its hill: each target's latest position, the flag, its point count and
+  its latest 20 points, newest first. Agents read it through
+  `projects.hill.list` (`tasks:read`). Store `hill_points(id, workspace_id,
+  project_phase_id, task_id, position, moved_by, created_at)` with exactly
+  one target (migration 0060, audited). Rust routes: `GET /api/hill-points`
+  with exactly one of `projectId`, `phaseId` or `taskId`, and
+  `POST /api/hill-points`.
 
 ### Capacity and weekly workload (PT-6)
 
@@ -223,7 +234,7 @@ rates are excluded from these routes and tools.
 | PT-2 | `backend/crates/taff-api/tests/combined_timeline.rs`, `e2e/timelines.spec.ts` |
 | PT-3 | `backend/crates/taff-api/tests/cycles.rs`, `e2e/cycles.spec.ts` |
 | PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/plan-appetites.spec.ts` |
-| PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/hill-points.spec.ts` |
+| PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/plan-hill.spec.ts` |
 | PT-6 | `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
 | PT-7, PT-8 | `backend/crates/taff-api/tests/scenarios.rs`, `e2e/scenarios.spec.ts` |
 

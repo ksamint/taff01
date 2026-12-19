@@ -75,6 +75,10 @@
 	handle @appetites {
 		reverse_proxy taff-api-rs:3003
 	}
+	@hill_points path /api/hill-points
+	handle @hill_points {
+		reverse_proxy taff-api-rs:3003
+	}
 	@cycles path /api/cycles /api/cycles/*
 	handle @cycles {
 		reverse_proxy taff-api-rs:3003
