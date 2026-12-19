@@ -1996,6 +1996,23 @@
     "saved": "基线",
     "live": "当前"
   },
+  "timelines": {
+    "open": "时间线",
+    "back": "组织",
+    "title": "时间线",
+    "hint": "把一个团队、一个项目集或你选的项目放在同一条只读时间线上。每个项目显示当前计划；要修改，请到项目自己的时间线。",
+    "scope": "显示",
+    "noScope": "暂无可显示内容",
+    "teams": "团队",
+    "collections": "项目集",
+    "chooseProjects": "选择项目…",
+    "projects": "项目（最多 {{limit}} 个）",
+    "noneChosen": "请至少选择一个项目。",
+    "empty": "这里没有你能看到的进行中项目。",
+    "truncated": "按名称只显示前 {{limit}} 个项目。",
+    "today": "今天",
+    "noBars": "还没有计划"
+  },
   "teams": {
     "open": "团队",
     "back": "← 组织",

@@ -20,6 +20,7 @@ export const RUST_PATH_PREFIXES = [
   "/api/task-links",
   "/api/teams",
   "/api/time-entries",
+  "/api/timelines",
   "/api/workflow-states",
 ] as const;
 

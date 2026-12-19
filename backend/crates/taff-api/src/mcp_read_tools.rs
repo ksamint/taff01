@@ -314,6 +314,19 @@ async fn handle_call(
                     state.db.agent_goals(&agent).await.and_then(|goals| {
                         serde_json::to_value(goals).map_err(|error| CoreError::Other(error.into()))
                     })
+                } else if tool.name == "timelines.read" {
+                    // Plan 0005 T2: one Gantt over projects, a team or a collection.
+                    match crate::combined_timeline::agent_selection(args) {
+                        Ok(selection) => state
+                            .db
+                            .agent_combined_timeline(&agent, selection)
+                            .await
+                            .and_then(|timeline| {
+                                serde_json::to_value(timeline)
+                                    .map_err(|error| CoreError::Other(error.into()))
+                            }),
+                        Err(error) => Err(error),
+                    }
                 } else if tool.name == "teams.list" {
                     // Plan 0005 W1: the teams of the agent's organization; no id to pass.
                     state.db.agent_teams(&agent).await.and_then(|teams| {

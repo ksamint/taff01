@@ -123,9 +123,13 @@ export const ASSESSMENT: Assessment = {
       note: "A project's lead or an admin saves the Gantt as a named baseline; readers and agents see each bar's saved and live dates, the variance in days and what was added, removed or unscheduled.",
     },
     "timeline-across-several-projects": {
-      status: "no",
-      where: ["concept:multi-timeline"],
-      note: "The timeline is per project. Planned: plan 0005, T2.",
+      status: "yes",
+      where: [
+        "concept:multi-timeline",
+        "module:planning",
+        "tool:timelines.read",
+      ],
+      note: "One read-only Gantt over chosen projects, a team or a collection under Organizations → Timelines, from each readable project's live plan; agents read it through timelines.read.",
     },
     "cycles-sprints-iterations": {
       status: "no",

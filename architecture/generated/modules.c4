@@ -4,9 +4,12 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.'
       ui = layer 'Screens' {
         #web
+        page_orgs_timelines = screen '/orgs/timelines' {
+          link ../../apps/web/app/orgs/timelines/page.tsx
+        }
         timeline_view = screen 'timeline-view.tsx' {
           link ../../apps/web/src/components/timeline-view.tsx
         }
@@ -15,6 +18,9 @@ model {
         }
         plan_baselines = screen 'plan-baselines.tsx' {
           link ../../apps/web/src/components/plan-baselines.tsx
+        }
+        timelines_view = screen 'timelines-view.tsx' {
+          link ../../apps/web/src/components/timelines-view.tsx
         }
       }
       rest = layer 'REST routes' {
@@ -45,6 +51,10 @@ GET /api/projects/:id/timeline'
           description 'PATCH /api/tasks/:id/plan'
           link ../../apps/api/src/routes/timeline.ts
         }
+        api_timelines = routes '/api/timelines (1)' {
+          description 'GET /api/timelines'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
       }
       mcp = layer 'MCP tools' {
         #mcp
@@ -67,6 +77,10 @@ GET /api/projects/:id/timeline'
         timeline_get = tool 'timeline.get' {
           description 'Read project timeline'
           link ../../apps/api/src/mcp-timeline.ts
+        }
+        timelines_read = tool 'timelines.read' {
+          description 'Read one timeline over several projects'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
       }
       rules = layer 'Rules and code' {

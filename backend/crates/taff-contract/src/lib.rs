@@ -76,7 +76,12 @@ pub use workflow_state::{
     ScopeStates, StateCategory, TaskState, TaskStateInput, WorkflowState, WorkflowStateEdit,
     WorkflowStateInput,
 };
+mod combined_timeline;
 mod plan_baseline;
+pub use combined_timeline::{
+    CombinedTimeline, CombinedTimelineDependency, CombinedTimelineEnd, CombinedTimelineItem,
+    CombinedTimelinePhase, CombinedTimelineProject, TimelineScope, TimelineScopeKind,
+};
 pub use plan_baseline::{
     AgentBaselines, BaselineChange, BaselineComparison, BaselineItemKind, BaselineSummary,
     BaselineVariance, PlanBaseline, PlanBaselineInput, ProjectBaselines,
