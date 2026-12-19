@@ -51,6 +51,9 @@ const FAMILIES = [
   // One timeline over several projects (plan 0005 T2):
   // ["timelines", workspaceId, selection].
   "timelines",
+  // Cycles (plan 0005 T3): ["cycles", teamId] and ["cycle", cycleId].
+  "cycles",
+  "cycle",
   "projects",
   "search",
   "invites",

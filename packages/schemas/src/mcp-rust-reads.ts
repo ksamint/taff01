@@ -5,6 +5,7 @@ import {
   combinedTimelineArgsSchema,
   combinedTimelineSchema,
 } from "./combined-timeline";
+import { agentCycleListSchema, cyclesToolArgsSchema } from "./cycle";
 import { targetFieldsSchema } from "./field";
 import { goalListSchema } from "./goal";
 import { agentBaselinesSchema } from "./plan-baseline";
@@ -109,6 +110,13 @@ export const mcpRustReads = {
       "List the active teams of the agent's organization with their lead, member ids and projects that are not archived. A team grants no access. Requires tasks:read.",
     args: strictObject({ workspaceId: optional(idSchema) }),
     result: teamListSchema,
+  },
+  "cycles.list": {
+    title: "Read a team's cycles",
+    description:
+      "List a team's cycles, newest first, with dates, whether each is closed and where its unfinished tasks were carried, and the tasks in each that are not archived. Closed cycles keep their tasks as history. Read-only; requires tasks:read.",
+    args: cyclesToolArgsSchema,
+    result: agentCycleListSchema,
   },
   "timelines.read": {
     title: "Read one timeline over several projects",

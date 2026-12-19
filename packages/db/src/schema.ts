@@ -1743,6 +1743,77 @@ export const planBaselineItems = pgTable(
   ],
 );
 
+// Cycles (plan 0005 T3, spec planning-time.md PT-3): a team's time boxes.
+// A task sits in at most one open cycle of a team; closing a cycle copies
+// its unfinished tasks to the next one and keeps the closed cycle's links as
+// history. Rust owns every read and write.
+export const cycles = pgTable(
+  "cycles",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    teamId: uuid("team_id").notNull(),
+    name: text("name").notNull(),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    carriedToId: uuid("carried_to_id"),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("cycles_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "cycles_team_fk",
+      columns: [t.workspaceId, t.teamId],
+      foreignColumns: [teams.workspaceId, teams.id],
+    }).onDelete("cascade"),
+    index("cycles_team_idx").on(t.workspaceId, t.teamId, t.startDate),
+    check(
+      "cycles_name_check",
+      sql`char_length(${t.name}) BETWEEN 1 AND 80 AND btrim(${t.name}) <> ''`,
+    ),
+    check("cycles_dates_check", sql`${t.startDate} <= ${t.endDate}`),
+    check(
+      "cycles_carried_check",
+      sql`${t.carriedToId} IS NULL OR (${t.closedAt} IS NOT NULL AND ${t.carriedToId} <> ${t.id})`,
+    ),
+    check("cycles_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+export const cycleTasks = pgTable(
+  "cycle_tasks",
+  {
+    id: uuid("id").defaultRandom().notNull().unique("cycle_tasks_id_unique"),
+    workspaceId: uuid("workspace_id").notNull(),
+    cycleId: uuid("cycle_id").notNull(),
+    taskId: uuid("task_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "cycle_tasks_pk", columns: [t.cycleId, t.taskId] }),
+    foreignKey({
+      name: "cycle_tasks_cycle_fk",
+      columns: [t.workspaceId, t.cycleId],
+      foreignColumns: [cycles.workspaceId, cycles.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "cycle_tasks_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }).onDelete("cascade"),
+    index("cycle_tasks_task_idx").on(t.workspaceId, t.taskId),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

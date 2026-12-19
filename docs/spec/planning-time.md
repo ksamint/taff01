@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 and PT-2 shipped (milestones 222, 223); PT-3 to PT-8 planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 to PT-3 shipped (milestones 222–224); PT-4 to PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -79,19 +79,34 @@ rates are excluded from these routes and tools.
 
 ### Cycles (PT-3)
 
-- PT-3.1 (T3) Human team members with `cycle:manage` shall set name
-  and ordered civil dates, add or remove tasks they can edit, and close a
-  cycle by copying its visible unfinished tasks to a named next cycle in
-  the same team. The operation shall preserve historical membership and
-  reject partial carry-over when the actor cannot edit a task being moved.
-  Retrying close shall leave one copy of each link.
-- PT-3.2 (T3) Non-guest workspace members and scoped agents with
-  `cycle:read` shall see team cycles and task links for visible tasks.
-  Counts shall use the same filtered task set.
-- PT-3.3 (T3) Store `cycles(id, workspace_id, team_id, name, start_date,
-  end_date, closed_at, carried_to_id, version)` and `cycle_tasks(workspace_id,
-  cycle_id, task_id)`. Use `GET/POST /api/cycles`, `GET/PATCH /api/cycles/{id}`,
-  `PUT/DELETE /api/cycles/{id}/tasks/{task_id}` and `POST /api/cycles/{id}/close`.
+- PT-3.1 (T3) A cycle's planners are organization admins and the team's
+  human members who are not guests; agents never plan. A planner shall
+  create a cycle with a name (1–80 characters) and civil start and end
+  dates (start ≤ end, at most 366 days), edit an open cycle with its
+  version, and never overlap two cycles of one team. A team holds at most
+  500 cycles; an archived team's cycles stay readable and take no writes.
+- PT-3.2 (T3) A planner shall add a task to an open cycle only when the
+  task's project is in the team and the planner may edit the task (admin
+  or task owner). A task sits in at most one open cycle of a team (409).
+  Removing a task is idempotent and works after its project leaves the
+  team. The detail offers up to 200 candidates: open tasks of the team's
+  active projects in no open cycle of the team that the reader may edit.
+- PT-3.3 (T3) Closing a cycle with its version shall copy its unfinished
+  (not done, not archived) tasks to a named open cycle of the same team.
+  Unfinished tasks without a next cycle give 400; any task the planner
+  cannot edit gives 403 with nothing changed. Retrying close with the same
+  next cycle is a no-op that leaves one copy of each link; another next
+  cycle gives 409. A closed cycle is read-only history and keeps its
+  tasks; there is no delete.
+- PT-3.4 (T3) Members who are not guests read a team's cycles (newest
+  first) with task and done counts that leave archived tasks out; guests
+  get 403. Agents read them through `cycles.list` (`teamId`, `tasks:read`).
+- PT-3.5 (T3) Store `cycles(id, workspace_id, team_id, name, start_date,
+  end_date, closed_at, carried_to_id, version)` and `cycle_tasks(id,
+  workspace_id, cycle_id, task_id)` (migration 0058, audited). Rust routes:
+  `GET/POST /api/cycles`, `GET/PATCH /api/cycles/{id}`,
+  `PUT/DELETE /api/cycles/{id}/tasks/{task_id}` and
+  `POST /api/cycles/{id}/close`. The page is Organizations → Cycles.
 
 ### Appetite and scope (PT-4)
 

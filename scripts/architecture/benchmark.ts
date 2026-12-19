@@ -132,9 +132,9 @@ export const ASSESSMENT: Assessment = {
       note: "One read-only Gantt over chosen projects, a team or a collection under Organizations → Timelines, from each readable project's live plan; agents read it through timelines.read.",
     },
     "cycles-sprints-iterations": {
-      status: "no",
-      where: ["concept:cycle"],
-      note: "Planned: plan 0005, T3.",
+      status: "yes",
+      where: ["concept:cycle", "module:planning", "tool:cycles.list"],
+      note: "An admin or a member of the team adds dated cycles and puts tasks they may edit in them; closing a cycle carries unfinished tasks to the next one and keeps its own as history. Agents read them through cycles.list.",
     },
     "appetite-fix-time-vary": {
       status: "partial",

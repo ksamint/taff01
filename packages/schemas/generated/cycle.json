@@ -1,0 +1,613 @@
+{
+  "agent": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "AgentCycle": {
+        "additionalProperties": false,
+        "description": "A cycle and its tasks, for an agent (`cycles.list`).",
+        "properties": {
+          "cycle": {
+            "$ref": "#/definitions/Cycle"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/definitions/CycleTask"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cycle",
+          "tasks"
+        ],
+        "type": "object"
+      },
+      "Cycle": {
+        "additionalProperties": false,
+        "description": "Plan 0005 T3 (spec planning-time.md PT-3): a time box of one team. A task sits in at most one open cycle; a closed cycle keeps its tasks as history.",
+        "properties": {
+          "carriedToId": {
+            "description": "The cycle the unfinished tasks were copied to when this one closed.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doneCount": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "taskCount": {
+            "description": "Tasks in the cycle that are not archived, and how many are done.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "teamId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doneCount",
+          "endDate",
+          "id",
+          "name",
+          "startDate",
+          "taskCount",
+          "teamId",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "CycleTask": {
+        "additionalProperties": false,
+        "description": "A task in a cycle.",
+        "properties": {
+          "canEdit": {
+            "description": "The reader may add or remove this task (`task:edit`).",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "canEdit",
+          "id",
+          "number",
+          "ownerId",
+          "status",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/AgentCycle"
+    },
+    "title": "Array_of_AgentCycle",
+    "type": "array"
+  },
+  "close": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Close a cycle and copy its unfinished tasks to `next_cycle_id`, which is required when any are unfinished.",
+    "properties": {
+      "nextCycleId": {
+        "default": null,
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "version"
+    ],
+    "title": "CycleClose",
+    "type": "object"
+  },
+  "cycle": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Plan 0005 T3 (spec planning-time.md PT-3): a time box of one team. A task sits in at most one open cycle; a closed cycle keeps its tasks as history.",
+    "properties": {
+      "carriedToId": {
+        "description": "The cycle the unfinished tasks were copied to when this one closed.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "closedAt": {
+        "format": "date-time",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "doneCount": {
+        "format": "int64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "endDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "startDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "taskCount": {
+        "description": "Tasks in the cycle that are not archived, and how many are done.",
+        "format": "int64",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "teamId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "doneCount",
+      "endDate",
+      "id",
+      "name",
+      "startDate",
+      "taskCount",
+      "teamId",
+      "version",
+      "workspaceId"
+    ],
+    "title": "Cycle",
+    "type": "object"
+  },
+  "detail": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "Cycle": {
+        "additionalProperties": false,
+        "description": "Plan 0005 T3 (spec planning-time.md PT-3): a time box of one team. A task sits in at most one open cycle; a closed cycle keeps its tasks as history.",
+        "properties": {
+          "carriedToId": {
+            "description": "The cycle the unfinished tasks were copied to when this one closed.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doneCount": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "taskCount": {
+            "description": "Tasks in the cycle that are not archived, and how many are done.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "teamId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doneCount",
+          "endDate",
+          "id",
+          "name",
+          "startDate",
+          "taskCount",
+          "teamId",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "CycleCandidate": {
+        "additionalProperties": false,
+        "description": "A task of the team's projects that the reader may add to an open cycle.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "projectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "title"
+        ],
+        "type": "object"
+      },
+      "CycleTask": {
+        "additionalProperties": false,
+        "description": "A task in a cycle.",
+        "properties": {
+          "canEdit": {
+            "description": "The reader may add or remove this task (`task:edit`).",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "ownerId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "canEdit",
+          "id",
+          "number",
+          "ownerId",
+          "status",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "One cycle with its tasks; candidates only for a reader who plans an open cycle.",
+    "properties": {
+      "canManage": {
+        "type": "boolean"
+      },
+      "candidates": {
+        "items": {
+          "$ref": "#/definitions/CycleCandidate"
+        },
+        "maxItems": 200,
+        "type": "array"
+      },
+      "cycle": {
+        "$ref": "#/definitions/Cycle"
+      },
+      "tasks": {
+        "items": {
+          "$ref": "#/definitions/CycleTask"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "canManage",
+      "candidates",
+      "cycle",
+      "tasks"
+    ],
+    "title": "CycleDetail",
+    "type": "object"
+  },
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A whole replacement of an open cycle's name and dates, checked against `version`.",
+    "properties": {
+      "endDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "startDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "minimum": 1.0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "endDate",
+      "name",
+      "startDate",
+      "version"
+    ],
+    "title": "CycleEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "endDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
+      "startDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "teamId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "endDate",
+      "name",
+      "startDate",
+      "teamId"
+    ],
+    "title": "CycleInput",
+    "type": "object"
+  },
+  "team": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "Cycle": {
+        "additionalProperties": false,
+        "description": "Plan 0005 T3 (spec planning-time.md PT-3): a time box of one team. A task sits in at most one open cycle; a closed cycle keeps its tasks as history.",
+        "properties": {
+          "carriedToId": {
+            "description": "The cycle the unfinished tasks were copied to when this one closed.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doneCount": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "endDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "taskCount": {
+            "description": "Tasks in the cycle that are not archived, and how many are done.",
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "teamId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doneCount",
+          "endDate",
+          "id",
+          "name",
+          "startDate",
+          "taskCount",
+          "teamId",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A team's cycles, newest first, and whether the reader plans them.",
+    "properties": {
+      "canManage": {
+        "type": "boolean"
+      },
+      "cycles": {
+        "items": {
+          "$ref": "#/definitions/Cycle"
+        },
+        "type": "array"
+      },
+      "teamId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "canManage",
+      "cycles",
+      "teamId"
+    ],
+    "title": "TeamCycles",
+    "type": "object"
+  }
+}

@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 85,
   "flows": 5,
-  "pages": 36
+  "pages": 37
  },
  "groups": [
   {
@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team's cycles.",
    "group": "work",
    "functions": [
     {
@@ -345,23 +345,27 @@
     }
    ],
    "pages": [
+    "/orgs/cycles",
     "/orgs/timelines"
    ],
    "screens": [
     "timeline-view.tsx",
     "timeline-scene.tsx",
     "plan-baselines.tsx",
-    "timelines-view.tsx"
+    "timelines-view.tsx",
+    "cycles-view.tsx"
    ],
    "tables": [
+    "cycle_tasks",
+    "cycles",
     "milestones",
     "plan_baseline_items",
     "plan_baselines",
     "task_dependencies",
     "task_plans"
    ],
-   "routes": 12,
-   "tools": 6,
+   "routes": 19,
+   "tools": 7,
    "specs": [
     "planning-time.md"
    ],
@@ -2049,10 +2053,12 @@
    "title": "Cycle",
    "tier": 5,
    "kind": "kind",
-   "summary": "A dated team iteration with task membership and carry-over.",
-   "modules": [],
+   "summary": "A dated team iteration with task membership; closing it carries unfinished tasks to the next cycle and keeps its own as history.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "team",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "appetite",

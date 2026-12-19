@@ -469,14 +469,14 @@ export const THINGS: Thing[] = [
     "project",
     "A named, immutable copy of a project's Gantt dates, compared with the live plan for start and finish variance.",
   ),
-  plannedThing(
+  thing(
     "cycle",
     "Cycle",
     5,
     "kind",
+    ["cycles", "cycle_tasks"],
     "team",
-    "T3",
-    "A dated team iteration with task membership and carry-over.",
+    "A dated team iteration with task membership; closing it carries unfinished tasks to the next cycle and keeps its own as history.",
   ),
   plannedThing(
     "appetite",

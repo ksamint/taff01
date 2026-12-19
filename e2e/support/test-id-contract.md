@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (625 distinct, 2600 uses)
+## Test ids (640 distinct, 2621 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -221,6 +221,7 @@ several do). “Also rendered by” lists the other files.
 | `board-column-*` | 3 | crm/contact-role-row.tsx, projects-scene.tsx, relations-view.tsx, summaries-admin.tsx | board-access.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
 | `contact-search` | 2 | crm/contacts-view.tsx | crm.spec.ts, live/crm.spec.ts |
 | `crm-section-*` | 1 | crm/contact-role-row.tsx, crm/crm-sections.tsx, projects-scene.tsx, relations-view.tsx, summaries-admin.tsx | project-header.spec.ts |
+| `cycle-add` | 1 | cycles-view.tsx | cycles.spec.ts |
 | `field-choice-add` | 1 | fields-view.tsx | fields.spec.ts |
 | `grant-confirm` | 4 | mcp-view.tsx, token-policy-control.tsx | access.spec.ts, token-grants.spec.ts |
 | `lifecycle-*` | 1 | crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
@@ -303,6 +304,24 @@ several do). “Also rendered by” lists the other files.
 | `stakeholder` | 7 |  | crm.spec.ts, live/crm.spec.ts, ui-v2.spec.ts |
 | `stakeholders-count` | 2 |  | crm.spec.ts, live/crm.spec.ts |
 | `stakeholders-view` | 4 |  | crm.spec.ts, live/crm.spec.ts, project-graph-view.spec.ts, project-header.spec.ts |
+
+### cycles-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `cycle-add-select` | 1 |  | cycles.spec.ts |
+| `cycle-carried` | 1 |  | cycles.spec.ts |
+| `cycle-close` | 1 |  | cycles.spec.ts |
+| `cycle-close-form` | 1 |  | cycles.spec.ts |
+| `cycle-create` | 1 |  | cycles.spec.ts |
+| `cycle-detail` | 1 |  | cycles.spec.ts |
+| `cycle-end` | 1 |  | cycles.spec.ts |
+| `cycle-item` | 4 |  | cycles.spec.ts |
+| `cycle-name` | 1 | summaries-admin.tsx | cycles.spec.ts |
+| `cycle-next` | 1 |  | cycles.spec.ts |
+| `cycle-start` | 1 |  | cycles.spec.ts |
+| `cycle-task` | 4 |  | cycles.spec.ts |
+| `cycles-empty` | 1 |  | cycles.spec.ts |
 
 ### dashboards-view.tsx
 
@@ -569,6 +588,7 @@ several do). “Also rendered by” lists the other files.
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
 | `open-collections` | 1 |  | collections.spec.ts |
+| `open-cycles` | 1 |  | cycles.spec.ts |
 | `open-fields` | 1 |  | fields.spec.ts |
 | `open-goals` | 1 |  | goals.spec.ts |
 | `open-states` | 1 |  | workflow-states.spec.ts |
@@ -1334,6 +1354,7 @@ read (`data-event-id`, `data-date`).
 | `[data-testid="brief-risk"][data-project="*"]` | 1 | timeline.spec.ts |
 | `[data-testid="contact-link"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
 | `[data-testid="contact-row"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
+| `[data-testid="cycle-task"][data-status="done"]` | 1 | cycles.spec.ts |
 | `[data-testid="desktop-new-task"]` | 1 | ui-v2.spec.ts |
 | `[data-testid="mind-node"][data-id="*"]` | 3 | live/mind.spec.ts, live/v021-feature-gaps.spec.ts, mind.spec.ts |
 | `[data-testid="project-audience-option"][data-tag="*"]` | 1 | summaries.spec.ts |

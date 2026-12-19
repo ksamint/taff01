@@ -1,0 +1,66 @@
+/* Cycles per team (plan 0005 T3). */
+.cycles-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.cycles-form {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+.cycles-form h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.cycles-edit {
+  border-style: dashed;
+}
+.cycles-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cycles-dates > span {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.cycles-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 0;
+  border-bottom: var(--hairline) solid var(--border);
+  overflow-wrap: anywhere;
+}
+.cycles-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cycles-inline select {
+  min-height: 36px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 200px;
+  font: inherit;
+}
+.cycles-close {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: var(--hairline) solid var(--border);
+}
+.cycles-close h3 {
+  margin: 0;
+  font-size: 15px;
+}
