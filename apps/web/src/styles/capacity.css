@@ -1,0 +1,68 @@
+/* Capacity and weekly workload (plan 0005 T6). */
+.capacity-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.capacity-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+}
+.capacity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.capacity-table th,
+.capacity-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-line);
+  text-align: left;
+  vertical-align: top;
+}
+.capacity-table thead th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.capacity-table thead th[aria-current="date"] {
+  color: var(--accent);
+}
+.capacity-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.capacity-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.capacity-cell {
+  display: grid;
+  gap: 4px;
+  min-width: 132px;
+}
+.capacity-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.capacity-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.capacity-input input {
+  width: 72px;
+}
+.capacity-tasks {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.capacity-over {
+  color: var(--danger);
+  font-weight: 600;
+}

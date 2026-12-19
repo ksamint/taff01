@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 to PT-5 shipped (milestones 222–226); PT-6 to PT-8 planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 to PT-6 shipped (milestones 222–227); PT-7 and PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -165,21 +165,37 @@ rates are excluded from these routes and tools.
 
 ### Capacity and weekly workload (PT-6)
 
-- PT-6.1 (T6) A human workspace admin with `member_capacity:manage` shall
-  record nonnegative hours available per week for a person. With
-  `member_capacity:read`, admins may read capacity and workload for
-  workspace people. A person may read their own. Agents shall have no
-  capacity or individual workload tool.
-- PT-6.2 (T6) The workload shall split a person's assigned planned task
-  days across workspace-local weeks and show logged hours separately
-  beside available hours. Effort units shall stay explicit. Project read
-  checks and existing time-entry authority apply before aggregation.
-  Capacity results shall omit rates and entry notes.
-- PT-6.3 (T6) Store `member_capacity(workspace_id, member_id,
-  week_start_date, available_hours, version)`, unique by member and
-  local week. Workload has no additional table and uses existing plans
-  and time entries. Use `GET /api/capacity` and
-  `PUT /api/capacity/{member_id}/weeks/{week_start_date}`.
+- PT-6.1 (T6) A human workspace admin (`member_capacity:manage`, which is
+  `workspace:manage`) shall record the hours a person is available in one
+  workspace-local week, Monday to Sunday: 0 to 168 with at most two
+  decimals. The record carries a version: a write without one only
+  creates, a write with one only changes that version, and anything else
+  is a conflict (409). A week that does not start on Monday, hours out of
+  range or an unknown field is invalid (400). A member who is not a person
+  of an organization the admin belongs to is not found (404); a member,
+  lead or guest who is not an admin is refused (403). Agents shall have no
+  capacity route or tool.
+- PT-6.2 (T6) `member_capacity:read` follows the time-entry rule: an admin
+  reads every person of the organization, by name, never an agent; anyone
+  else, a guest included, reads only their own weeks, and asking for
+  another person is refused (403). A read shows 1 to 12 weeks (6 by
+  default) from the Monday of a given day, or of the organization's
+  today. Each week keeps its units apart: available hours (or not set),
+  planned task-days and the count of tasks behind them, and logged hours.
+  A task-day is one calendar day of an open planned task (not done, not
+  archived, its plan and project not archived) inside the week; it counts
+  for the task's worker when the worker is a person, else for its owner,
+  so the person it counts for may read it. Logged hours are the person's
+  own time entries dated in the week. Results omit rates and entry notes.
+  Authority follows the role at each request: a demoted admin reads only
+  themselves.
+- PT-6.3 (T6) Store `member_capacity(id, workspace_id, member_id,
+  week_start_date, available_hours, version, created_at, updated_at)`,
+  unique by member and week, the week a Monday (migration 0061, audited,
+  cascading with the member). Workload has no table and reads task plans
+  and time entries. Rust routes: `GET /api/capacity?workspaceId=&from=&weeks=&memberId=`
+  and `PUT /api/capacity/{member_id}/weeks/{week_start_date}`. The page is
+  Organizations → Capacity (`/orgs/capacity`), open to every person.
 
 ### Compare plan scenarios (PT-7)
 

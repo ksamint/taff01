@@ -14,15 +14,15 @@ pub struct PersonalRecordsScope {
     pub all: bool,
 }
 
-struct WorkspacePerson {
-    id: Uuid,
-    time_zone: String,
-    actor: Actor,
+pub(crate) struct WorkspacePerson {
+    pub(crate) id: Uuid,
+    pub(crate) time_zone: String,
+    pub(crate) actor: Actor,
     resource: Resource,
 }
 
 impl WorkspacePerson {
-    fn require(&self, action: Action) -> Result<()> {
+    pub(crate) fn require(&self, action: Action) -> Result<()> {
         if can(Some(&self.actor), action, &self.resource) {
             Ok(())
         } else {
@@ -45,7 +45,7 @@ impl WorkspacePerson {
     }
 }
 
-async fn workspace_person(
+pub(crate) async fn workspace_person(
     db: &mut PgConnection,
     user_id: &str,
     workspace_id: Uuid,
@@ -104,7 +104,7 @@ async fn own_entry_scope(db: &mut PgConnection, user_id: &str, id: Uuid) -> Resu
     Ok((row.workspace_id, person.id))
 }
 
-fn workspace_day(time_zone: &str, now: DateTime<Utc>) -> Result<NaiveDate> {
+pub(crate) fn workspace_day(time_zone: &str, now: DateTime<Utc>) -> Result<NaiveDate> {
     let zone: Zone = time_zone
         .parse()
         .map_err(|_| CoreError::Other(anyhow::anyhow!("invalid workspace time zone")))?;

@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (661 distinct, 2655 uses)
+## Test ids (671 distinct, 2668 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -179,6 +179,20 @@ several do). “Also rendered by” lists the other files.
 | `calendar-week` | 7 |  | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts, ui-v2.spec.ts, view-export.spec.ts |
 | `desktop-new-task` | 6 | projects-scene.tsx, today-view.tsx | live/release/checklist.spec.ts, release/checklist.spec.ts, scripts/ui/a11y-audit.mts, scripts/ui/app-shots.mts, support/tasks.ts, ui-v2.spec.ts |
 | `schedule-task-*` | 5 | crm/contact-links.tsx, crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx | calendar.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
+
+### capacity-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `capacity-cell` | 1 |  | member-capacity.spec.ts |
+| `capacity-hours` | 2 |  | member-capacity.spec.ts |
+| `capacity-later` | 1 |  | member-capacity.spec.ts |
+| `capacity-logged` | 2 |  | member-capacity.spec.ts |
+| `capacity-person` | 1 |  | member-capacity.spec.ts |
+| `capacity-planned` | 1 |  | member-capacity.spec.ts |
+| `capacity-save` | 2 |  | member-capacity.spec.ts |
+| `capacity-this-week` | 1 |  | member-capacity.spec.ts |
+| `capacity-units` | 1 |  | member-capacity.spec.ts |
 
 ### collections-view.tsx
 
@@ -588,6 +602,7 @@ several do). “Also rendered by” lists the other files.
 | `oauth-return-consent` | 1 |  | completion.spec.ts |
 | `open-access-matrix` | 1 |  | access.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
+| `open-capacity` | 1 |  | member-capacity.spec.ts |
 | `open-collections` | 1 |  | collections.spec.ts |
 | `open-cycles` | 1 |  | cycles.spec.ts |
 | `open-fields` | 1 |  | fields.spec.ts |
@@ -1385,6 +1400,7 @@ read (`data-event-id`, `data-date`).
 | `[data-testid="baseline-row"][data-change="moved"]` | 2 | plan-baselines.spec.ts |
 | `[data-testid="baseline-row"][data-change="unscheduled"]` | 1 | plan-baselines.spec.ts |
 | `[data-testid="brief-risk"][data-project="*"]` | 1 | timeline.spec.ts |
+| `[data-testid="capacity-cell"][data-week="*"]` | 1 | member-capacity.spec.ts |
 | `[data-testid="contact-link"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
 | `[data-testid="contact-row"][data-id="*"]` | 2 | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
 | `[data-testid="cycle-task"][data-status="done"]` | 1 | cycles.spec.ts |
@@ -1400,6 +1416,7 @@ read (`data-event-id`, `data-date`).
 | `[data-testid="timeline-row"][data-id="*"]` | 2 | live/timeline.spec.ts, timeline.spec.ts |
 | `[data-time-grid-date]` | 1 | calendar-accessibility.spec.ts |
 | `[data-total]` | 1 | summaries.spec.ts |
+| `[data-week]` | 2 | member-capacity.spec.ts |
 | `[data-workspace-id="*"]` | 4 | access.spec.ts, token-grants.spec.ts |
 | `[role=list]` | 1 | agent-creation.spec.ts |
 | `#add-agent-reason` | 1 | agent-creation.spec.ts |

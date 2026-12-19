@@ -1,0 +1,191 @@
+{
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "Hours for one week; `version` is the record's current version, or null to create it.",
+    "properties": {
+      "availableHours": {
+        "format": "double",
+        "maximum": 168.0,
+        "minimum": 0.0,
+        "type": "number"
+      },
+      "version": {
+        "format": "int32",
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "availableHours"
+    ],
+    "title": "CapacityInput",
+    "type": "object"
+  },
+  "record": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "description": "A recorded week.",
+    "properties": {
+      "availableHours": {
+        "format": "double",
+        "type": "number"
+      },
+      "memberId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "version": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "weekStart": {
+        "format": "date",
+        "type": "string"
+      }
+    },
+    "required": [
+      "availableHours",
+      "memberId",
+      "version",
+      "weekStart"
+    ],
+    "title": "MemberCapacity",
+    "type": "object"
+  },
+  "view": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "CapacityWeek": {
+        "additionalProperties": false,
+        "description": "Plan 0005 T6 (spec planning-time.md PT-6): one person in one organization-local week. The units stay apart: capacity and logged time are hours, planned work is task-days.",
+        "properties": {
+          "availableHours": {
+            "description": "Hours available that week; null when nobody recorded it.",
+            "format": "double",
+            "maximum": 168.0,
+            "minimum": 0.0,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "loggedHours": {
+            "description": "Hours the person logged on days of the week.",
+            "format": "double",
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "plannedDays": {
+            "description": "Days of the person's open planned tasks that fall in the week.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "plannedTasks": {
+            "description": "Open planned tasks with at least one day in the week.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "version": {
+            "description": "The record's version; null when nobody recorded it.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "weekStart": {
+            "description": "The Monday the week starts on.",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loggedHours",
+          "plannedDays",
+          "plannedTasks",
+          "weekStart"
+        ],
+        "type": "object"
+      },
+      "PersonCapacity": {
+        "additionalProperties": false,
+        "description": "One person's weeks.",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "memberId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/definitions/CapacityWeek"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "canEdit",
+          "memberId",
+          "name",
+          "weeks"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "Capacity and workload for the weeks asked: every person for an admin, only themselves for anyone else.",
+    "properties": {
+      "canManage": {
+        "type": "boolean"
+      },
+      "people": {
+        "items": {
+          "$ref": "#/definitions/PersonCapacity"
+        },
+        "type": "array"
+      },
+      "timeZone": {
+        "type": "string"
+      },
+      "today": {
+        "description": "Today in the organization's time zone.",
+        "format": "date",
+        "type": "string"
+      },
+      "weeks": {
+        "description": "The Mondays shown, oldest first.",
+        "items": {
+          "format": "date",
+          "type": "string"
+        },
+        "maxItems": 12,
+        "minItems": 1,
+        "type": "array"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "canManage",
+      "people",
+      "timeZone",
+      "today",
+      "weeks",
+      "workspaceId"
+    ],
+    "title": "CapacityView",
+    "type": "object"
+  }
+}

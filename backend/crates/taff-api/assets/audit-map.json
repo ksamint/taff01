@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 85,
   "flows": 5,
-  "pages": 37
+  "pages": 38
  },
  "groups": [
   {
@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
    "group": "work",
    "functions": [
     {
@@ -345,6 +345,7 @@
     }
    ],
    "pages": [
+    "/orgs/capacity",
     "/orgs/cycles",
     "/orgs/timelines"
    ],
@@ -355,13 +356,15 @@
     "timelines-view.tsx",
     "cycles-view.tsx",
     "plan-appetites.tsx",
-    "plan-hill.tsx"
+    "plan-hill.tsx",
+    "capacity-view.tsx"
    ],
    "tables": [
     "appetites",
     "cycle_tasks",
     "cycles",
     "hill_points",
+    "member_capacity",
     "milestones",
     "plan_baseline_items",
     "plan_baselines",
@@ -369,7 +372,7 @@
     "task_plans",
     "task_scope"
    ],
-   "routes": 27,
+   "routes": 29,
    "tools": 9,
    "specs": [
     "planning-time.md"
@@ -2094,10 +2097,12 @@
    "title": "Capacity",
    "tier": 5,
    "kind": "attribute",
-   "summary": "The member's available hours per week.",
-   "modules": [],
+   "summary": "The hours an admin records a person as available in one organization-local week, Monday to Sunday.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "member",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "scenario",
@@ -2488,12 +2493,12 @@
    "title": "Workload by week",
    "tier": 8,
    "kind": "view",
-   "summary": "Weekly load computed from planned tasks and logged time.",
+   "summary": "Each person's weeks: hours available, task-days of their open planned tasks and hours logged, kept in their own units; an admin reads everyone, anyone else their own.",
    "modules": [
     "planning"
    ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "view"
   },
   {
    "id": "utilization",

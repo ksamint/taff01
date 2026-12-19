@@ -155,13 +155,9 @@ export const ASSESSMENT: Assessment = {
       note: "Each phase and parent task of a project is a dot on a hill chart on its timeline; its editors record positions, every move is kept, and a dot whose two latest positions match is flagged as not moved. Agents read it through projects.hill.list.",
     },
     "workload-capacity-planning": {
-      status: "partial",
-      where: [
-        "module:assistant",
-        "concept:member-capacity",
-        "concept:workload",
-      ],
-      note: "The brief answers who carries the most; nothing plans capacity. Planned: plan 0005, T6.",
+      status: "yes",
+      where: ["concept:member-capacity", "concept:workload", "module:planning"],
+      note: "An admin records each person's available hours per week and reads everyone's weeks beside the task-days of their open planned tasks and the hours they logged; anyone else reads their own. Agents get no capacity read.",
     },
     "if-scenarios-before-committing": {
       status: "no",

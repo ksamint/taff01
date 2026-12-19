@@ -4,9 +4,12 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, appetites read against the forecast, and the hill chart of phases and parent tasks.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person\'s weekly capacity beside their planned and logged work.'
       ui = layer 'Screens' {
         #web
+        page_orgs_capacity = screen '/orgs/capacity' {
+          link ../../apps/web/app/orgs/capacity/page.tsx
+        }
         page_orgs_cycles = screen '/orgs/cycles' {
           link ../../apps/web/app/orgs/cycles/page.tsx
         }
@@ -34,6 +37,9 @@ model {
         plan_hill = screen 'plan-hill.tsx' {
           link ../../apps/web/src/components/plan-hill.tsx
         }
+        capacity_view = screen 'capacity-view.tsx' {
+          link ../../apps/web/src/components/capacity-view.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
@@ -50,6 +56,11 @@ PUT /api/appetites/{id}/tasks/{task_id}'
           description 'GET /api/baselines
 POST /api/baselines
 GET /api/baselines/{id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_capacity = routes '/api/capacity (2)' {
+          description 'GET /api/capacity
+PUT /api/capacity/{member_id}/weeks/{week_start}'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_cycles = routes '/api/cycles (7)' {
@@ -158,6 +169,7 @@ GET /api/projects/:id/timeline'
         cycle_tasks = table 'cycle_tasks'
         cycles = table 'cycles'
         hill_points = table 'hill_points'
+        member_capacity = table 'member_capacity'
         milestones = table 'milestones'
         plan_baseline_items = table 'plan_baseline_items'
         plan_baselines = table 'plan_baselines'

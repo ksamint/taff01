@@ -344,6 +344,13 @@ export function OrganizationsView() {
       )}
       <Link
         className="button button-quiet"
+        href="/orgs/capacity"
+        data-testid="open-capacity"
+      >
+        {t("capacity.open")}
+      </Link>
+      <Link
+        className="button button-quiet"
         href="/orgs/timelines"
         data-testid="open-timelines"
       >
