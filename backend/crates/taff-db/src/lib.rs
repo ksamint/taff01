@@ -1,6 +1,7 @@
 mod agent_access;
 mod agent_memory;
 mod collections;
+mod combined_timeline;
 mod costs;
 mod dashboards;
 mod fields;
@@ -12,6 +13,7 @@ mod project_health;
 mod project_margin;
 mod project_phases;
 mod schema;
+pub use combined_timeline::{TIMELINE_PROJECT_LIMIT, TimelineSelection};
 pub use costs::CostTarget;
 mod organization_settings;
 mod task_criteria;

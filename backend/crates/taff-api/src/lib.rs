@@ -1,6 +1,7 @@
 mod agent_memory;
 pub mod audit_map;
 mod collections;
+mod combined_timeline;
 mod dashboards;
 mod fields;
 mod goals;
@@ -253,6 +254,7 @@ pub fn router() -> Router<AppState> {
             get(plan_baselines::list).post(plan_baselines::create),
         )
         .route("/api/baselines/{id}", get(plan_baselines::get))
+        .route("/api/timelines", get(combined_timeline::read))
         .route(
             "/api/workflow-states",
             get(workflow_states::list).post(workflow_states::create),

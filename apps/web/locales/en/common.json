@@ -1996,6 +1996,23 @@
     "saved": "Saved",
     "live": "Now"
   },
+  "timelines": {
+    "open": "Timelines",
+    "back": "Organizations",
+    "title": "Timelines",
+    "hint": "One read-only timeline over a team, a collection or the projects you choose. Each project shows its live plan; change it on the project's own timeline.",
+    "scope": "Show",
+    "noScope": "Nothing to show yet",
+    "teams": "Teams",
+    "collections": "Collections",
+    "chooseProjects": "Choose projects…",
+    "projects": "Projects (up to {{limit}})",
+    "noneChosen": "Choose at least one project.",
+    "empty": "No project here that you can see is active.",
+    "truncated": "Showing the first {{limit}} projects by name.",
+    "today": "Today",
+    "noBars": "Nothing planned yet"
+  },
   "teams": {
     "open": "Teams",
     "back": "← Organization",

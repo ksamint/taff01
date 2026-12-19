@@ -1,6 +1,10 @@
 import { optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
 import { collectionListSchema } from "./collection";
+import {
+  combinedTimelineArgsSchema,
+  combinedTimelineSchema,
+} from "./combined-timeline";
 import { targetFieldsSchema } from "./field";
 import { goalListSchema } from "./goal";
 import { agentBaselinesSchema } from "./plan-baseline";
@@ -105,6 +109,13 @@ export const mcpRustReads = {
       "List the active teams of the agent's organization with their lead, member ids and projects that are not archived. A team grants no access. Requires tasks:read.",
     args: strictObject({ workspaceId: optional(idSchema) }),
     result: teamListSchema,
+  },
+  "timelines.read": {
+    title: "Read one timeline over several projects",
+    description:
+      "Read one Gantt over up to 50 projects of the agent's organization: pass exactly one of projectIds, teamId or collectionId (a collection includes its active collections inside it). Each project shows its live bars, milestones, phases, dependencies inside the project and risk, as on its own timeline, without finance. Archived and other organizations' projects are left out. Read-only; requires tasks:read.",
+    args: combinedTimelineArgsSchema,
+    result: combinedTimelineSchema,
   },
 } as const;
 

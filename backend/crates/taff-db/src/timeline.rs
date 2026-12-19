@@ -614,6 +614,11 @@ pub(crate) struct PlanBar {
     pub(crate) finish: Option<NaiveDate>,
 }
 
+/// Today's civil date in `time_zone`.
+pub(crate) fn civil_today(time_zone: &str) -> Result<NaiveDate> {
+    civil_day(profile_zone(time_zone)?, Utc::now())
+}
+
 /// The organization's time zone, which baselines read dates in.
 pub(crate) async fn organization_zone(
     connection: &mut PgConnection,
@@ -627,16 +632,15 @@ pub(crate) async fn organization_zone(
         .ok_or(CoreError::NotFound)
 }
 
-/// The bars the project's Gantt shows, in its order and in `time_zone`, then
-/// the project's tasks that have no bar (unscheduled), in task order. The
+/// The project's live timeline model without finance, in `time_zone`. The
 /// caller has checked that `actor` may read the project.
-pub(crate) async fn plan_bars(
+pub(crate) async fn plan_model(
     connection: &mut PgConnection,
     workspace_id: Uuid,
     project_id: Uuid,
     actor: Actor,
     time_zone: &str,
-) -> Result<Vec<PlanBar>> {
+) -> Result<Value> {
     let scope = ProjectScope {
         workspace_id,
         contract_amount: None,
@@ -647,7 +651,20 @@ pub(crate) async fn plan_bars(
             ..Resource::default()
         },
     };
-    let model = Db::timeline_model(connection, project_id, scope, time_zone, false).await?;
+    Db::timeline_model(connection, project_id, scope, time_zone, false).await
+}
+
+/// The bars the project's Gantt shows, in its order and in `time_zone`, then
+/// the project's tasks that have no bar (unscheduled), in task order. The
+/// caller has checked that `actor` may read the project.
+pub(crate) async fn plan_bars(
+    connection: &mut PgConnection,
+    workspace_id: Uuid,
+    project_id: Uuid,
+    actor: Actor,
+    time_zone: &str,
+) -> Result<Vec<PlanBar>> {
+    let model = plan_model(connection, workspace_id, project_id, actor, time_zone).await?;
     let invalid = || CoreError::Other(anyhow::anyhow!("invalid timeline item"));
     let date = |value: &Value| -> Result<Option<NaiveDate>> {
         value

@@ -5,7 +5,7 @@
   "functions": 60,
   "things": 85,
   "flows": 5,
-  "pages": 35
+  "pages": 36
  },
  "groups": [
   {
@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.",
    "group": "work",
    "functions": [
     {
@@ -344,11 +344,14 @@
      ]
     }
    ],
-   "pages": [],
+   "pages": [
+    "/orgs/timelines"
+   ],
    "screens": [
     "timeline-view.tsx",
     "timeline-scene.tsx",
-    "plan-baselines.tsx"
+    "plan-baselines.tsx",
+    "timelines-view.tsx"
    ],
    "tables": [
     "milestones",
@@ -357,8 +360,8 @@
     "task_dependencies",
     "task_plans"
    ],
-   "routes": 11,
-   "tools": 5,
+   "routes": 12,
+   "tools": 6,
    "specs": [
     "planning-time.md"
    ],
@@ -2458,12 +2461,12 @@
    "title": "Timeline over several projects",
    "tier": 8,
    "kind": "view",
-   "summary": "A Gantt view computed from the projects the reader can see.",
+   "summary": "One read-only Gantt over chosen projects, a team or a collection, computed from the live plans of the projects the reader can see.",
    "modules": [
     "planning"
    ],
    "partOf": "organization",
-   "state": "planned"
+   "state": "view"
   },
   {
    "id": "workload",

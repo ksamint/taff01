@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 shipped (milestone 222); PT-2 to PT-8 planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 and PT-2 shipped (milestones 222, 223); PT-3 to PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -54,14 +54,28 @@ rates are excluded from these routes and tools.
 
 ### Timeline over projects (PT-2)
 
-- PT-2.1 (T2) `timeline:read` shall compute one read-only Gantt for a
-  selection of project IDs, a team or a collection via `GET /api/timelines`.
-  People and scoped agents shall see only projects they can read, with the
-  same per-project task, phase, milestone and dependency visibility as the
-  existing timeline. Foreign and unreadable projects contribute no rows,
-  counts, links or labels.
-- PT-2.2 (T2) The combined view shall use live project plans and the
-  existing civil-date timeline model, with no new storage.
+- PT-2.1 (T2) `GET /api/timelines?workspaceId=` with exactly one of
+  `projectIds` (comma-separated, 1 to 50), `teamId` or `collectionId` shall
+  return one read-only Gantt. A team gives its projects; a collection gives
+  its own and those of its active collections inside it, each once. The team
+  or collection must be active and in the organization (404 otherwise).
+  Projects are ordered as chosen, or by name for a team or collection; at
+  most 50 are shown and `truncated` says more exist.
+- PT-2.2 (T2) Anyone in the organization reads a list of projects, guests
+  included, as each project's own timeline allows; a team's or a
+  collection's timeline is not read by guests (403), as teams and
+  collections are not. Archived projects and projects of another
+  organization contribute no rows, names, counts or links.
+- PT-2.3 (T2) Each project shows the bars, milestones, phases, risk and
+  forecast of its own timeline model, without finance, and only the
+  dependencies inside that project. Nothing is stored: every read uses the
+  live plans. People read in their own time zone, as on a project's
+  timeline; agents in the organization's.
+- PT-2.4 (T2) Organizations → Timelines (`/orgs/timelines`) picks a team, a
+  collection or a set of projects and draws them on one date axis that fits
+  the width and scrolls past four pixels a day; each project links to its
+  own timeline. Agents read the same view through `timelines.read`
+  (`tasks:read`).
 
 ### Cycles (PT-3)
 
@@ -175,7 +189,7 @@ rates are excluded from these routes and tools.
 | Requirement | Planned evidence |
 | --- | --- |
 | PT-1 | `backend/crates/taff-api/tests/plan_baselines.rs`, `e2e/plan-baselines.spec.ts` |
-| PT-2 | `backend/crates/taff-api/tests/multi_timeline.rs`, `e2e/multi-timeline.spec.ts` |
+| PT-2 | `backend/crates/taff-api/tests/combined_timeline.rs`, `e2e/timelines.spec.ts` |
 | PT-3 | `backend/crates/taff-api/tests/cycles.rs`, `e2e/cycles.spec.ts` |
 | PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/appetites.spec.ts` |
 | PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/hill-points.spec.ts` |

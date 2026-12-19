@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (619 distinct, 2594 uses)
+## Test ids (625 distinct, 2600 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -574,6 +574,7 @@ several do). “Also rendered by” lists the other files.
 | `open-states` | 1 |  | workflow-states.spec.ts |
 | `open-summaries-admin` | 1 |  | summaries.spec.ts |
 | `open-teams` | 1 |  | teams.spec.ts |
+| `open-timelines` | 1 |  | timelines.spec.ts |
 | `open-workspace-administration` | 1 |  | workspace-lifecycle.spec.ts |
 | `team-add-agent` | 8 |  | agent-creation.spec.ts, release/support.ts |
 | `team-invite` | 4 |  | me.spec.ts, planning.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
@@ -966,6 +967,16 @@ several do). “Also rendered by” lists the other files.
 | `timeline-view` | 10 |  | cold-reads.spec.ts, finance-visibility.spec.ts, live/platform.spec.ts, live/timeline.spec.ts, project-finance.spec.ts, timeline.spec.ts |
 | `timeline-zoom-week` | 1 |  | view-export.spec.ts |
 
+### timelines-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `timelines-none` | 1 |  | timelines.spec.ts |
+| `timelines-open-project` | 1 |  | timelines.spec.ts |
+| `timelines-project-rows` | 1 |  | timelines.spec.ts |
+| `timelines-projects` | 1 |  | timelines.spec.ts |
+| `timelines-scope` | 1 |  | timelines.spec.ts |
+
 ### today-view.tsx
 
 | Test id | Uses | Also rendered by | Used in |
@@ -1171,6 +1182,7 @@ several do). “Also rendered by” lists the other files.
 
 | Label | Uses | Used in |
 | --- | ---: | --- |
+| `beacon.name` | 1 | timelines.spec.ts |
 | `m.accountIdentifier` | 1 | sms-auth.spec.ts |
 | `m.projectFinance.budgetAmount` | 2 | project-budget-actual.spec.ts |
 | `m.projectUpdates.healthLabel` | 1 | project-health-updates.spec.ts |

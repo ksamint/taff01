@@ -1996,6 +1996,23 @@
     "saved": "基線",
     "live": "當前"
   },
+  "timelines": {
+    "open": "時間線",
+    "back": "組織",
+    "title": "時間線",
+    "hint": "把一個團隊、一個項目集或你選的項目放在同一條唯讀時間線上。每個項目顯示目前計劃；要修改，請到項目自己的時間線。",
+    "scope": "顯示",
+    "noScope": "暫無可顯示內容",
+    "teams": "團隊",
+    "collections": "項目集",
+    "chooseProjects": "選擇項目…",
+    "projects": "項目（最多 {{limit}} 個）",
+    "noneChosen": "請至少選擇一個項目。",
+    "empty": "這裏沒有你能看到的進行中項目。",
+    "truncated": "按名稱只顯示前 {{limit}} 個項目。",
+    "today": "今天",
+    "noBars": "還沒有計劃"
+  },
   "teams": {
     "open": "團隊",
     "back": "← 組織",

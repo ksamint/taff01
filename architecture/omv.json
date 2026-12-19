@@ -1465,13 +1465,11 @@
     "id": "concept:multi-timeline",
     "type": "concept",
     "title": "Timeline over several projects",
-    "summary": "A Gantt view computed from the projects the reader can see.",
+    "summary": "One read-only Gantt over chosen projects, a team or a collection, computed from the live plans of the projects the reader can see.",
     "attrs": {
      "tier": 8,
-     "kind": "planned",
-     "dependents": 0,
-     "plan": "0005",
-     "task": "T2"
+     "kind": "view",
+     "dependents": 0
     }
    },
    {
@@ -1775,7 +1773,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, and one timeline over several projects.",
     "attrs": {
      "lane": "Work"
     }
@@ -2514,7 +2512,7 @@
     "type": "requirement",
     "title": "PT-2 Timeline over projects",
     "attrs": {
-     "statements": 2
+     "statements": 4
     }
    },
    {
@@ -3626,6 +3624,14 @@
     }
    },
    {
+    "id": "route:GET /api/timelines",
+    "type": "route",
+    "title": "GET /api/timelines",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "tool:dependencies.add",
     "type": "tool",
     "title": "dependencies.add",
@@ -3666,6 +3672,14 @@
     }
    },
    {
+    "id": "tool:timelines.read",
+    "type": "tool",
+    "title": "timelines.read",
+    "attrs": {
+     "title": "Read one timeline over several projects"
+    }
+   },
+   {
     "id": "file:packages/core/src/plan-model.ts",
     "type": "file",
     "title": "plan-model.ts",
@@ -3698,6 +3712,14 @@
     }
    },
    {
+    "id": "screen:/orgs/timelines",
+    "type": "screen",
+    "title": "/orgs/timelines",
+    "attrs": {
+     "file": "apps/web/app/orgs/timelines/page.tsx"
+    }
+   },
+   {
     "id": "screen:timeline-view.tsx",
     "type": "screen",
     "title": "timeline-view.tsx",
@@ -3719,6 +3741,14 @@
     "title": "plan-baselines.tsx",
     "attrs": {
      "file": "apps/web/src/components/plan-baselines.tsx"
+    }
+   },
+   {
+    "id": "screen:timelines-view.tsx",
+    "type": "screen",
+    "title": "timelines-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/timelines-view.tsx"
     }
    },
    {
@@ -14879,6 +14909,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/timelines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:dependencies.add",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14904,6 +14939,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:timelines.read",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "file:packages/core/src/plan-model.ts",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14924,6 +14964,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "screen:/orgs/timelines",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:timeline-view.tsx",
     "to": "module:planning",
     "type": "belongs_to"
@@ -14935,6 +14980,11 @@
    },
    {
     "from": "screen:plan-baselines.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:timelines-view.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },

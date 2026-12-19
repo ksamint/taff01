@@ -71,6 +71,10 @@
 	handle @baselines {
 		reverse_proxy taff-api-rs:3003
 	}
+	@timelines path /api/timelines
+	handle @timelines {
+		reverse_proxy taff-api-rs:3003
+	}
 	@workflow_states path /api/workflow-states /api/workflow-states/*
 	handle @workflow_states {
 		reverse_proxy taff-api-rs:3003

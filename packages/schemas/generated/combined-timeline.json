@@ -1,0 +1,318 @@
+{
+  "timeline": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "BaselineItemKind": {
+        "description": "Plan 0005 T1 (spec planning-time.md PT-1): what a Gantt bar is.",
+        "enum": [
+          "task",
+          "milestone"
+        ],
+        "type": "string"
+      },
+      "CombinedTimelineDependency": {
+        "additionalProperties": false,
+        "properties": {
+          "conflict": {
+            "type": "boolean"
+          },
+          "from": {
+            "$ref": "#/definitions/CombinedTimelineEnd"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/definitions/CombinedTimelineEnd"
+          }
+        },
+        "required": [
+          "conflict",
+          "from",
+          "id",
+          "to"
+        ],
+        "type": "object"
+      },
+      "CombinedTimelineEnd": {
+        "additionalProperties": false,
+        "description": "One end of a dependency inside a project.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/definitions/BaselineItemKind"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "CombinedTimelineItem": {
+        "additionalProperties": false,
+        "description": "One bar of a project's Gantt, as the project's own timeline computes it.",
+        "properties": {
+          "behindDays": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "depth": {
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/definitions/BaselineItemKind"
+          },
+          "parentId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned": {
+            "description": "False for a task drawn from its due date or its children only.",
+            "type": "boolean"
+          },
+          "progress": {
+            "format": "int32",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "behindDays",
+          "critical",
+          "depth",
+          "end",
+          "id",
+          "kind",
+          "planned",
+          "progress",
+          "start",
+          "title"
+        ],
+        "type": "object"
+      },
+      "CombinedTimelinePhase": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "end",
+          "id",
+          "name",
+          "start"
+        ],
+        "type": "object"
+      },
+      "CombinedTimelineProject": {
+        "additionalProperties": false,
+        "description": "One readable project with its live plan.",
+        "properties": {
+          "dependencies": {
+            "items": {
+              "$ref": "#/definitions/CombinedTimelineDependency"
+            },
+            "type": "array"
+          },
+          "forecastEnd": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/definitions/CombinedTimelineItem"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/definitions/CombinedTimelinePhase"
+            },
+            "type": "array"
+          },
+          "plannedEnd": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "risk": {
+            "description": "`low`, `medium` or `high`, as on the project's own timeline.",
+            "type": "string"
+          },
+          "slipDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "dependencies",
+          "id",
+          "items",
+          "name",
+          "phases",
+          "risk",
+          "slipDays"
+        ],
+        "type": "object"
+      },
+      "TimelineScope": {
+        "additionalProperties": false,
+        "description": "The selection a combined timeline was read for.",
+        "properties": {
+          "id": {
+            "description": "The team or collection; none for a list of projects.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/definitions/TimelineScopeKind"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TimelineScopeKind": {
+        "description": "Plan 0005 T2 (spec planning-time.md PT-2): what a combined timeline covers.",
+        "enum": [
+          "projects",
+          "team",
+          "collection"
+        ],
+        "type": "string"
+      }
+    },
+    "description": "A read-only Gantt over several projects (`GET /api/timelines`).",
+    "properties": {
+      "end": {
+        "format": "date",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "projects": {
+        "items": {
+          "$ref": "#/definitions/CombinedTimelineProject"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
+      "scope": {
+        "$ref": "#/definitions/TimelineScope"
+      },
+      "start": {
+        "description": "The first and last day any bar or phase covers.",
+        "format": "date",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "timeZone": {
+        "type": "string"
+      },
+      "today": {
+        "format": "date",
+        "type": "string"
+      },
+      "truncated": {
+        "description": "The team or collection holds more readable projects than one view shows.",
+        "type": "boolean"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "projects",
+      "scope",
+      "timeZone",
+      "today",
+      "truncated",
+      "workspaceId"
+    ],
+    "title": "CombinedTimeline",
+    "type": "object"
+  }
+}

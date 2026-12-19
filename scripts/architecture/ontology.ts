@@ -800,14 +800,14 @@ export const THINGS: Thing[] = [
     "E2b",
     "The board, filters and agent task reads grouped by the named states the reader may see.",
   ),
-  plannedThing(
+  thing(
     "multi-timeline",
     "Timeline over several projects",
     8,
     "view",
+    [],
     "organization",
-    "T2",
-    "A Gantt view computed from the projects the reader can see.",
+    "One read-only Gantt over chosen projects, a team or a collection, computed from the live plans of the projects the reader can see.",
   ),
   plannedThing(
     "workload",
@@ -1033,7 +1033,7 @@ export const COMPUTED_IN: Record<string, string[]> = {
   sectors: ["sectors"],
   // brief.ts and GET /api/brief (AI brief, Ask and suggestions).
   brief: ["assistant"],
-  // Planned in plan 0005: /api/timelines (T2) and /api/capacity (T6) are claimed by Planning.
+  // GET /api/timelines (plan 0005 T2); /api/capacity (T6) is claimed by Planning.
   "multi-timeline": ["planning"],
   // Planned in plan 0005: the board and filters by named state (E2b), Workflow.
   "state-board": ["workflow"],
