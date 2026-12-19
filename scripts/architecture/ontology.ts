@@ -478,14 +478,14 @@ export const THINGS: Thing[] = [
     "team",
     "A dated team iteration with task membership; closing it carries unfinished tasks to the next cycle and keeps its own as history.",
   ),
-  plannedThing(
+  thing(
     "appetite",
     "Appetite",
     5,
     "attribute",
+    ["appetites", "task_scope"],
     "project",
-    "T4",
-    "A time budget in days for a project or phase, with scope marked for cuts.",
+    "A time budget in days for a project or phase, read against the live forecast; tasks are marked must-have or nice-to-have, and nice-to-have scope is flagged for review while the forecast runs over.",
   ),
   plannedThing(
     "hill-point",

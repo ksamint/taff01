@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team's cycles.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, and appetites read against the forecast.",
    "group": "work",
    "functions": [
     {
@@ -353,19 +353,22 @@
     "timeline-scene.tsx",
     "plan-baselines.tsx",
     "timelines-view.tsx",
-    "cycles-view.tsx"
+    "cycles-view.tsx",
+    "plan-appetites.tsx"
    ],
    "tables": [
+    "appetites",
     "cycle_tasks",
     "cycles",
     "milestones",
     "plan_baseline_items",
     "plan_baselines",
     "task_dependencies",
-    "task_plans"
+    "task_plans",
+    "task_scope"
    ],
-   "routes": 19,
-   "tools": 7,
+   "routes": 25,
+   "tools": 8,
    "specs": [
     "planning-time.md"
    ],
@@ -2065,10 +2068,12 @@
    "title": "Appetite",
    "tier": 5,
    "kind": "attribute",
-   "summary": "A time budget in days for a project or phase, with scope marked for cuts.",
-   "modules": [],
+   "summary": "A time budget in days for a project or phase, read against the live forecast; tasks are marked must-have or nice-to-have, and nice-to-have scope is flagged for review while the forecast runs over.",
+   "modules": [
+    "planning"
+   ],
    "partOf": "project",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "hill-point",

@@ -507,7 +507,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 14,
+     "dependents": 15,
      "stored": [
       "projects"
      ]
@@ -533,7 +533,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 0,
+     "dependents": 1,
      "stored": [
       "project_phases"
      ]
@@ -547,7 +547,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 16,
+     "dependents": 17,
      "stored": [
       "tasks"
      ]
@@ -984,13 +984,15 @@
     "id": "concept:appetite",
     "type": "concept",
     "title": "Appetite",
-    "summary": "A time budget in days for a project or phase, with scope marked for cuts.",
+    "summary": "A time budget in days for a project or phase, read against the live forecast; tasks are marked must-have or nice-to-have, and nice-to-have scope is flagged for review while the forecast runs over.",
     "attrs": {
      "tier": 5,
-     "kind": "planned",
+     "kind": "attribute",
      "dependents": 0,
-     "plan": "0005",
-     "task": "T4"
+     "stored": [
+      "appetites",
+      "task_scope"
+     ]
     }
    },
    {
@@ -1775,7 +1777,7 @@
     "id": "module:planning",
     "type": "module",
     "title": "Planning (Gantt)",
-    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team's cycles.",
+    "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, and appetites read against the forecast.",
     "attrs": {
      "lane": "Work"
     }
@@ -2530,7 +2532,7 @@
     "type": "requirement",
     "title": "PT-4 Appetite and scope",
     "attrs": {
-     "statements": 2
+     "statements": 4
     }
    },
    {
@@ -3513,6 +3515,11 @@
     }
    },
    {
+    "id": "table:appetites",
+    "type": "table",
+    "title": "appetites"
+   },
+   {
     "id": "table:cycle_tasks",
     "type": "table",
     "title": "cycle_tasks"
@@ -3546,6 +3553,59 @@
     "id": "table:task_plans",
     "type": "table",
     "title": "task_plans"
+   },
+   {
+    "id": "table:task_scope",
+    "type": "table",
+    "title": "task_scope"
+   },
+   {
+    "id": "route:GET /api/appetites",
+    "type": "route",
+    "title": "GET /api/appetites",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/appetites",
+    "type": "route",
+    "title": "POST /api/appetites",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/appetites/{id}",
+    "type": "route",
+    "title": "GET /api/appetites/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PATCH /api/appetites/{id}",
+    "type": "route",
+    "title": "PATCH /api/appetites/{id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:DELETE /api/appetites/{id}/tasks/{task_id}",
+    "type": "route",
+    "title": "DELETE /api/appetites/{id}/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/appetites/{id}/tasks/{task_id}",
+    "type": "route",
+    "title": "PUT /api/appetites/{id}/tasks/{task_id}",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
    },
    {
     "id": "route:GET /api/baselines",
@@ -3724,6 +3784,14 @@
     }
    },
    {
+    "id": "tool:projects.appetites.list",
+    "type": "tool",
+    "title": "projects.appetites.list",
+    "attrs": {
+     "title": "Read a project's appetites"
+    }
+   },
+   {
     "id": "tool:projects.baselines.list",
     "type": "tool",
     "title": "projects.baselines.list",
@@ -3777,6 +3845,14 @@
     "title": "timeline-geometry.ts",
     "attrs": {
      "path": "apps/web/src/lib/timeline-geometry.ts"
+    }
+   },
+   {
+    "id": "file:apps/web/src/lib/appetites.ts",
+    "type": "file",
+    "title": "appetites.ts",
+    "attrs": {
+     "path": "apps/web/src/lib/appetites.ts"
     }
    },
    {
@@ -3841,6 +3917,14 @@
     "title": "cycles-view.tsx",
     "attrs": {
      "file": "apps/web/src/components/cycles-view.tsx"
+    }
+   },
+   {
+    "id": "screen:plan-appetites.tsx",
+    "type": "screen",
+    "title": "plan-appetites.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/plan-appetites.tsx"
     }
    },
    {
@@ -7624,6 +7708,11 @@
     "type": "kept_by"
    },
    {
+    "from": "concept:appetite",
+    "to": "concept:project",
+    "type": "requires"
+   },
+   {
     "from": "concept:audience",
     "to": "concept:project",
     "type": "requires"
@@ -7709,6 +7798,11 @@
     "type": "kept_by"
    },
    {
+    "from": "concept:appetite",
+    "to": "concept:project-phase",
+    "type": "requires"
+   },
+   {
     "from": "concept:task",
     "to": "concept:project",
     "type": "part_of"
@@ -7720,6 +7814,11 @@
    },
    {
     "from": "concept:acceptance-criterion",
+    "to": "concept:task",
+    "type": "requires"
+   },
+   {
+    "from": "concept:appetite",
     "to": "concept:task",
     "type": "requires"
    },
@@ -8117,6 +8216,11 @@
     "from": "concept:appetite",
     "to": "concept:project",
     "type": "part_of"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "module:planning",
+    "type": "kept_by"
    },
    {
     "from": "concept:hill-point",
@@ -10027,6 +10131,11 @@
     "type": "has_function"
    },
    {
+    "from": "concept:appetite",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "concept:plan",
     "to": "function:dependency:edit",
     "type": "has_function"
@@ -10096,6 +10205,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:appetite",
+    "to": "requirement:PT-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-1",
     "type": "must_satisfy"
@@ -10126,6 +10240,11 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:appetite",
+    "to": "requirement:PT-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:plan",
     "to": "requirement:PT-2",
     "type": "must_satisfy"
@@ -10152,6 +10271,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-3",
     "type": "must_satisfy"
    },
@@ -10182,6 +10306,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-4",
     "type": "must_satisfy"
    },
@@ -10212,6 +10341,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-5",
     "type": "must_satisfy"
    },
@@ -10242,6 +10376,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-6",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-6",
     "type": "must_satisfy"
    },
@@ -10272,6 +10411,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-7",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-7",
     "type": "must_satisfy"
    },
@@ -10302,6 +10446,11 @@
    },
    {
     "from": "concept:cycle",
+    "to": "requirement:PT-8",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:appetite",
     "to": "requirement:PT-8",
     "type": "must_satisfy"
    },
@@ -14546,6 +14695,11 @@
     "type": "in_flow"
    },
    {
+    "from": "concept:appetite",
+    "to": "flow:plan",
+    "type": "in_flow"
+   },
+   {
     "from": "concept:plan",
     "to": "flow:plan",
     "type": "in_flow"
@@ -14986,6 +15140,11 @@
     "type": "in_flow"
    },
    {
+    "from": "table:appetites",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:cycle_tasks",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15017,6 +15176,41 @@
    },
    {
     "from": "table:task_plans",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:task_scope",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/appetites",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/appetites",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/appetites/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PATCH /api/appetites/{id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:DELETE /api/appetites/{id}/tasks/{task_id}",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/appetites/{id}/tasks/{task_id}",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -15131,6 +15325,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.appetites.list",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
     "from": "tool:projects.baselines.list",
     "to": "module:planning",
     "type": "belongs_to"
@@ -15162,6 +15361,11 @@
    },
    {
     "from": "file:apps/web/src/lib/timeline-geometry.ts",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:apps/web/src/lib/appetites.ts",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -15202,6 +15406,11 @@
    },
    {
     "from": "screen:cycles-view.tsx",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:plan-appetites.tsx",
     "to": "module:planning",
     "type": "belongs_to"
    },
@@ -18566,6 +18775,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:appetites",
+    "to": "table:project_phases",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:appetites",
+    "to": "table:projects",
+    "type": "refers_to"
+   },
+   {
     "from": "table:approved_agent_receipts",
     "to": "table:agent_tokens",
     "type": "refers_to"
@@ -19046,6 +19265,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:task_scope",
+    "to": "table:appetites",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:task_scope",
+    "to": "table:tasks",
+    "type": "refers_to"
+   },
+   {
     "from": "table:task_states",
     "to": "table:tasks",
     "type": "refers_to"
@@ -19383,6 +19612,16 @@
    {
     "from": "concept:cycle",
     "to": "table:cycle_tasks",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "table:appetites",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "table:task_scope",
     "type": "stored_in"
    },
    {

@@ -1,5 +1,6 @@
 import { optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
+import { appetiteListSchema } from "./appetite";
 import { collectionListSchema } from "./collection";
 import {
   combinedTimelineArgsSchema,
@@ -61,6 +62,13 @@ export const mcpRustReads = {
       "List a project's saved baselines, newest first, and compare the newest with the live plan: each task and milestone with its saved and live dates, the start and finish variance in days, and whether it moved, was added, removed, scheduled or is unscheduled. Read-only; requires tasks:read.",
     args: projectArgs,
     result: agentBaselinesSchema,
+  },
+  "projects.appetites.list": {
+    title: "Read a project's appetites",
+    description:
+      "List a project's appetites (its own first, then by phase): the budget in days, the forecast against it, how many days it runs over, and each task marked must-have or nice-to-have with its forecast finish. Nice-to-have tasks that are not done are flagged for review while the forecast runs over. Read-only; requires tasks:read.",
+    args: projectArgs,
+    result: appetiteListSchema,
   },
   "projects.states.list": {
     title: "Read a project's named states",

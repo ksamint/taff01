@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 to PT-3 shipped (milestones 222–224); PT-4 to PT-8 planned. Change this contract in the same commit as its implementation.
+Status: plan 0005. PT-1 to PT-4 shipped (milestones 222–225); PT-5 to PT-8 planned. Change this contract in the same commit as its implementation.
 
 ## Users and roles
 
@@ -110,17 +110,33 @@ rates are excluded from these routes and tools.
 
 ### Appetite and scope (PT-4)
 
-- PT-4.1 (T4) A human project editor with `appetite:manage` shall set
-  a positive appetite in days for the project or a phase and mark tasks
-  as must-have or nice-to-have within that scope. The Gantt shall flag
-  nice-to-have scope for review when the existing forecast exceeds the
-  appetite. Saving appetite shall leave plan dates intact.
-- PT-4.2 (T4) Project readers and scoped agents with `appetite:read` shall
-  see authorized appetite and scope flags. Store `appetites(id, workspace_id,
-  project_id, phase_id, days, version)` with at most one appetite per project
-  or phase, and `task_scope(workspace_id, appetite_id, task_id, importance,
-  version)`. Use `GET/POST /api/appetites`, `GET/PATCH /api/appetites/{id}`
-  and `PUT/DELETE /api/appetites/{id}/tasks/{task_id}`.
+- PT-4.1 (T4) The project's editors (a human admin, or the project's current
+  lead who is not a guest, on a project that is not archived; the baseline
+  save rule) shall set one appetite in whole days (1–1000) for the project
+  and one per phase of the project, and change its days with its version.
+  A second appetite for the same project or phase is 409. Setting or
+  changing an appetite leaves every plan date as it is. Deleting a phase
+  deletes its appetite; there is no other delete.
+- PT-4.2 (T4) Editors shall mark the project's live tasks must-have or
+  nice-to-have inside an appetite (at most 2000), change the mark, and
+  remove a task; setting the same mark again and removing twice change
+  nothing. A task of another project or an archived task is 400.
+- PT-4.3 (T4) The forecast is read on the live plan in the organization's
+  time zone. An appetite starts on its phase's start, or on the plan's
+  first day for the project; it ends on the latest forecast finish of its
+  scope, or of the whole plan while a project appetite has no scope. It
+  reports the forecast days (both ends counted), the days over the
+  appetite and when the must-have tasks finish. While it runs over, each
+  nice-to-have task that is not done is flagged for review in the panel
+  and on its Gantt bar. Archived tasks leave the scope.
+- PT-4.4 (T4) Whoever reads the project's timeline (guests included) reads
+  its appetites, the project's first and then by phase; agents read them
+  through `projects.appetites.list` (`tasks:read`). Store `appetites(id,
+  workspace_id, project_id, phase_id, days, version, created_by)` and
+  `task_scope(id, workspace_id, appetite_id, task_id, importance,
+  version)` (migration 0059, audited). Rust routes: `GET/POST
+  /api/appetites`, `GET/PATCH /api/appetites/{id}` and `PUT/DELETE
+  /api/appetites/{id}/tasks/{task_id}`.
 
 ### Hill positions (PT-5)
 
@@ -206,7 +222,7 @@ rates are excluded from these routes and tools.
 | PT-1 | `backend/crates/taff-api/tests/plan_baselines.rs`, `e2e/plan-baselines.spec.ts` |
 | PT-2 | `backend/crates/taff-api/tests/combined_timeline.rs`, `e2e/timelines.spec.ts` |
 | PT-3 | `backend/crates/taff-api/tests/cycles.rs`, `e2e/cycles.spec.ts` |
-| PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/appetites.spec.ts` |
+| PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/plan-appetites.spec.ts` |
 | PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/hill-points.spec.ts` |
 | PT-6 | `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
 | PT-7, PT-8 | `backend/crates/taff-api/tests/scenarios.rs`, `e2e/scenarios.spec.ts` |

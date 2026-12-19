@@ -1814,6 +1814,85 @@ export const cycleTasks = pgTable(
   ],
 );
 
+// Appetite and scope (plan 0005 T4, spec planning-time.md PT-4): a time
+// budget in days for a project or one of its phases, and the tasks marked
+// must-have or nice-to-have inside it. The plan's dates never change; the
+// Gantt flags nice-to-have scope when the forecast runs past the appetite.
+// Rust owns every read and write.
+export const appetites = pgTable(
+  "appetites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    phaseId: uuid("phase_id").references(() => projectPhases.id, {
+      onDelete: "cascade",
+    }),
+    days: integer("days").notNull(),
+    version: integer("version").default(1).notNull(),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("appetites_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "appetites_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    uniqueIndex("appetites_project_unique")
+      .on(t.projectId)
+      .where(sql`${t.phaseId} IS NULL`),
+    uniqueIndex("appetites_phase_unique")
+      .on(t.phaseId)
+      .where(sql`${t.phaseId} IS NOT NULL`),
+    check("appetites_days_check", sql`${t.days} BETWEEN 1 AND 1000`),
+    check("appetites_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
+export const taskScope = pgTable(
+  "task_scope",
+  {
+    id: uuid("id").defaultRandom().notNull().unique("task_scope_id_unique"),
+    workspaceId: uuid("workspace_id").notNull(),
+    appetiteId: uuid("appetite_id").notNull(),
+    taskId: uuid("task_id").notNull(),
+    importance: text("importance").notNull(),
+    version: integer("version").default(1).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({ name: "task_scope_pk", columns: [t.appetiteId, t.taskId] }),
+    foreignKey({
+      name: "task_scope_appetite_fk",
+      columns: [t.workspaceId, t.appetiteId],
+      foreignColumns: [appetites.workspaceId, appetites.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "task_scope_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }).onDelete("cascade"),
+    index("task_scope_task_idx").on(t.workspaceId, t.taskId),
+    check(
+      "task_scope_importance_check",
+      sql`${t.importance} IN ('must', 'nice')`,
+    ),
+    check("task_scope_version_check", sql`${t.version} >= 1`),
+  ],
+);
+
 // Agent memory (plan 0006 G1): short notes that later runs of one agent read.
 // Only notes a person approved reach the agent; Rust owns every read and write.
 export const agentMemories = pgTable(

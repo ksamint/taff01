@@ -4,7 +4,7 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, and each team\'s cycles.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, and appetites read against the forecast.'
       ui = layer 'Screens' {
         #web
         page_orgs_cycles = screen '/orgs/cycles' {
@@ -28,9 +28,21 @@ model {
         cycles_view = screen 'cycles-view.tsx' {
           link ../../apps/web/src/components/cycles-view.tsx
         }
+        plan_appetites = screen 'plan-appetites.tsx' {
+          link ../../apps/web/src/components/plan-appetites.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
+        api_appetites = routes '/api/appetites (6)' {
+          description 'GET /api/appetites
+POST /api/appetites
+GET /api/appetites/{id}
+PATCH /api/appetites/{id}
+DELETE /api/appetites/{id}/tasks/{task_id}
+PUT /api/appetites/{id}/tasks/{task_id}'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
         api_baselines = routes '/api/baselines (3)' {
           description 'GET /api/baselines
 POST /api/baselines
@@ -86,6 +98,10 @@ GET /api/projects/:id/timeline'
           description 'Remove dependency'
           link ../../apps/api/src/mcp-timeline.ts
         }
+        projects_appetites_list = tool 'projects.appetites.list' {
+          description 'Read a project\'s appetites'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
         projects_baselines_list = tool 'projects.baselines.list' {
           description 'Read a project\'s saved baselines'
           link ../../backend/crates/taff-api/src/mcp_read_tools.rs
@@ -115,6 +131,10 @@ GET /api/projects/:id/timeline'
           description 'apps/web/src/lib/timeline-geometry.ts'
           link ../../apps/web/src/lib/timeline-geometry.ts
         }
+        lib_appetites_ts = code 'appetites.ts' {
+          description 'apps/web/src/lib/appetites.ts'
+          link ../../apps/web/src/lib/appetites.ts
+        }
         src_timeline_rs = code 'timeline.rs' {
           description 'backend/crates/taff-render/src/timeline.rs'
           link ../../backend/crates/taff-render/src/timeline.rs
@@ -122,6 +142,7 @@ GET /api/projects/:id/timeline'
       }
       data = layer 'Tables' {
         #db
+        appetites = table 'appetites'
         cycle_tasks = table 'cycle_tasks'
         cycles = table 'cycles'
         milestones = table 'milestones'
@@ -129,6 +150,7 @@ GET /api/projects/:id/timeline'
         plan_baselines = table 'plan_baselines'
         task_dependencies = table 'task_dependencies'
         task_plans = table 'task_plans'
+        task_scope = table 'task_scope'
       }
       ui -> rest 'calls'
       rest -> rules 'calls'

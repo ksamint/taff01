@@ -1,5 +1,6 @@
 mod agent_access;
 mod agent_memory;
+mod appetites;
 mod collections;
 mod combined_timeline;
 mod costs;
