@@ -89,17 +89,17 @@ async fn baseline(connection: &mut PgConnection, id: Uuid) -> Result<PlanBaselin
 }
 
 /// A project and the person reading it.
-struct ProjectReader {
-    workspace_id: Uuid,
-    member_id: Uuid,
-    actor: Actor,
+pub(crate) struct ProjectReader {
+    pub(crate) workspace_id: Uuid,
+    pub(crate) member_id: Uuid,
+    pub(crate) actor: Actor,
     lead_id: Option<Uuid>,
-    archived: bool,
+    pub(crate) archived: bool,
 }
 
 /// The person may read the project's timeline; a person of another
 /// organization is told the project does not exist.
-async fn reader(
+pub(crate) async fn reader(
     connection: &mut PgConnection,
     user_id: &str,
     project_id: Uuid,
@@ -139,7 +139,7 @@ fn workspace(workspace_id: Uuid) -> Resource {
 }
 
 /// `plan_baseline:save`: a human admin or the project's lead who is not a guest.
-fn saves(reader: &ProjectReader) -> bool {
+pub(crate) fn saves(reader: &ProjectReader) -> bool {
     !reader.archived
         && (admin(&reader.actor, reader.workspace_id)
             || (reader.actor.role != Role::Guest && reader.lead_id == Some(reader.member_id)))

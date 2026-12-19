@@ -1,0 +1,585 @@
+{
+  "agent": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+      "Appetite": {
+        "additionalProperties": false,
+        "description": "A time budget in days for a project or one of its phases, read against the live forecast.",
+        "properties": {
+          "days": {
+            "format": "int32",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "forecastDays": {
+            "description": "Days from `start` to `forecast_end`, both counted.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "forecastEnd": {
+            "description": "The latest forecast finish of its scope (of the whole plan when a project appetite has no scope yet).",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mustForecastEnd": {
+            "description": "The latest forecast finish of its must-have tasks.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overDays": {
+            "description": "Days the forecast runs past the appetite; 0 when it fits.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "phaseId": {
+            "description": "Null for the project's own appetite.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phaseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "start": {
+            "description": "The phase's start, or the plan's first day for the project.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/definitions/ScopedTask"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "id",
+          "overDays",
+          "projectId",
+          "tasks",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "ScopeImportance": {
+        "description": "Plan 0005 T4 (spec planning-time.md PT-4): how much a task matters inside an appetite.",
+        "enum": [
+          "must",
+          "nice"
+        ],
+        "type": "string"
+      },
+      "ScopedTask": {
+        "additionalProperties": false,
+        "description": "A task inside an appetite, with its forecast finish on the live plan.",
+        "properties": {
+          "forecastEnd": {
+            "description": "The task's forecast finish on the live Gantt; null when it has no bar.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "importance": {
+            "$ref": "#/definitions/ScopeImportance"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "review": {
+            "description": "Nice-to-have, not done, while the forecast runs past the appetite.",
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importance",
+          "number",
+          "review",
+          "status",
+          "taskId",
+          "title",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    "items": {
+      "$ref": "#/definitions/Appetite"
+    },
+    "title": "Array_of_Appetite",
+    "type": "array"
+  },
+  "appetite": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "ScopeImportance": {
+        "description": "Plan 0005 T4 (spec planning-time.md PT-4): how much a task matters inside an appetite.",
+        "enum": [
+          "must",
+          "nice"
+        ],
+        "type": "string"
+      },
+      "ScopedTask": {
+        "additionalProperties": false,
+        "description": "A task inside an appetite, with its forecast finish on the live plan.",
+        "properties": {
+          "forecastEnd": {
+            "description": "The task's forecast finish on the live Gantt; null when it has no bar.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "importance": {
+            "$ref": "#/definitions/ScopeImportance"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "review": {
+            "description": "Nice-to-have, not done, while the forecast runs past the appetite.",
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importance",
+          "number",
+          "review",
+          "status",
+          "taskId",
+          "title",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A time budget in days for a project or one of its phases, read against the live forecast.",
+    "properties": {
+      "days": {
+        "format": "int32",
+        "maximum": 1000.0,
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "forecastDays": {
+        "description": "Days from `start` to `forecast_end`, both counted.",
+        "format": "int32",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "forecastEnd": {
+        "description": "The latest forecast finish of its scope (of the whole plan when a project appetite has no scope yet).",
+        "format": "date",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "mustForecastEnd": {
+        "description": "The latest forecast finish of its must-have tasks.",
+        "format": "date",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "overDays": {
+        "description": "Days the forecast runs past the appetite; 0 when it fits.",
+        "format": "int32",
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "phaseId": {
+        "description": "Null for the project's own appetite.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phaseName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "projectId": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "start": {
+        "description": "The phase's start, or the plan's first day for the project.",
+        "format": "date",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tasks": {
+        "items": {
+          "$ref": "#/definitions/ScopedTask"
+        },
+        "maxItems": 2000,
+        "type": "array"
+      },
+      "version": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "workspaceId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "days",
+      "id",
+      "overDays",
+      "projectId",
+      "tasks",
+      "version",
+      "workspaceId"
+    ],
+    "title": "Appetite",
+    "type": "object"
+  },
+  "edit": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "days": {
+        "format": "int32",
+        "maximum": 1000.0,
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "version": {
+        "format": "int32",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "days",
+      "version"
+    ],
+    "title": "AppetiteEdit",
+    "type": "object"
+  },
+  "input": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "days": {
+        "format": "int32",
+        "maximum": 1000.0,
+        "minimum": 1.0,
+        "type": "integer"
+      },
+      "phaseId": {
+        "default": null,
+        "description": "Omit for the project's own appetite.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "projectId": {
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "days",
+      "projectId"
+    ],
+    "title": "AppetiteInput",
+    "type": "object"
+  },
+  "project": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "Appetite": {
+        "additionalProperties": false,
+        "description": "A time budget in days for a project or one of its phases, read against the live forecast.",
+        "properties": {
+          "days": {
+            "format": "int32",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "forecastDays": {
+            "description": "Days from `start` to `forecast_end`, both counted.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "forecastEnd": {
+            "description": "The latest forecast finish of its scope (of the whole plan when a project appetite has no scope yet).",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mustForecastEnd": {
+            "description": "The latest forecast finish of its must-have tasks.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overDays": {
+            "description": "Days the forecast runs past the appetite; 0 when it fits.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "phaseId": {
+            "description": "Null for the project's own appetite.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phaseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "start": {
+            "description": "The phase's start, or the plan's first day for the project.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/definitions/ScopedTask"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "id",
+          "overDays",
+          "projectId",
+          "tasks",
+          "version",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "ScopeImportance": {
+        "description": "Plan 0005 T4 (spec planning-time.md PT-4): how much a task matters inside an appetite.",
+        "enum": [
+          "must",
+          "nice"
+        ],
+        "type": "string"
+      },
+      "ScopedTask": {
+        "additionalProperties": false,
+        "description": "A task inside an appetite, with its forecast finish on the live plan.",
+        "properties": {
+          "forecastEnd": {
+            "description": "The task's forecast finish on the live Gantt; null when it has no bar.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "importance": {
+            "$ref": "#/definitions/ScopeImportance"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "review": {
+            "description": "Nice-to-have, not done, while the forecast runs past the appetite.",
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "importance",
+          "number",
+          "review",
+          "status",
+          "taskId",
+          "title",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    "description": "A project's appetites (the project's first, then by phase) and whether the reader may set them.",
+    "properties": {
+      "appetites": {
+        "items": {
+          "$ref": "#/definitions/Appetite"
+        },
+        "type": "array"
+      },
+      "canManage": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "appetites",
+      "canManage"
+    ],
+    "title": "ProjectAppetites",
+    "type": "object"
+  },
+  "scope": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+      "ScopeImportance": {
+        "description": "Plan 0005 T4 (spec planning-time.md PT-4): how much a task matters inside an appetite.",
+        "enum": [
+          "must",
+          "nice"
+        ],
+        "type": "string"
+      }
+    },
+    "properties": {
+      "importance": {
+        "$ref": "#/definitions/ScopeImportance"
+      }
+    },
+    "required": [
+      "importance"
+    ],
+    "title": "ScopeInput",
+    "type": "object"
+  }
+}

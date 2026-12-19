@@ -1,4 +1,5 @@
 mod agent_memory;
+mod appetites;
 pub mod audit_map;
 mod collections;
 mod combined_timeline;
@@ -256,6 +257,18 @@ pub fn router() -> Router<AppState> {
         )
         .route("/api/baselines/{id}", get(plan_baselines::get))
         .route("/api/timelines", get(combined_timeline::read))
+        .route(
+            "/api/appetites",
+            get(appetites::list).post(appetites::create),
+        )
+        .route(
+            "/api/appetites/{id}",
+            get(appetites::get).patch(appetites::edit),
+        )
+        .route(
+            "/api/appetites/{id}/tasks/{task_id}",
+            put(appetites::set_task).delete(appetites::remove_task),
+        )
         .route("/api/cycles", get(cycles::list).post(cycles::create))
         .route("/api/cycles/{id}", get(cycles::get).patch(cycles::edit))
         .route(

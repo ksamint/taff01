@@ -1,0 +1,115 @@
+/* Appetite and scope on the project timeline (plan 0005 T4). */
+.plan-appetites {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block: 16px;
+  min-width: 0;
+}
+.plan-appetites h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.plan-appetites > .section-hint {
+  margin: 0;
+}
+.plan-appetites-new,
+.plan-appetite-edit,
+.plan-appetite-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.plan-appetites-new input,
+.plan-appetite-edit input {
+  width: 96px;
+}
+.plan-appetites select {
+  width: auto;
+  min-height: 36px;
+  max-width: 100%;
+  font: inherit;
+}
+.plan-appetite-task select {
+  flex: 0 0 auto;
+}
+.plan-appetite-add select:first-of-type {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.plan-appetite {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-control);
+  min-width: 0;
+}
+.plan-appetite.is-over {
+  border-color: var(--warning);
+}
+.plan-appetite-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-appetite-meter {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent-wash);
+  overflow: hidden;
+}
+.plan-appetite-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--accent);
+}
+.plan-appetite.is-over .plan-appetite-fill {
+  background: var(--warning);
+}
+.plan-appetite-mark {
+  position: absolute;
+  inset-block: -2px;
+  width: 2px;
+  background: var(--text);
+}
+.plan-appetite-summary {
+  margin: 0;
+  font-weight: var(--weight-label);
+}
+.plan-appetite-tasks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-appetite-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: var(--hairline) solid var(--border);
+}
+.plan-appetite-title {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-appetite-number,
+.plan-appetite-end,
+.plan-appetite-importance {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.plan-appetite-flag {
+  padding: 1px 8px;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: var(--weight-label);
+}

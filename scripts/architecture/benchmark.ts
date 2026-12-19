@@ -137,9 +137,13 @@ export const ASSESSMENT: Assessment = {
       note: "An admin or a member of the team adds dated cycles and puts tasks they may edit in them; closing a cycle carries unfinished tasks to the next one and keeps its own as history. Agents read them through cycles.list.",
     },
     "appetite-fix-time-vary": {
-      status: "partial",
-      where: ["concept:agent", "concept:appetite"],
-      note: "Only agent runs have a fixed limit of time and cost. Planned: plan 0005, T4.",
+      status: "yes",
+      where: [
+        "concept:appetite",
+        "module:planning",
+        "tool:projects.appetites.list",
+      ],
+      note: "The project's lead or an admin sets an appetite in days for the project or a phase and marks tasks must-have or nice-to-have; the timeline reads the forecast against it and flags nice-to-have scope for review while it runs over, without moving any date. Agents read it through projects.appetites.list.",
     },
     "hill-chart-figuring-it": {
       status: "no",

@@ -76,9 +76,14 @@ pub use workflow_state::{
     ScopeStates, StateCategory, TaskState, TaskStateInput, WorkflowState, WorkflowStateEdit,
     WorkflowStateInput,
 };
+mod appetite;
 mod combined_timeline;
 mod cycle;
 mod plan_baseline;
+pub use appetite::{
+    Appetite, AppetiteEdit, AppetiteInput, ProjectAppetites, ScopeImportance, ScopeInput,
+    ScopedTask,
+};
 pub use combined_timeline::{
     CombinedTimeline, CombinedTimelineDependency, CombinedTimelineEnd, CombinedTimelineItem,
     CombinedTimelinePhase, CombinedTimelineProject, TimelineScope, TimelineScopeKind,

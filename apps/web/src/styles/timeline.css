@@ -438,6 +438,12 @@
   stroke-width: 1.5;
   stroke-dasharray: none;
 }
+/* Plan 0005 T4: nice-to-have scope flagged for review while over appetite. */
+.timeline-bar.is-review .timeline-track {
+  stroke: var(--warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
 .timeline-bar.is-conflict .timeline-track {
   stroke: var(--danger);
   stroke-width: 1.5;

@@ -36,6 +36,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey } from "../lib/api";
+import { useReviewTasks } from "../lib/appetites";
 import { isLocale } from "../lib/i18n";
 import { formatMoney } from "../lib/money";
 import {
@@ -76,6 +77,10 @@ import { ViewExportButton } from "./view-export";
 const FieldValues = dynamic(() =>
   import("./field-values").then((module) => module.FieldValues),
 );
+// Plan 0005 T4: appetite and scope, loaded with the project.
+const PlanAppetites = dynamic(() =>
+  import("./plan-appetites").then((module) => module.PlanAppetites),
+);
 // Plan 0005 T1: saved baselines, loaded with the project.
 const PlanBaselines = dynamic(() =>
   import("./plan-baselines").then((module) => module.PlanBaselines),
@@ -114,6 +119,7 @@ function ProjectTimeline({ project }: { project: Project }) {
   const searchParams = useSearchParams();
   const query = useTimeline(project.id);
   const phaseQuery = useProjectPhases(project.id, confirmed);
+  const review = useReviewTasks(project.id, confirmed);
   const phases = useMemo(
     () =>
       phaseQuery.isSuccess
@@ -325,6 +331,7 @@ function ProjectTimeline({ project }: { project: Project }) {
       conflicted.has(item.id) ? t("timeline.conflict") : null,
       item.critical ? t("timeline.criticalPath") : null,
       item.workerIsAgent ? t("timeline.agentWork") : null,
+      review.has(item.id) ? t("appetites.review") : null,
     ].filter(Boolean);
     return [
       t("timeline.rowLabel", {
@@ -996,6 +1003,7 @@ function ProjectTimeline({ project }: { project: Project }) {
                           : "is-person",
                       item.blocked ? "is-blocked" : "",
                       conflicted.has(item.id) ? "is-conflict" : "",
+                      review.has(item.id) ? "is-review" : "",
                       ring ? "is-critical" : "",
                       picked ? "is-picked" : "",
                       drag?.id === item.id ? "is-dragging" : "",
@@ -1145,6 +1153,16 @@ function ProjectTimeline({ project }: { project: Project }) {
             </svg>
           </div>
         </div>
+      )}
+      {confirmed && (
+        <PlanAppetites
+          key={`appetites-${project.id}`}
+          projectId={project.id}
+          phases={phases}
+          tasks={items
+            .filter((item) => item.kind === "task")
+            .map((item) => ({ id: item.id, title: item.title }))}
+        />
       )}
       {confirmed && (
         <PlanBaselines key={`baselines-${project.id}`} projectId={project.id} />

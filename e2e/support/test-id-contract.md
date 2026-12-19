@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (640 distinct, 2621 uses)
+## Test ids (653 distinct, 2640 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -217,6 +217,7 @@ several do). “Also rendered by” lists the other files.
 
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
+| `appetite-add` | 1 | plan-appetites.tsx | plan-appetites.spec.ts |
 | `archive-*` | 3 | crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
 | `board-column-*` | 3 | crm/contact-role-row.tsx, projects-scene.tsx, relations-view.tsx, summaries-admin.tsx | board-access.spec.ts, live/release/checklist.spec.ts, release/checklist.spec.ts |
 | `contact-search` | 2 | crm/contacts-view.tsx | crm.spec.ts, live/crm.spec.ts |
@@ -600,6 +601,23 @@ several do). “Also rendered by” lists the other files.
 | `team-invite` | 4 |  | me.spec.ts, planning.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
 | `workspace-lifecycle` | 2 | workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
 
+### plan-appetites.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `appetite` | 2 |  | plan-appetites.spec.ts |
+| `appetite-add-importance` | 1 |  | plan-appetites.spec.ts |
+| `appetite-add-task` | 1 |  | plan-appetites.spec.ts |
+| `appetite-create` | 1 |  | plan-appetites.spec.ts |
+| `appetite-days` | 1 |  | plan-appetites.spec.ts |
+| `appetite-edit-days` | 1 |  | plan-appetites.spec.ts |
+| `appetite-no-scope` | 1 |  | plan-appetites.spec.ts |
+| `appetite-review` | 1 |  | plan-appetites.spec.ts |
+| `appetite-save` | 1 |  | plan-appetites.spec.ts |
+| `appetite-task` | 3 |  | plan-appetites.spec.ts |
+| `appetites-empty` | 1 |  | plan-appetites.spec.ts |
+| `plan-appetites` | 1 |  | plan-appetites.spec.ts |
+
 ### plan-baselines.tsx
 
 | Test id | Uses | Also rendered by | Used in |
@@ -961,7 +979,7 @@ several do). “Also rendered by” lists the other files.
 | `timeline-add-predecessor` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-add-predecessor-submit` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-archive-milestone` | 2 |  | live/v021-feature-gaps.spec.ts, v021-feature-gaps.spec.ts |
-| `timeline-bar` | 7 |  | live/timeline.spec.ts, live/v021-feature-gaps.spec.ts, timeline.spec.ts, ui-v2.spec.ts, v021-feature-gaps.spec.ts |
+| `timeline-bar` | 10 |  | live/timeline.spec.ts, live/v021-feature-gaps.spec.ts, plan-appetites.spec.ts, timeline.spec.ts, ui-v2.spec.ts, v021-feature-gaps.spec.ts |
 | `timeline-bar-body` | 14 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-bar-link` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline-bar-resize` | 2 |  | live/timeline.spec.ts, timeline.spec.ts |
@@ -1345,6 +1363,7 @@ read (`data-event-id`, `data-date`).
 | `[data-role="member"]` | 2 | access.spec.ts |
 | `[data-source]` | 2 | brief.spec.ts, live/brief.spec.ts |
 | `[data-testid="access-permission-row"][data-action="workspace:manage"]` | 1 | access.spec.ts |
+| `[data-testid="appetite-task"][data-review="true"]` | 2 | plan-appetites.spec.ts |
 | `[data-testid="audience-recipient-row"][data-recipient="*"]` | 1 | audience-editing.spec.ts |
 | `[data-testid="audience-tag-row"][data-tag="*"]` | 1 | audience-editing.spec.ts |
 | `[data-testid="audit-row"][data-action="projects.insert"][data-resource="*"]` | 1 | audit.spec.ts |
@@ -1361,7 +1380,7 @@ read (`data-event-id`, `data-date`).
 | `[data-testid="relations-node"][data-key="task:*"]` | 2 | live/timeline.spec.ts, timeline.spec.ts |
 | `[data-testid="sector-group"][data-sector="*"]` | 2 | operation-templates.spec.ts, ui-v2.spec.ts |
 | `[data-testid="summary-row"][data-summary="*"]` | 3 | summaries.spec.ts |
-| `[data-testid="timeline-bar"][data-id="*"]` | 2 | live/timeline.spec.ts, timeline.spec.ts |
+| `[data-testid="timeline-bar"][data-id="*"]` | 5 | live/timeline.spec.ts, plan-appetites.spec.ts, timeline.spec.ts |
 | `[data-testid="timeline-dependency"][data-from="*"]` | 2 | live/timeline.spec.ts, timeline.spec.ts |
 | `[data-testid="timeline-dependency"][data-from="*"][data-to="*"]` | 4 | live/timeline.spec.ts, timeline.spec.ts |
 | `[data-testid="timeline-row"][data-id="*"]` | 2 | live/timeline.spec.ts, timeline.spec.ts |
