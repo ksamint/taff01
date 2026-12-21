@@ -9,6 +9,7 @@ import {
   nullable,
   number,
   optional,
+  refine,
   strictObject,
   string,
 } from "zod/mini";
@@ -17,7 +18,11 @@ import { idSchema } from "./primitives";
 // Weekly capacity and workload (plan 0005 T6, spec planning-time.md PT-6).
 // Units stay apart: available and logged time are hours, planned work is
 // the calendar days of a person's open planned tasks in the week.
-const hours = number().check(minimum(0), maximum(168));
+const hours = number().check(
+  minimum(0),
+  maximum(168),
+  refine((value) => Math.round(value * 100) / 100 === value),
+);
 const count = int().check(minimum(0));
 export const capacityWeekSchema = strictObject({
   weekStart: iso.date(),

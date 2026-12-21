@@ -80,13 +80,15 @@ test("an admin records weekly hours beside planned and logged work", async ({
     "0",
   );
 
-  // The admin records 32.5 hours for next week; it survives a reload.
-  await cell(nextWeek).getByTestId("capacity-hours").fill("32.5");
+  // The admin records 0.29 hours for next week; it survives a reload.
+  await cell(nextWeek).getByTestId("capacity-hours").fill("0.291");
+  await expect(cell(nextWeek).getByTestId("capacity-save")).toBeDisabled();
+  await cell(nextWeek).getByTestId("capacity-hours").fill("0.29");
   await cell(nextWeek).getByTestId("capacity-save").click();
   await expect(cell(nextWeek).getByTestId("capacity-save")).toHaveCount(0);
   await page.reload();
   await expect(cell(nextWeek).getByTestId("capacity-hours")).toHaveValue(
-    "32.5",
+    "0.29",
   );
   const after = capacityViewSchema.parse(
     await (
@@ -96,7 +98,7 @@ test("an admin records weekly hours beside planned and logged work", async ({
   expect(after.people).toHaveLength(1);
   expect(after.people[0]?.weeks[1]).toMatchObject({
     weekStart: nextWeek,
-    availableHours: 32.5,
+    availableHours: 0.29,
     version: 1,
     plannedDays: 3,
     plannedTasks: 1,

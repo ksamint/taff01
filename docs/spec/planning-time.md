@@ -168,7 +168,7 @@ rates are excluded from these routes and tools.
 - PT-6.1 (T6) A human workspace admin (`member_capacity:manage`, which is
   `workspace:manage`) shall record the hours a person is available in one
   workspace-local week, Monday to Sunday: 0 to 168 with at most two
-  decimals. The record carries a version: a write without one only
+  decimals. The editor accepts every 0.01-hour increment. The record carries a version: a write without one only
   creates, a write with one only changes that version, and anything else
   is a conflict (409). A week that does not start on Monday, hours out of
   range or an unknown field is invalid (400). A member who is not a person
@@ -251,7 +251,7 @@ rates are excluded from these routes and tools.
 | PT-3 | `backend/crates/taff-api/tests/cycles.rs`, `e2e/cycles.spec.ts` |
 | PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/plan-appetites.spec.ts` |
 | PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/plan-hill.spec.ts` |
-| PT-6 | `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
+| PT-6 | `packages/schemas/src/capacity.test.ts`, `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
 | PT-7, PT-8 | `backend/crates/taff-api/tests/scenarios.rs`, `e2e/scenarios.spec.ts` |
 
 ## Open decisions

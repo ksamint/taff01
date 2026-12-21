@@ -9,6 +9,7 @@ import "../styles/capacity.css";
 
 import {
   type CapacityWeek,
+  capacityInputSchema,
   capacityViewSchema,
   memberCapacitySchema,
   type PersonCapacity,
@@ -257,13 +258,9 @@ function HoursEditor({
     onSettled: () =>
       client.invalidateQueries({ queryKey: ["capacity", workspaceId] }),
   });
-  const number = Number(value);
   const valid =
     value.trim() !== "" &&
-    Number.isFinite(number) &&
-    number >= 0 &&
-    number <= 168 &&
-    Math.round(number * 100) === number * 100;
+    capacityInputSchema.safeParse({ availableHours: Number(value) }).success;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (valid && value !== saved) save.mutate();
@@ -278,7 +275,7 @@ function HoursEditor({
           type="number"
           min={0}
           max={168}
-          step={0.5}
+          step={0.01}
           placeholder="—"
           value={value}
           onChange={(event) => setValue(event.target.value)}
