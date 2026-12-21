@@ -30,6 +30,8 @@ export const timelineMutationKey = ["timeline-write"] as const;
 /** Families a plan or dependency write can change. */
 const FAMILIES = [
   "timeline",
+  "scenarios",
+  "scenario",
   "milestones",
   "graph",
   "tasks",

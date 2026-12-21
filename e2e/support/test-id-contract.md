@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (671 distinct, 2668 uses)
+## Test ids (683 distinct, 2685 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -185,12 +185,12 @@ several do). “Also rendered by” lists the other files.
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `capacity-cell` | 1 |  | member-capacity.spec.ts |
-| `capacity-hours` | 2 |  | member-capacity.spec.ts |
+| `capacity-hours` | 3 |  | member-capacity.spec.ts |
 | `capacity-later` | 1 |  | member-capacity.spec.ts |
 | `capacity-logged` | 2 |  | member-capacity.spec.ts |
 | `capacity-person` | 1 |  | member-capacity.spec.ts |
 | `capacity-planned` | 1 |  | member-capacity.spec.ts |
-| `capacity-save` | 2 |  | member-capacity.spec.ts |
+| `capacity-save` | 3 |  | member-capacity.spec.ts |
 | `capacity-this-week` | 1 |  | member-capacity.spec.ts |
 | `capacity-units` | 1 |  | member-capacity.spec.ts |
 
@@ -248,6 +248,7 @@ several do). “Also rendered by” lists the other files.
 | `restore-*` | 8 | crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx, workspace-lifecycle.tsx | workspace-lifecycle.spec.ts |
 | `review-check-*` | 12 | crm/contact-role-row.tsx, relations-view.tsx, review-view.tsx, summaries-admin.tsx | accessibility.spec.ts, agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts, scripts/ui/app-shots.mts, ui-v2.spec.ts |
 | `role-*` | 7 | crm/contact-role-row.tsx, organizations-view.tsx, relations-view.tsx, summaries-admin.tsx | live/release/checklist.spec.ts, planning.spec.ts, release/checklist.spec.ts |
+| `scenario-add` | 2 | plan-scenarios.tsx | plan-scenarios.spec.ts |
 | `state-add` | 2 | states-view.tsx | workflow-states.spec.ts |
 | `summary-share-revoke-confirm` | 1 | summary-share-panel.tsx | summaries.spec.ts |
 | `task-contact-add` | 4 | task-contacts.tsx | crm.spec.ts, live/crm.spec.ts, task-contacts.spec.ts |
@@ -275,6 +276,7 @@ several do). “Also rendered by” lists the other files.
 | `mind-link-remove` | 2 | mind-view.tsx | live/mind.spec.ts, mind.spec.ts |
 | `mind-source-edit` | 2 | mind-view.tsx | live/mind.spec.ts, mind.spec.ts |
 | `project-finance-edit` | 4 | project-finance-panel.tsx | project-finance.spec.ts, timeline.spec.ts |
+| `scenario-edit` | 1 | plan-scenarios.tsx | plan-scenarios.spec.ts |
 | `stakeholder-edit` | 2 | crm/stakeholders-view.tsx | crm.spec.ts, live/crm.spec.ts |
 | `stakeholder-remove` | 2 | crm/stakeholders-view.tsx | crm.spec.ts, live/crm.spec.ts |
 | `stakeholder-roles` | 2 | crm/stakeholders-view.tsx | crm.spec.ts, live/crm.spec.ts |
@@ -656,6 +658,21 @@ several do). “Also rendered by” lists the other files.
 | `hill-stale` | 3 |  | plan-hill.spec.ts |
 | `hill-target` | 1 |  | plan-hill.spec.ts |
 | `plan-hill` | 1 |  | plan-hill.spec.ts |
+
+### plan-scenarios.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `plan-scenarios` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-comparison` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-days` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-kind` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-name` | 2 | summaries-admin.tsx | plan-scenarios.spec.ts |
+| `scenario-new` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-save` | 2 |  | plan-scenarios.spec.ts |
+| `scenario-start` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-task` | 1 |  | plan-scenarios.spec.ts |
+| `scenario-to` | 1 |  | plan-scenarios.spec.ts |
 
 ### print-button.tsx
 

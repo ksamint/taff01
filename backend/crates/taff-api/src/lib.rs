@@ -17,6 +17,7 @@ mod project_actual;
 mod project_health;
 mod project_phases;
 mod rate_limit;
+mod scenarios;
 mod task_criteria;
 mod task_links;
 mod teams;
@@ -258,6 +259,15 @@ pub fn router() -> Router<AppState> {
             get(plan_baselines::list).post(plan_baselines::create),
         )
         .route("/api/baselines/{id}", get(plan_baselines::get))
+        .route(
+            "/api/scenarios",
+            get(scenarios::list).post(scenarios::create),
+        )
+        .route(
+            "/api/scenarios/{id}",
+            get(scenarios::get).patch(scenarios::edit),
+        )
+        .route("/api/scenarios/{id}/comparison", get(scenarios::comparison))
         .route("/api/timelines", get(combined_timeline::read))
         .route("/api/capacity", get(member_capacity::read))
         .route(

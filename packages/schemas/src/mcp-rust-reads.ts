@@ -1,4 +1,4 @@
-import { optional, strictObject } from "zod/mini";
+import { array, iso, nullable, optional, strictObject } from "zod/mini";
 import { agentMemoryListSchema } from "./agent-memory";
 import { appetiteListSchema } from "./appetite";
 import { collectionListSchema } from "./collection";
@@ -14,11 +14,16 @@ import { agentBaselinesSchema } from "./plan-baseline";
 import { idSchema } from "./primitives";
 import { projectHealthUpdateListSchema } from "./project-health";
 import { projectPhaseListSchema } from "./project-phase";
+import { scenarioSchema } from "./scenarios";
 import { taskCriteriaListSchema } from "./task-criteria";
 import { taskLinkListSchema } from "./task-link";
 import { teamListSchema } from "./team";
 import { workflowStateListSchema } from "./workflow-state";
 
+const agentProjection = strictObject({
+  finishDate: nullable(iso.date()),
+  criticalPath: array(idSchema),
+});
 const taskArgs = strictObject({
   taskId: idSchema,
   workspaceId: optional(idSchema),
@@ -56,6 +61,22 @@ export const mcpRustReads = {
       "List the custom fields defined for projects in the agent's organization (active ones, and archived ones that still hold a value on this project) with the project's values. Requires tasks:read.",
     args: projectArgs,
     result: targetFieldsSchema,
+  },
+  "projects.scenarios.list": {
+    title: "Compare project scenarios",
+    description:
+      "Read saved proposals and compare finish dates and critical paths with the live plan. Excludes personal workload. Requires tasks:read.",
+    args: projectArgs,
+    result: strictObject({
+      scenarios: array(
+        strictObject({
+          ...scenarioSchema.shape,
+          comparison: nullable(
+            strictObject({ live: agentProjection, proposed: agentProjection }),
+          ),
+        }),
+      ),
+    }),
   },
   "projects.baselines.list": {
     title: "Read a project's saved baselines",

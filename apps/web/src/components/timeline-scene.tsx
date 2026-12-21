@@ -77,6 +77,9 @@ import { ViewExportButton } from "./view-export";
 const FieldValues = dynamic(() =>
   import("./field-values").then((module) => module.FieldValues),
 );
+const PlanScenarios = dynamic(() =>
+  import("./plan-scenarios").then((module) => module.PlanScenarios),
+);
 // Plan 0005 T5: the hill chart, loaded with the project.
 const PlanHill = dynamic(() =>
   import("./plan-hill").then((module) => module.PlanHill),
@@ -1158,6 +1161,13 @@ function ProjectTimeline({ project }: { project: Project }) {
           </div>
         </div>
       )}
+      {confirmed &&
+        !project.archived &&
+        (workspace.role === "admin" ||
+          (workspace.role !== "guest" &&
+            project.leadId === workspace.memberId)) && (
+          <PlanScenarios key={project.id} projectId={project.id} />
+        )}
       {confirmed && (
         <PlanHill key={`hill-${project.id}`} projectId={project.id} />
       )}

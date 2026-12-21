@@ -28,7 +28,7 @@ export const MODULES: ModuleMap[] = [
     id: "planning",
     title: "Planning (Gantt)",
     summary:
-      "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
+      "Start and duration per task, milestones and dependencies, and saved baselines and scenarios. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
     tables: [
       "task_plans",
       "milestones",
@@ -41,6 +41,8 @@ export const MODULES: ModuleMap[] = [
       "task_scope",
       "hill_points",
       "member_capacity",
+      "scenarios",
+      "scenario_changes",
     ],
     core: ["timeline.ts", "plan-model.ts"],
     routes: [
@@ -63,6 +65,7 @@ export const MODULES: ModuleMap[] = [
       /^tasks\.plan$/,
       /^dependencies\./,
       /^projects\.baselines\./,
+      /^projects\.scenarios\./,
       /^projects\.appetites\./,
       /^projects\.hill\./,
       /^timelines\./,
@@ -73,6 +76,7 @@ export const MODULES: ModuleMap[] = [
       "timeline-view.tsx",
       "timeline-scene.tsx",
       "plan-baselines.tsx",
+      "plan-scenarios.tsx",
       "timelines-view.tsx",
       "cycles-view.tsx",
       "plan-appetites.tsx",

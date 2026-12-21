@@ -20,6 +20,7 @@ export const RUST_PATH_PREFIXES = [
   "/api/organization-settings",
   "/api/project-phases",
   "/api/project-updates",
+  "/api/scenarios",
   "/api/task-criteria",
   "/api/task-links",
   "/api/teams",

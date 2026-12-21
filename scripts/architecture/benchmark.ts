@@ -160,9 +160,9 @@ export const ASSESSMENT: Assessment = {
       note: "An admin records each person's available hours per week and reads everyone's weeks beside the task-days of their open planned tasks and the hours they logged; anyone else reads their own. Agents get no capacity read.",
     },
     "if-scenarios-before-committing": {
-      status: "no",
+      status: "yes",
       where: ["concept:scenario"],
-      note: "Planned: plan 0005, T7.",
+      note: "Project editors compare finish, critical path and authorized weekly task-days with the live plan without changing it. Scoped agents read comparisons without personal load.",
     },
     "board-list-today-view": {
       status: "yes",
