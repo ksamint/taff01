@@ -16,6 +16,8 @@ mod project_actual;
 mod project_health;
 mod project_margin;
 mod project_phases;
+pub mod scenario_engine;
+pub mod scenarios;
 mod schema;
 pub use combined_timeline::{TIMELINE_PROJECT_LIMIT, TimelineSelection};
 pub use costs::CostTarget;

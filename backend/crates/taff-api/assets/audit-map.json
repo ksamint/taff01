@@ -333,7 +333,7 @@
   {
    "id": "planning",
    "title": "Planning (Gantt)",
-   "summary": "Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
+   "summary": "Start and duration per task, milestones and dependencies, and saved baselines and scenarios. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
    "group": "work",
    "functions": [
     {
@@ -353,6 +353,7 @@
     "timeline-view.tsx",
     "timeline-scene.tsx",
     "plan-baselines.tsx",
+    "plan-scenarios.tsx",
     "timelines-view.tsx",
     "cycles-view.tsx",
     "plan-appetites.tsx",
@@ -368,12 +369,14 @@
     "milestones",
     "plan_baseline_items",
     "plan_baselines",
+    "scenario_changes",
+    "scenarios",
     "task_dependencies",
     "task_plans",
     "task_scope"
    ],
-   "routes": 29,
-   "tools": 9,
+   "routes": 34,
+   "tools": 10,
    "specs": [
     "planning-time.md"
    ],
@@ -2110,9 +2113,11 @@
    "tier": 5,
    "kind": "kind",
    "summary": "An isolated set of plan changes compared with the live project plan.",
-   "modules": [],
+   "modules": [
+    "planning"
+   ],
    "partOf": "project",
-   "state": "planned"
+   "state": "stored"
   },
   {
    "id": "due_date",

@@ -505,13 +505,13 @@ export const THINGS: Thing[] = [
     "member",
     "The hours an admin records a person as available in one organization-local week, Monday to Sunday.",
   ),
-  plannedThing(
+  thing(
     "scenario",
     "Scenario",
     5,
     "kind",
+    ["scenarios", "scenario_changes"],
     "project",
-    "T7",
     "An isolated set of plan changes compared with the live project plan.",
   ),
   thing(

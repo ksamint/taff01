@@ -4,7 +4,7 @@
 model {
   extend fn {
     planning = module 'Planning (Gantt)' {
-      description 'Start and duration per task, milestones and dependencies, and saved baselines. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person\'s weekly capacity beside their planned and logged work.'
+      description 'Start and duration per task, milestones and dependencies, and saved baselines and scenarios. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team\'s cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person\'s weekly capacity beside their planned and logged work.'
       ui = layer 'Screens' {
         #web
         page_orgs_capacity = screen '/orgs/capacity' {
@@ -24,6 +24,9 @@ model {
         }
         plan_baselines = screen 'plan-baselines.tsx' {
           link ../../apps/web/src/components/plan-baselines.tsx
+        }
+        plan_scenarios = screen 'plan-scenarios.tsx' {
+          link ../../apps/web/src/components/plan-scenarios.tsx
         }
         timelines_view = screen 'timelines-view.tsx' {
           link ../../apps/web/src/components/timelines-view.tsx
@@ -94,6 +97,14 @@ POST /api/projects/:id/milestones
 GET /api/projects/:id/timeline'
           link ../../apps/api/src/routes/timeline.ts
         }
+        api_scenarios = routes '/api/scenarios (5)' {
+          description 'GET /api/scenarios
+POST /api/scenarios
+GET /api/scenarios/{id}
+PATCH /api/scenarios/{id}
+GET /api/scenarios/{id}/comparison'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
         api_tasks = routes '/api/tasks (1)' {
           description 'PATCH /api/tasks/:id/plan'
           link ../../apps/api/src/routes/timeline.ts
@@ -127,6 +138,10 @@ GET /api/projects/:id/timeline'
         }
         projects_hill_list = tool 'projects.hill.list' {
           description 'Read a project\'s hill chart'
+          link ../../backend/crates/taff-api/src/mcp_read_tools.rs
+        }
+        projects_scenarios_list = tool 'projects.scenarios.list' {
+          description 'Compare project scenarios'
           link ../../backend/crates/taff-api/src/mcp_read_tools.rs
         }
         tasks_plan = tool 'tasks.plan' {
@@ -173,6 +188,8 @@ GET /api/projects/:id/timeline'
         milestones = table 'milestones'
         plan_baseline_items = table 'plan_baseline_items'
         plan_baselines = table 'plan_baselines'
+        scenario_changes = table 'scenario_changes'
+        scenarios = table 'scenarios'
         task_dependencies = table 'task_dependencies'
         task_plans = table 'task_plans'
         task_scope = table 'task_scope'

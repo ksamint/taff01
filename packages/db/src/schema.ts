@@ -3009,3 +3009,64 @@ export const summaryRenders = pgTable(
     ),
   ],
 );
+
+// PT-7 proposals never reference live items by a cascading foreign key:
+// deleted tasks and dependencies must be detectable as stale proposals.
+export const scenarios = pgTable(
+  "scenarios",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    projectId: uuid("project_id").notNull(),
+    name: text("name").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    version: integer("version").notNull().default(1),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+  },
+  (t) => [
+    unique("scenarios_workspace_id_unique").on(t.workspaceId, t.id),
+    foreignKey({
+      name: "scenarios_project_fk",
+      columns: [t.workspaceId, t.projectId],
+      foreignColumns: [projects.workspaceId, projects.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "scenarios_creator_fk",
+      columns: [t.workspaceId, t.createdBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    index("scenarios_project_idx").on(t.workspaceId, t.projectId),
+    check("scenarios_name_check", sql`length(btrim(${t.name})) > 0`),
+  ],
+);
+
+export const scenarioChanges = pgTable(
+  "scenario_changes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    workspaceId: uuid("workspace_id").notNull(),
+    scenarioId: uuid("scenario_id").notNull(),
+    position: integer("position").notNull(),
+    itemKind: text("item_kind").notNull(),
+    itemId: uuid("item_id").notNull(),
+    operation: text("operation").notNull(),
+    beforeVersion: integer("before_version"),
+    payload: jsonb("payload").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "scenario_changes_scenario_fk",
+      columns: [t.workspaceId, t.scenarioId],
+      foreignColumns: [scenarios.workspaceId, scenarios.id],
+    }).onDelete("cascade"),
+    index("scenario_changes_scenario_idx").on(t.workspaceId, t.scenarioId),
+    check(
+      "scenario_changes_kind_check",
+      sql`${t.itemKind} IN ('task','dependency')`,
+    ),
+    check(
+      "scenario_changes_operation_check",
+      sql`${t.operation} IN ('set','remove')`,
+    ),
+  ],
+);

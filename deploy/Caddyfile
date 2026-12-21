@@ -79,6 +79,10 @@
 	handle @hill_points {
 		reverse_proxy taff-api-rs:3003
 	}
+	@scenarios path /api/scenarios /api/scenarios/*
+	handle @scenarios {
+		reverse_proxy taff-api-rs:3003
+	}
 	@capacity path /api/capacity /api/capacity/*
 	handle @capacity {
 		reverse_proxy taff-api-rs:3003

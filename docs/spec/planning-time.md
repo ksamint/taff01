@@ -1,6 +1,6 @@
 # Spec: Planning and time
 
-Status: plan 0005. PT-1 to PT-6 shipped (milestones 222–227); PT-7 and PT-8 planned. Change this contract in the same commit as its implementation.
+Status: PT-1 through PT-7 implemented (milestones 222–229). PT-8 planned.
 
 ## Users and roles
 
@@ -204,13 +204,21 @@ rates are excluded from these routes and tools.
   links. With `scenario:read`, human project editors shall compare
   finish, critical path and authorized weekly load with the live plan.
   Comparison shall leave live plan rows and task dates intact.
+  Compare scheduled tasks using inclusive calendar days. A successor starts
+  no earlier than the day after its last predecessor finishes. Reject cycles.
+  Count open task-days Monday to Sunday with PT-6 attribution and visibility.
+  Save up to 100 changes per proposal and 100 proposals per project. Names
+  contain 1–80 characters after trimming. PATCH requires the current version.
+  A stale version or a proposal that no longer compares returns 409.
 - PT-7.2 (T7) A scoped agent able to read the project and authorized by
   `scenario:read` shall see the scenario label, visible changes, finish
   and critical-path comparison. Omit capacity, personal load, private
   time and any plan item the agent cannot read.
+  Expose this projection through `projects.scenarios.list` with the current
+  workspace binding and tasks:read. Return null for an invalid comparison.
 - PT-7.3 (T7) Store `scenarios(id, workspace_id, project_id, name,
   created_by, version, archived_at)` and `scenario_changes(id, workspace_id,
-  scenario_id, item_kind, item_id, operation, before_version, payload)`.
+  scenario_id, position, item_kind, item_id, operation, before_version, payload)`.
   Use `GET/POST /api/scenarios`, `GET/PATCH /api/scenarios/{id}` and
   `GET /api/scenarios/{id}/comparison`.
 
@@ -252,7 +260,8 @@ rates are excluded from these routes and tools.
 | PT-4 | `backend/crates/taff-api/tests/appetites.rs`, `e2e/plan-appetites.spec.ts` |
 | PT-5 | `backend/crates/taff-api/tests/hill_points.rs`, `e2e/plan-hill.spec.ts` |
 | PT-6 | `packages/schemas/src/capacity.test.ts`, `backend/crates/taff-api/tests/member_capacity.rs`, `e2e/member-capacity.spec.ts` |
-| PT-7, PT-8 | `backend/crates/taff-api/tests/scenarios.rs`, `e2e/scenarios.spec.ts` |
+| PT-7 | `backend/crates/taff-db/src/scenario_engine.rs`, `backend/crates/taff-api/tests/scenarios.rs`, `e2e/plan-scenarios.spec.ts` |
+| PT-8 | Planned scenario apply and undo tests |
 
 ## Open decisions
 
