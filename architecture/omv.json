@@ -2756,7 +2756,7 @@
     "type": "requirement",
     "title": "AO-1 Versioned drafts",
     "attrs": {
-     "statements": 4
+     "statements": 5
     }
    },
    {
@@ -2764,7 +2764,7 @@
     "type": "requirement",
     "title": "AO-2 Eligibility and rehearsal",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {
@@ -3324,7 +3324,7 @@
     "type": "requirement",
     "title": "TT-10 Shared wire schemas",
     "attrs": {
-     "statements": 3
+     "statements": 4
     }
    },
    {
@@ -4522,9 +4522,25 @@
     }
    },
    {
+    "id": "route:GET /api/agent-operations/rehearsals",
+    "type": "route",
+    "title": "GET /api/agent-operations/rehearsals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "route:POST /api/agent-operations/rehearsals",
     "type": "route",
     "title": "POST /api/agent-operations/rehearsals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/agent-operations/revisions",
+    "type": "route",
+    "title": "GET /api/agent-operations/revisions",
     "attrs": {
      "file": "backend/crates/taff-api/src/lib.rs"
     }
@@ -17567,7 +17583,17 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/agent-operations/rehearsals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "route:POST /api/agent-operations/rehearsals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/agent-operations/revisions",
     "to": "module:agents",
     "type": "belongs_to"
    },

@@ -5,7 +5,7 @@ import {
   type RehearsalCommand,
   rehearsalSchema,
 } from "@taff/schemas";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, errorKey, request } from "../lib/api";
@@ -15,7 +15,20 @@ import { Button } from "./ui/button";
 // and reconcile uncertainty against its id before offering any further action.
 export function AgentRehearsal({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation();
-  const [run, setRun] = useState<Rehearsal>();
+  const [current, setRun] = useState<Rehearsal>();
+  const latest = useQuery({
+    queryKey: ["latest-agent-rehearsal", workspaceId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const data = await request(
+        `/api/agent-operations/rehearsals?workspaceId=${workspaceId}`,
+        { signal, cache: "no-store" },
+      );
+      return data === null ? null : rehearsalSchema.parse(data);
+    },
+  });
+  const run = current ?? latest.data;
   const call = useMutation({
     mutationFn: async ({
       command,
@@ -101,11 +114,17 @@ export function AgentRehearsal({ workspaceId }: { workspaceId: string }) {
         </p>
       )}
       <div className="teams-actions">
-        {call.isError && !missing
-          ? action("read")
-          : !run || terminal || missing
-            ? action("start")
-            : run.actions.map(action)}
+        {latest.isPending ? (
+          <p role="status">{t("working")}</p>
+        ) : latest.isError ? (
+          <p role="alert">{t(errorKey(latest.error))}</p>
+        ) : call.isError && !missing ? (
+          action("read")
+        ) : !run || terminal || missing ? (
+          action("start")
+        ) : (
+          run.actions.map(action)
+        )}
       </div>
     </section>
   );

@@ -93,7 +93,8 @@ is implemented for v0.2.26, not yet deployed.
   shall issue at most six data GETs in addition to session confirmation and the role check at the first realtime connection, the project board at most eight and Organizations at most nine (its time zone, WS-TZ).
 - CN-8.2 Opening a project timeline shall request its timeline and phase
   reads while the timeline's own code is still loading, once each, so the
-  rows do not wait for the code and then for the data in turn.
+  rows do not wait for the code and then for the data in turn. The loading
+  view and scene shall share the pending reads across observer remounts.
 
 ### Calendar day start (CN-9)
 

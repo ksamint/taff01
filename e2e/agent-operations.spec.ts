@@ -69,6 +69,16 @@ test("an administrator saves an executor policy and previews a restricted assign
   await expect(preview).toContainText(m.agentOperations.eventMismatch);
   await expect(preview).not.toContainText("Test worker");
   expect(await read()).toEqual(saved);
+  await view.getByTestId("operations-nav-definitions").click();
+  const instructions = view.getByTestId("operations-instructions");
+  await instructions.fill("Revised report.");
+  await save.click();
+  await view.getByText(m.agentOperations.history, { exact: true }).click();
+  await view.getByTestId("operations-restore-text").click();
+  await expect(instructions).toHaveValue("Prepare a monthly report.");
+  expect((await read()).policy.definitions[0]?.instructions).toBe(
+    "Revised report.",
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -129,6 +139,11 @@ test("a synthetic rehearsal preserves human approval across takeover and handoff
   await step("claim");
   await step("reserve");
   await step("disconnect");
+  await expect(status).toContainText(
+    m.agentOperations.rehearsal.states.reconcile,
+  );
+  await page.reload();
+  await view.getByTestId("operations-nav-rehearse").click();
   await expect(status).toContainText(
     m.agentOperations.rehearsal.states.reconcile,
   );

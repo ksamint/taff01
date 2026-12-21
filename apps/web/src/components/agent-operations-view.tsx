@@ -7,6 +7,7 @@ import {
   type AgentPolicy,
   agentOperationsSchema,
   agentPreviewSchema,
+  agentRevisionsSchema,
   saveAgentOperationsSchema,
 } from "@taff/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -574,6 +575,80 @@ function executorName(data: AgentOperations, id: string) {
   return data.policy.executors.find((a) => a.id === id)?.name || id;
 }
 
+function Revisions({
+  data,
+  definition,
+  update,
+}: {
+  data: AgentOperations;
+  definition: Definition;
+  update: (patch: Partial<Definition>) => void;
+}) {
+  const label = useLabels();
+  const { t } = useTranslation();
+  const [before, setBefore] = useState(data.version);
+  const history = useQuery({
+    queryKey: ["agent-revisions", data.workspaceId, definition.agentId, before],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) =>
+      agentRevisionsSchema.parse(
+        await request(
+          `${path}/revisions?workspaceId=${data.workspaceId}&agentId=${definition.agentId}&before=${before}`,
+          { signal, cache: "no-store" },
+        ),
+      ),
+  });
+  if (history.isError) return <p role="alert">{t(errorKey(history.error))}</p>;
+  if (!history.data?.length)
+    return before < data.version ? (
+      <Button type="button" onClick={() => setBefore(data.version)}>
+        {label("history")}
+      </Button>
+    ) : null;
+  return (
+    <details>
+      <summary>{label("history")}</summary>
+      {history.data.map((row) => (
+        <div key={row.version} className="teams-detail">
+          <strong>v{row.version}</strong>
+          <p dir="auto">{row.instructions}</p>
+          {row.deliverable && <p dir="auto">{row.deliverable}</p>}
+          <Button
+            type="button"
+            data-testid="operations-restore-text"
+            disabled={
+              definition.instructions === row.instructions &&
+              (definition.deliverable ?? "") === row.deliverable
+            }
+            onClick={() =>
+              update({
+                instructions: row.instructions,
+                deliverable: row.deliverable,
+              })
+            }
+          >
+            {label("restoreText")}
+          </Button>
+        </div>
+      ))}
+      {history.data.length === 20 && (
+        <Button
+          type="button"
+          onClick={() => setBefore(history.data.at(-1)!.version)}
+        >
+          {label("older")}
+        </Button>
+      )}
+      {before < data.version && (
+        <Button type="button" onClick={() => setBefore(data.version)}>
+          {label("history")}
+        </Button>
+      )}
+    </details>
+  );
+}
+
 function Definitions({ data, change }: EditorProps) {
   const label = useLabels();
   const { policy } = data;
@@ -661,6 +736,14 @@ function Definitions({ data, change }: EditorProps) {
                 onChange={(e) => update({ deliverable: e.target.value })}
               />
             </label>
+            {data.version > 1 && (
+              <Revisions
+                key={agentId + data.version}
+                data={data}
+                definition={d}
+                update={update}
+              />
+            )}
             <div className="ops-grid">
               <Budget
                 value={d.budgetMicros}

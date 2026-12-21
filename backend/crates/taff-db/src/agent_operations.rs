@@ -194,7 +194,43 @@ pub struct Prediction {
     reason: &'static str,
 }
 
+#[derive(Serialize, sqlx::FromRow)]
+pub struct Revision {
+    version: i32,
+    instructions: String,
+    deliverable: String,
+}
+
 impl Db {
+    // Return only author-written text. Restoration must never restore
+    // grants, models, bindings or triggers from an old revision.
+    pub async fn revisions(
+        &self,
+        user: &str,
+        workspace: Uuid,
+        agent: Uuid,
+        before: i32,
+    ) -> Result<Vec<Revision>> {
+        if before < 1 {
+            return Err(CoreError::InvalidInput);
+        }
+        let mut tx = self
+            .start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ")
+            .await?;
+        let (_, view) = snapshot(&mut tx, user, workspace).await?;
+        if !view.agents.iter().any(|a| a.id == agent) {
+            return Err(CoreError::NotFound);
+        }
+        let history=sqlx::query_as(
+            "SELECT version,d->>'instructions' AS instructions,coalesce(d->>'deliverable','') AS deliverable
+             FROM agent_policy_revisions p CROSS JOIN LATERAL jsonb_array_elements(p.policy->'definitions') d
+             WHERE p.workspace_id=$1 AND d->>'agentId'=$2 AND p.version<$3
+             ORDER BY version DESC LIMIT 20")
+             .bind(workspace).bind(agent.to_string()).bind(before.min(view.version))
+             .fetch_all(&mut *tx).await.map_err(database_error)?;
+        tx.commit().await.map_err(database_error)?;
+        Ok(history)
+    }
     pub async fn operations(&self, user: &str, workspace: Uuid) -> Result<Operations> {
         let mut tx = self
             .start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ")

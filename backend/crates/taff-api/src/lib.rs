@@ -290,7 +290,14 @@ pub fn router() -> Router<AppState> {
             "/api/agent-operations/preview",
             post(agent_operations::preview),
         )
-        .route("/api/agent-operations/rehearsals", post(rehearsal::apply))
+        .route(
+            "/api/agent-operations/revisions",
+            get(agent_operations::revisions),
+        )
+        .route(
+            "/api/agent-operations/rehearsals",
+            get(agent_operations::latest).post(rehearsal::apply),
+        )
         .route("/api/capacity", get(member_capacity::read))
         .route(
             "/api/capacity/{member_id}/weeks/{week_start}",

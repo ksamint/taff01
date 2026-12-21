@@ -17,6 +17,24 @@ pub struct Input {
 }
 
 impl Db {
+    pub async fn last_rehearsal(&self, user: &str, workspace: Uuid) -> Result<Option<View>> {
+        let mut tx = self
+            .start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ")
+            .await?;
+        let person = workspace_person(&mut tx, user, workspace).await?;
+        person.require(Action::WorkspaceManage)?;
+        let latest = sqlx::query_as::<_, (Uuid, i32, Json<Snapshot>)>(
+            "SELECT id,version,state FROM agent_rehearsals WHERE workspace_id=$1 AND created_by=$2
+             ORDER BY updated_at DESC, id DESC LIMIT 1",
+        )
+        .bind(workspace)
+        .bind(person.id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(crate::write::database_error)?;
+        tx.commit().await.map_err(crate::write::database_error)?;
+        Ok(latest.map(|(id, version, Json(state))| state.view(id, version)))
+    }
     pub async fn rehearse(&self, user: &str, input: Input) -> Result<View> {
         self.mutate(MutationActor::Person(user),async move |conn|{
             let Input{workspace_id,id,version,command}=input;

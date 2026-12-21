@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
+import { agentContracts } from "../apps/api/scripts/agent-contracts.ts";
 import {
   isRustPath,
   mcpRewrites,
@@ -112,4 +113,27 @@ it("routes MCP and subpaths through Rust whenever configured", () => {
       })),
     );
   }
+});
+
+it("publishes the Rust Agent route inputs and responses from Zod", () => {
+  const keys = routes()
+    .filter(
+      (r) =>
+        r.file.startsWith("backend/") &&
+        /^\/api\/(agent-operations|agent-memory\/proposals|run-reviews|tasks\/[^/]+\/execution-policy)(\/|$)/.test(
+          r.path,
+        ),
+    )
+    .map((r) => r.method + " " + r.path.replace(/\{(\w+)\}/g, ":$1"))
+    .sort();
+  const schemas = agentContracts();
+  expect(Object.keys(schemas).sort()).toEqual(keys);
+  expect(
+    JSON.parse(
+      readFileSync(
+        path.join(repoRoot, "packages/schemas/generated/agent-operations.json"),
+        "utf8",
+      ),
+    ),
+  ).toEqual(schemas);
 });

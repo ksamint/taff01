@@ -15,6 +15,13 @@ import {
 import { idSchema } from "./primitives";
 
 const micros = int().check(minimum(0), maximum(Number.MAX_SAFE_INTEGER));
+export const agentRevisionsSchema = array(
+  strictObject({
+    version: int().check(minimum(1)),
+    instructions: string(),
+    deliverable: string(),
+  }),
+);
 const provider = strictObject({
   id: string(),
   name: string(),

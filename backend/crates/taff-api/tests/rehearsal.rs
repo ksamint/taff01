@@ -86,6 +86,21 @@ async fn private_rehearsal_serializes_claims_and_rechecks_admin() {
         }
         let created = db.rehearse("owner", cmd(0, "start")).await.unwrap();
         assert_eq!(created.status, "queued");
+        assert_eq!(
+            db.last_rehearsal("owner", workspace)
+                .await
+                .unwrap()
+                .unwrap()
+                .id,
+            id
+        );
+        assert!(
+            db.last_rehearsal("second", workspace)
+                .await
+                .unwrap()
+                .is_none()
+        );
+        assert!(db.last_rehearsal("owner", other).await.unwrap().is_none());
         assert_eq!(created.version, 1);
         assert!(matches!(
             db.rehearse("owner", cmd(0, "start")).await,
@@ -152,6 +167,7 @@ async fn private_rehearsal_serializes_claims_and_rechecks_admin() {
         .await
         .unwrap();
         for action in ["read", "claim"] {
+            assert!(db.last_rehearsal("owner", workspace).await.is_err());
             let mut input = cmd(1, action);
             input.id = pending;
             assert!(matches!(

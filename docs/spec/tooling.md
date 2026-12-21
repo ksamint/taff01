@@ -144,6 +144,10 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   fixtures shall round-trip byte-for-byte after canonical JSON ordering. The
   standalone Rust API build shall compile only the generated routes it serves.
   The default contract crate and workspace checks retain the full catalog.
+- TT-10.4 Publish Agent operations, completion evidence, lesson proposals
+  and task execution drafts in `agent-operations.json`. Match the Axum
+  route inventory. For a GET the input describes query parameters. Use
+  null when only path parameters are required.
 
 ### Local wire replay (TT-11)
 

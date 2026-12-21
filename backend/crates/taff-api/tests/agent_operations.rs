@@ -113,12 +113,18 @@ async fn revisions_require_current_authority_and_explicit_model_consent() {
         replacement["providers"][0]["model"]=json!("second");
         assert!(matches!(db.save_operations("root",parse(&replacement)).await,Err(CoreError::InvalidInput)));
         replacement.as_object_mut().unwrap().remove("providers");
+        replacement["policy"]["definitions"][0]["instructions"]=json!("Updated");
+        db.save_operations("admin",parse(&replacement)).await.unwrap();
+        let history=serde_json::to_value(db.revisions("admin",workspace,agent,2).await.unwrap()).unwrap();
+        assert_eq!(history,json!([{"version":1,"instructions":"Analyse totals","deliverable":""}]));
+        assert!(db.revisions("admin",workspace,other,2).await.is_err());
         sqlx::query(&format!("UPDATE {target}.members SET role='member' WHERE user_id='admin'")).execute(&fixture_pool).await.unwrap();
         assert!(db.save_operations("admin",parse(&replacement)).await.is_err());
         assert!(db.preview_operations("admin",preview("aggregates")).await.is_err());
         assert!(db.operations("admin",workspace).await.is_err());
+        assert!(db.revisions("admin",workspace,agent,2).await.is_err());
         let audits:i64=sqlx::query_scalar(&format!("SELECT count(*) FROM {target}.activity WHERE action LIKE '%revisions.%'")).fetch_one(&fixture_pool).await.unwrap();
-        assert_eq!(audits,2);
+        assert_eq!(audits,3);
     }).await;
     sqlx::raw_sql(&format!("DROP SCHEMA {schema} CASCADE"))
         .execute(&pool)

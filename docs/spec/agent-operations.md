@@ -29,6 +29,10 @@ executor choices for their own Agent task.
   condition and executor order in the same immutable revision. An explicit
   manual start can be previewed regardless of the automatic event setting.
   A different assignment, label or state trigger yields no eligible result.
+- AO-1.5 GET `/api/agent-operations/revisions` returns up to 20 earlier
+  versions of one local Agent's instructions and deliverable before the
+  given revision. Copying text into a draft requires a separate save and
+  cannot restore previous grants, triggers, models or executor selection.
 
 ### Eligibility and rehearsal (AO-2)
 
@@ -45,6 +49,9 @@ executor choices for their own Agent task.
   of contact with an outstanding charge blocks recovery until reconciled.
   Retire old attempts before retry. A successor needs the approved source
   artifact and inherits its restrictions. A memory needs separate approval.
+- AO-2.4 GET `/api/agent-operations/rehearsals` returns the calling
+  administrator's last rehearsal in this workspace, or null. Refreshing
+  the screen shall preserve pending reconciliation, costs and approvals.
 
 ### Task owner drafts (AO-3)
 

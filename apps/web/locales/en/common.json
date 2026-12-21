@@ -1,5 +1,8 @@
 {
   "agentOperations": {
+    "history": "Previous instructions",
+    "restoreText": "Copy text into draft",
+    "older": "Older versions",
     "deliverable": "Expected deliverable",
     "sampleEvent": "Sample event",
     "matched": "The sample qualifies under this draft. No work has started.",

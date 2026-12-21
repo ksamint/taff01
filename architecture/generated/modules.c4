@@ -303,11 +303,13 @@ POST /api/agent-memory/proposals
 POST /api/agent-memory/proposals/{id}/decision'
           link ../../backend/crates/taff-api/src/lib.rs
         }
-        api_agent_operations = routes '/api/agent-operations (4)' {
+        api_agent_operations = routes '/api/agent-operations (6)' {
           description 'GET /api/agent-operations
 PUT /api/agent-operations
 POST /api/agent-operations/preview
-POST /api/agent-operations/rehearsals'
+GET /api/agent-operations/rehearsals
+POST /api/agent-operations/rehearsals
+GET /api/agent-operations/revisions'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_agents = routes '/api/agents (4)' {

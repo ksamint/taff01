@@ -9,11 +9,13 @@ export function useProjectPhases(projectId: string, enabled: boolean) {
   return useQuery({
     queryKey: projectPhasesKey(projectId),
     enabled,
-    queryFn: async ({ signal }) =>
+    // Like useTimeline, let the lazy scene join the pending read after
+    // the first observer remounts. Consuming the signal aborts it on unmount.
+    queryFn: async () =>
       projectPhaseListSchema.parse(
         await request(
           `/api/project-phases?${new URLSearchParams({ projectId })}`,
-          { cache: "no-store", signal },
+          { cache: "no-store" },
         ),
       ),
     retry: false,

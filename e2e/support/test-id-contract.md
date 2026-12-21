@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (709 distinct, 2720 uses)
+## Test ids (710 distinct, 2724 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -59,13 +59,14 @@ several do). “Also rendered by” lists the other files.
 | `operations-event` | 1 |  | agent-operations.spec.ts |
 | `operations-executor-enabled` | 1 |  | agent-operations.spec.ts |
 | `operations-hold` | 1 |  | agent-operations.spec.ts |
-| `operations-instructions` | 1 |  | agent-operations.spec.ts |
-| `operations-nav-definitions` | 1 |  | agent-operations.spec.ts |
+| `operations-instructions` | 2 |  | agent-operations.spec.ts |
+| `operations-nav-definitions` | 2 |  | agent-operations.spec.ts |
 | `operations-nav-executors` | 1 |  | agent-operations.spec.ts |
 | `operations-nav-preview` | 1 |  | agent-operations.spec.ts |
-| `operations-nav-rehearse` | 1 |  | agent-operations.spec.ts |
+| `operations-nav-rehearse` | 2 |  | agent-operations.spec.ts |
 | `operations-pin` | 1 |  | agent-operations.spec.ts |
 | `operations-preview` | 2 |  | agent-operations.spec.ts |
+| `operations-restore-text` | 1 |  | agent-operations.spec.ts |
 | `operations-result` | 1 |  | agent-operations.spec.ts |
 | `operations-save` | 1 |  | agent-operations.spec.ts |
 | `operations-select-executor` | 1 |  | agent-operations.spec.ts |
@@ -1561,6 +1562,7 @@ Keys read from `apps/web/locales/*/common.json` through
 | `actions.undo` | 18 | brief.spec.ts, live/brief.spec.ts, project-profile.spec.ts, task-contacts.spec.ts |
 | `agent` | 6 | agent-creation.spec.ts, planning.spec.ts |
 | `agentOperations.eventMismatch` | 2 | agent-operations.spec.ts |
+| `agentOperations.history` | 2 | agent-operations.spec.ts |
 | `agentOperations.managed` | 2 | agent-operations.spec.ts |
 | `agentOperations.ready` | 2 | agent-operations.spec.ts |
 | `agentOperations.rehearsal.actions` | 2 | agent-operations.spec.ts |
@@ -1571,7 +1573,7 @@ Keys read from `apps/web/locales/*/common.json` through
 | `agentOperations.rehearsal.states.needsReview` | 2 | agent-operations.spec.ts |
 | `agentOperations.rehearsal.states.paused` | 2 | agent-operations.spec.ts |
 | `agentOperations.rehearsal.states.queued` | 4 | agent-operations.spec.ts |
-| `agentOperations.rehearsal.states.reconcile` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.reconcile` | 4 | agent-operations.spec.ts |
 | `agentOperations.rehearsal.states.reportQueued` | 2 | agent-operations.spec.ts |
 | `agentOperations.rehearsal.states.reportReview` | 2 | agent-operations.spec.ts |
 | `agentOperations.restrictedLevel` | 3 | agent-operations.spec.ts, task-execution-policy.spec.ts |

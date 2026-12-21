@@ -605,7 +605,7 @@
     "task_execution_policy_drafts",
     "trusted_review_receipts"
    ],
-   "routes": 32,
+   "routes": 34,
    "tools": 9,
    "specs": [
     "agent-access.md",

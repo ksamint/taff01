@@ -1,5 +1,8 @@
 {
   "agentOperations": {
+    "history": "歷史版本",
+    "restoreText": "複製到草稿",
+    "older": "更早版本",
     "deliverable": "預期交付物",
     "sampleEvent": "測試事件",
     "matched": "測試事件符合草稿規則，尚未啟動工作。",
