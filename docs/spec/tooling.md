@@ -174,6 +174,10 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   use the same Rust front when configured. OAuth discovery stays on Node.
   The OMV map associates each catalog tool with its conditional actions,
   resource, token scopes, output projection and responsible module.
+  The release stack shall verify both service origins and the order of
+  the production rewrite rules against the same definitions as Next.
+  The local checklist shall expect the Rust tools when the Rust front
+  is configured, unless an explicit `MCP_CATALOG` selects a comparison.
 - TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
   api-rs, or a route only the Rust API declares, is missing from that list, or
   when the list names a path Caddy does not send to api-rs.

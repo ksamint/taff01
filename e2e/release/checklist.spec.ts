@@ -1206,7 +1206,12 @@ test("[item 8] MCP", async ({ page, context }, info) => {
       console.log(`[${info.project.name}] MCP check failed: ${name}`);
     }
   };
-  const rustReads = process.env.MCP_CATALOG === "front";
+  // The local Next build fronts MCP with Rust whenever the Rust API is
+  // configured. Keep an explicit override for direct Node comparisons.
+  const rustReads =
+    process.env.MCP_CATALOG === undefined
+      ? Boolean(process.env.API_RS_INTERNAL_URL)
+      : process.env.MCP_CATALOG === "front";
   await runMcpRoundTrip({
     endpoint: new URL("/mcp", baseURL),
     token,

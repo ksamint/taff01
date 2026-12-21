@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-import { mcpRewrites, rustRewrites } from "./rust-routes";
+import { webRewrites } from "./rust-routes";
 
 // Changes with every build so installed service workers and cached locale
 // files refresh after a deploy.
@@ -62,26 +62,7 @@ const config: NextConfig = {
   async rewrites() {
     const api = process.env.API_INTERNAL_URL;
     if (!api) throw new Error("API_INTERNAL_URL is required");
-    new URL(api);
-    return [
-      // Rust-only paths first, as deploy/Caddyfile routes them (ADR 0032).
-      ...rustRewrites(process.env.API_RS_INTERNAL_URL),
-      { source: "/api/:path*", destination: `${api}/api/:path*` },
-      ...mcpRewrites(api, process.env.API_RS_INTERNAL_URL),
-      // OAuth discovery for MCP clients (ADR 0022); Caddy sends these here.
-      {
-        source: "/.well-known/oauth-protected-resource/:path*",
-        destination: `${api}/.well-known/oauth-protected-resource/:path*`,
-      },
-      {
-        source: "/.well-known/oauth-protected-resource",
-        destination: `${api}/.well-known/oauth-protected-resource`,
-      },
-      {
-        source: "/.well-known/oauth-authorization-server",
-        destination: `${api}/.well-known/oauth-authorization-server`,
-      },
-    ];
+    return webRewrites(api, process.env.API_RS_INTERNAL_URL);
   },
 };
 export default config;

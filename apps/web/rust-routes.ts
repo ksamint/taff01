@@ -62,3 +62,37 @@ export function mcpRewrites(api: string, rust: string | undefined) {
     destination: base + source,
   }));
 }
+
+/** Keep the catch-all after the Rust-only resources. OAuth remains on Node. */
+export function webRewrites(api: string, rust: string | undefined) {
+  const node = new URL(api).origin;
+  return [
+    ...rustRewrites(rust),
+    { source: "/api/:path*", destination: node + "/api/:path*" },
+    ...mcpRewrites(node, rust),
+    ...[
+      "/.well-known/oauth-protected-resource/:path*",
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-authorization-server",
+    ].map((source) => ({ source, destination: node + source })),
+  ];
+}
+
+/** Check the actual ordered rules baked into the Next production build. */
+export function matchesWebRewrites(
+  manifest: {
+    rewrites?: { afterFiles?: { source: string; destination: string }[] };
+  },
+  api: string,
+  rust: string | undefined,
+) {
+  const actual = manifest.rewrites?.afterFiles;
+  const expected = webRewrites(api, rust);
+  return (
+    actual?.length === expected.length &&
+    expected.every(
+      ({ source, destination }, i) =>
+        actual[i]?.source === source && actual[i]?.destination === destination,
+    )
+  );
+}

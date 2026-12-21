@@ -4,12 +4,34 @@ import { expect, it } from "vitest";
 import { agentContracts } from "../apps/api/scripts/agent-contracts.ts";
 import {
   isRustPath,
+  matchesWebRewrites,
   mcpRewrites,
   RUST_PATH_PREFIXES,
   rustRewrites,
+  webRewrites,
 } from "../apps/web/rust-routes.ts";
 import { repoRoot, routes } from "./architecture/inventory.ts";
 import { rustApiEnv } from "./rust-api.ts";
+
+it("checks the production manifest against both service origins and rule order", () => {
+  const api = "http://127.0.0.1:3001",
+    rust = "http://127.0.0.1:3003";
+  for (const target of [undefined, rust]) {
+    const afterFiles = webRewrites(api, target);
+    const built = { rewrites: { afterFiles } };
+    expect(matchesWebRewrites(built, api, target)).toBe(true);
+    expect(matchesWebRewrites(built, api, target ? undefined : rust)).toBe(
+      false,
+    );
+    expect(matchesWebRewrites(built, rust, target)).toBe(false);
+    const discovery = afterFiles.find(
+      (rule) => rule.source === "/.well-known/oauth-authorization-server",
+    )!;
+    expect(discovery.destination).toBe(api + discovery.source);
+    afterFiles.reverse();
+    expect(matchesWebRewrites(built, api, target)).toBe(false);
+  }
+});
 
 // Spec docs/spec/tooling.md TT-12: local dev, e2e and the release stack send
 // the Rust-only paths to the Rust API, as deploy/Caddyfile does.
