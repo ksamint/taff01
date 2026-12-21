@@ -235,14 +235,12 @@ async fn scenarios_compare_without_writing_the_live_plan() {
     .unwrap();
     let agent_id = Uuid::new_v4();
     let token_id = Uuid::new_v4();
-    sqlx::query(
-        "INSERT INTO members (id,workspace_id,name,kind) VALUES ($1,$2,'Planner','agent')",
-    )
-    .bind(agent_id)
-    .bind(workspace)
-    .execute(&mut *fixture)
-    .await
-    .unwrap();
+    sqlx::query("INSERT INTO members (id,workspace_id,name,kind) VALUES ($1,$2,'Planner','agent')")
+        .bind(agent_id)
+        .bind(workspace)
+        .execute(&mut *fixture)
+        .await
+        .unwrap();
     sqlx::query("INSERT INTO agent_tokens (id,workspace_id,member_id,created_by,name,hash,prefix,scopes) VALUES ($1,$2,$3,$4,'test',$1::uuid::text,'test',ARRAY['tasks:read'])")
     .bind(token_id).bind(workspace).bind(agent_id).bind(admin).execute(&mut *fixture).await.unwrap();
     sqlx::query("INSERT INTO agent_token_workspaces(token_id,workspace_id,member_id,granted_by,scopes) VALUES ($1,$2,$3,$4,ARRAY['tasks:read'])")
