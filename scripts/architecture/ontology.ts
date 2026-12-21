@@ -151,7 +151,7 @@ export const THINGS: Thing[] = [
     "kind",
     ["agent_profiles"],
     "organization",
-    "A member of kind agent, with a supervisor and a review policy.",
+    "A member of kind agent, with a supervisor. A person must accept its work.",
   ),
 
   thing(
@@ -363,6 +363,7 @@ export const THINGS: Thing[] = [
     "event",
     [
       "review_checks",
+      "run_retrospectives",
       "review_comments",
       "review_items",
       "trusted_review_receipts",
@@ -744,11 +745,38 @@ export const THINGS: Thing[] = [
 
   // Plan 0006: the five functions no earlier plan covered.
   thing(
+    "agent-policy",
+    "Agent policy revision",
+    3,
+    "rule",
+    ["agent_policy_revisions", "task_execution_policy_drafts"],
+    "agent",
+    "An administrative draft of instructions, allowed tools, executor order, handoffs, limits and provider approvals.",
+  ),
+  thing(
+    "provider-registry",
+    "Model provider registry",
+    4,
+    "rule",
+    ["model_registry_revisions"],
+    "system",
+    "Central model metadata. Each organization separately authorizes models and data categories.",
+  ),
+  thing(
+    "agent-rehearsal",
+    "Execution rehearsal",
+    3,
+    "event",
+    ["agent_rehearsals"],
+    "organization",
+    "An isolated simulation that records progress and failures without access to live work.",
+  ),
+  thing(
     "agent_memory",
     "Agent memory note",
     3,
     "kind",
-    ["agent_memories"],
+    ["agent_memories", "agent_memory_proposals"],
     "agent",
     "A note about one agent; its later runs read it once the supervisor or an admin approved it.",
   ),

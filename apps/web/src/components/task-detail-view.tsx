@@ -31,6 +31,11 @@ import { Label } from "./ui/label";
 import { SheetDialog } from "./ui/sheet-dialog";
 
 // Plan 0005 W6: loaded with the task, not with Today.
+const TaskExecutionPolicy = dynamic(() =>
+  import("./task-execution-policy").then(
+    (module) => module.TaskExecutionPolicy,
+  ),
+);
 const FieldValues = dynamic(() =>
   import("./field-values").then((module) => module.FieldValues),
 );
@@ -303,6 +308,14 @@ export function TaskDetailView({
           }
           afterDescription={
             <>
+              {confirmed &&
+                worker?.kind === "agent" &&
+                me.workspaces.some(
+                  (entry) =>
+                    entry.id === workspaceId &&
+                    entry.role !== "guest" &&
+                    entry.memberId === task.data.ownerId,
+                ) && <TaskExecutionPolicy key={taskId} task={task.data} />}
               {confirmed && (
                 <TaskTime
                   key={taskId}

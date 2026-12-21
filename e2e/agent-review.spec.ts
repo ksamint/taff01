@@ -11,7 +11,9 @@ import {
   meSchema,
   runDetailSchema,
 } from "../packages/schemas/src/index";
+import { freshAccount } from "./support/account";
 import { openDisclosure } from "./support/disclosures";
+import { verifyTestEmail } from "./support/email-verification";
 import { selectLocale } from "./support/preferences";
 import {
   closeQuickField,
@@ -68,6 +70,13 @@ async function signIn(page: Page, locale: TestLocale) {
   );
   const meResponse = await page.request.get("/api/me");
   const me = meSchema.parse(await meResponse.json());
+  return workspaceAgent(page, me);
+}
+
+async function workspaceAgent(
+  page: Page,
+  me: ReturnType<typeof meSchema.parse>,
+) {
   const workspace = me.workspaces[0];
   const membersResponse = await page.request.get(
     `/api/members?workspaceId=${workspace.id}`,
@@ -116,8 +125,12 @@ function payload(result: {
 test("agent reports real MCP evidence and a person approves it from Inbox", async ({
   page,
 }, info) => {
+  test.setTimeout(120_000);
   const locale = info.project.name as TestLocale;
-  const { workspace, agent } = await signIn(page, locale);
+  // Each lesson is unique per Agent. Keep this decision out of the shared demo.
+  const admin = await freshAccount(page, locale);
+  await verifyTestEmail(page, admin.user.id);
+  const { workspace, agent } = await workspaceAgent(page, admin);
   const title = `Review flow ${locale} ${Date.now()}`;
   await openQuickAdd(page);
   await page.getByTestId("quick-title").fill(title);
@@ -422,6 +435,29 @@ test("agent reports real MCP evidence and a person approves it from Inbox", asyn
     ).toHaveCount(0);
     const result = await page.request.get(`/api/tasks/${taskId}`);
     expect((await result.json()).status).toBe("done");
+    // This human approval makes a suggestion eligible for a separate decision.
+    await page.goto(`/agents/${agent.id}`);
+    const suggestions = page.getByTestId("memory-proposals");
+    await suggestions.getByTestId("proposal-scan").click();
+    const suggestion = suggestions.locator(`[data-run="${runId}"]`);
+    await expect(suggestion).toHaveAttribute("data-status", "pending");
+    await expect(suggestion.getByRole("link")).toHaveAttribute(
+      "href",
+      `/tasks/${taskId}/review`,
+    );
+    await suggestion.getByTestId("proposal-edit").click();
+    const revised = `Verify tool discovery and report evidence. ${title}`;
+    const note = page
+      .getByTestId("agent-memory-note")
+      .filter({ hasText: revised });
+    await suggestion.getByRole("textbox").fill(revised);
+    await expect(note).toHaveCount(0);
+    await suggestion.getByTestId("proposal-save").click();
+    await expect(note).toHaveAttribute("data-status", "approved");
+    await suggestions.getByTestId("proposal-scan").click();
+    await expect(suggestions.getByTestId("proposal-scan")).toBeEnabled();
+    await expect(suggestion).toHaveAttribute("data-status", "approved");
+    await expect(note).toHaveCount(1);
   } finally {
     await client.close();
     await page.request.delete(`/api/agent-tokens/${tokenId}`);
@@ -443,13 +479,13 @@ test("agent permission settings persist, Inbox grants expire, and cancel support
     "true",
   );
   await openDisclosure(page, "agent-settings-details");
-  await page.getByTestId("agent-policy").selectOption("always_review");
+  await expect(page.getByTestId("agent-policy")).not.toBeEditable();
   await page.getByTestId("agent-supervisor").selectOption(workspace.memberId);
   await page.getByTestId("agent-save").click();
   await expect(page.getByTestId("agent-save")).toBeEnabled();
   await page.reload();
   await openDisclosure(page, "agent-settings-details");
-  await expect(page.getByTestId("agent-policy")).toHaveValue("always_review");
+  await expect(page.getByTestId("agent-policy")).not.toBeEditable();
   await expect(page.getByTestId("agent-supervisor")).toHaveValue(
     workspace.memberId,
   );

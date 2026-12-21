@@ -1,0 +1,88 @@
+.agent-operations {
+  max-width: 880px;
+  width: 100%;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.ops-banner {
+  background: var(--accent-wash);
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--accent);
+  margin: 0;
+}
+.ops-tabs,
+.ops-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-line);
+  padding-block-end: 8px;
+}
+.ops-tabs [aria-current] {
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.ops-panel {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ops-panel legend {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  padding: 0;
+  margin-block-end: 10px;
+}
+.ops-panel label:not(.ops-check) {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.ops-panel .teams-detail {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ops-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.ops-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  font-size: var(--text-body-sm);
+}
+.ops-check input {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.ops-panel textarea {
+  font: inherit;
+  resize: vertical;
+}
+.ops-footer {
+  justify-content: space-between;
+  background: var(--bg);
+  border-top: 1px solid var(--border-line);
+  border-bottom: 0;
+  padding-block-start: 12px;
+}
+.ops-footer .button-link {
+  color: var(--danger);
+  margin: 0;
+  height: auto;
+  width: auto;
+  text-align: start;
+}

@@ -8,6 +8,7 @@ import { type Inventory, references } from "./inventory.ts";
 import { assign } from "./model.ts";
 import { DATES } from "./ontology.ts";
 import { ontology } from "./ontology-model.ts";
+import { authorityFor } from "./tool-authority.ts";
 
 export function omv(inventory: Inventory): {
   doc: OmvDocument;
@@ -217,8 +218,21 @@ export function omv(inventory: Inventory): {
       });
       routeKeys.add(key);
     }
-    for (const tool of entry.tools)
-      own(`tool:${tool.name}`, "tool", tool.name, { title: tool.title });
+    for (const tool of entry.tools) {
+      const { actions, scopes, resource, condition, projection } = authorityFor(
+        tool.name,
+      );
+      const key = `tool:${tool.name}`;
+      own(key, "tool", tool.name, {
+        title: tool.title,
+        scopes,
+        resource,
+        condition,
+        projection,
+      });
+      for (const action of actions)
+        link(key, "has_function", `function:${action}`);
+    }
     for (const file of entry.core)
       own(`file:${file.file}`, "file", file.name, { path: file.file });
     for (const file of entry.module.sources ?? [])
@@ -257,7 +271,9 @@ export function omv(inventory: Inventory): {
       root,
       o: {
         objectTypes: OBJECT_TYPES,
-        relationTypes: RELATION_TYPES,
+        relationTypes: RELATION_TYPES.map((r) =>
+          r.id === "has_function" ? { ...r, from: [...r.from, "tool"] } : r,
+        ),
         tiers: source.tiers,
         rules: [
           "Every object in M has a type in O, and every relation joins only the types O allows.",

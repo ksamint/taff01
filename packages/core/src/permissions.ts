@@ -14,6 +14,8 @@ export const PERMISSION_ACTIONS = [
   "workspace:create",
   "workspace:join",
   "workspace:manage",
+  "scenario:read",
+  "scenario:manage",
   "project:manage",
   "project:stage",
   "project:health:post",
@@ -164,6 +166,16 @@ export function can(
     actor.workspaceId !== resource.workspaceId
   )
     return false;
+  if (action === "scenario:read" || action === "scenario:manage") {
+    if (actor.kind === "agent")
+      return (
+        action === "scenario:read" && can(actor, "workspace:read", resource)
+      );
+    return (
+      actor.role === "admin" ||
+      (actor.role !== "guest" && actor.id === resource.leadId)
+    );
+  }
   if (action === "project:health:post")
     return (
       actor.kind === "person" &&
@@ -370,12 +382,8 @@ export function can(
         })
       )
         return false;
-      if (action === "task:finish")
-        return (
-          actor.reviewPolicy === "ask_only" &&
-          resource.requestedReview === false
-        );
-      if (action === "run:request_review")
+      if (action === "task:finish") return false;
+      if (action === "run:start" || action === "run:request_review")
         return !!actor.scopes?.includes("inbox:review");
       return true;
     }

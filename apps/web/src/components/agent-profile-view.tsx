@@ -7,7 +7,6 @@ import {
   type AgentProfile,
   agentProfileInputSchema,
   capabilitySchema,
-  type ReviewPolicy,
   requestGrantSchema,
   taskReference,
 } from "@taff/schemas";
@@ -29,6 +28,7 @@ import { m3MutationKey } from "../lib/optimistic-m3";
 import { useMembers, useTasks } from "../lib/queries";
 import { useWorkspace } from "./app-shell";
 import { GrantActions } from "./grant-actions";
+import { RunHistory } from "./run-completion";
 import { SettingsBackHeader } from "./settings-back-header";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -38,6 +38,9 @@ import { StatusGlyph } from "./ui/status-glyph";
 // Plan 0006 G1: loaded with the agent page only.
 const AgentMemory = dynamic(() =>
   import("./agent-memory").then((module) => module.AgentMemory),
+);
+const MemoryProposals = dynamic(() =>
+  import("./agent-memory-proposals").then((module) => module.MemoryProposals),
 );
 
 /** `embedded` renders the profile inside desktop Me › Agents, without the back bar. */
@@ -75,7 +78,6 @@ function AgentEditor({
   const members = useMembers(data.member.workspaceId);
   const tasks = useTasks(data.member.workspaceId);
   const [supervisorId, setSupervisorId] = useState(data.supervisorId ?? "");
-  const [policy, setPolicy] = useState<ReviewPolicy>(data.reviewPolicy);
   const [duration, setDuration] = useState(
     data.maxDurationMs === null ? "" : String(data.maxDurationMs / 1000),
   );
@@ -91,20 +93,13 @@ function AgentEditor({
   useEffect(() => {
     if (busy) return;
     setSupervisorId(data.supervisorId ?? "");
-    setPolicy(data.reviewPolicy);
     setDuration(
       data.maxDurationMs === null ? "" : String(data.maxDurationMs / 1000),
     );
     setCost(
       data.maxCostMicros === null ? "" : String(data.maxCostMicros / 1_000_000),
     );
-  }, [
-    busy,
-    data.supervisorId,
-    data.reviewPolicy,
-    data.maxDurationMs,
-    data.maxCostMicros,
-  ]);
+  }, [busy, data.supervisorId, data.maxDurationMs, data.maxCostMicros]);
   const save = useSaveAgentProfile(data.member.id);
   const permission = useSetAgentPermission(data.member.id);
   const grant = useRequestGrant(data.member, {
@@ -145,7 +140,7 @@ function AgentEditor({
     event.preventDefault();
     const parsed = agentProfileInputSchema.safeParse({
       supervisorId: supervisorId || null,
-      reviewPolicy: policy,
+      reviewPolicy: "always_review",
       maxDurationMs:
         duration === "" ? null : Math.round(Number(duration) * 1000),
       maxCostMicros: cost === "" ? null : Math.round(Number(cost) * 1_000_000),
@@ -300,6 +295,15 @@ function AgentEditor({
               supervisorId={data.supervisorId ?? null}
               canManage={data.canManage}
             />
+            {data.canDecideGrants &&
+              workspace.id === data.member.workspaceId && (
+                <MemoryProposals
+                  key={workspace.memberId}
+                  data={data}
+                  taskTitle={taskTitle}
+                  when={when}
+                />
+              )}
             {embedded && grantHistory}
           </div>
           <div className="agent-profile-controls">
@@ -364,26 +368,7 @@ function AgentEditor({
                   disabled={!data.canManage || busy}
                   className="plain-fieldset"
                 >
-                  <div
-                    className="segmented agent-policy-segmented"
-                    role="group"
-                    aria-label={t("agentProfile.policy")}
-                  >
-                    {(["always_review", "ask_only"] as const).map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        aria-pressed={policy === value}
-                        onClick={() => setPolicy(value)}
-                      >
-                        {t(
-                          value === "always_review"
-                            ? "agentProfile.alwaysReview"
-                            : "agentProfile.askOnly",
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  <strong>{t("agentProfile.alwaysReview")}</strong>
                   <p className="field-hint">{t("agentProfile.policyHint")}</p>
                   <details
                     className="agent-profile-disclosure"
@@ -418,21 +403,13 @@ function AgentEditor({
                       <Label htmlFor="agent-policy">
                         {t("agentProfile.policy")}
                       </Label>
-                      <select
+                      <input
                         id="agent-policy"
                         data-testid="agent-policy"
-                        value={policy}
-                        onChange={(event) =>
-                          setPolicy(event.target.value as ReviewPolicy)
-                        }
-                      >
-                        <option value="always_review">
-                          {t("agentProfile.alwaysReview")}
-                        </option>
-                        <option value="ask_only">
-                          {t("agentProfile.askOnly")}
-                        </option>
-                      </select>
+                        readOnly
+                        type="text"
+                        value={t("agentProfile.alwaysReview")}
+                      />
                     </div>
                     <div className="assignment-fields">
                       <div className="field">
@@ -441,6 +418,7 @@ function AgentEditor({
                         </Label>
                         <Input
                           id="agent-duration"
+                          data-testid="agent-duration"
                           type="number"
                           min="0.001"
                           step="0.001"
@@ -485,27 +463,7 @@ function AgentEditor({
           </div>
         </div>
         {!embedded && grantHistory}
-        <details
-          className="agent-profile-disclosure"
-          data-testid="agent-run-history"
-        >
-          <summary>{t("agentProfile.runHistory")}</summary>
-          {data.runs.length === 0 ? (
-            <p className="section-hint">{t("agentProfile.noRuns")}</p>
-          ) : (
-            <ul className="history-list">
-              {data.runs.map((run) => (
-                <li key={run.id}>
-                  <Link className="text-link" href={`/tasks/${run.taskId}`}>
-                    {taskTitle(run.taskId)}
-                  </Link>
-                  <span>{t(`run.status.${run.status}`)}</span>
-                  <time dateTime={run.startedAt}>{when(run.startedAt)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
+        <RunHistory data={data} when={when} taskTitle={taskTitle} />
         {data.canManage && (
           <details
             className="agent-profile-disclosure"

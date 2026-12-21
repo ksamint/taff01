@@ -8,6 +8,7 @@ use uuid::Uuid;
 pub enum MutationActor<'a> {
     Person(&'a str),
     Agent(Uuid),
+    MemoryProposals,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -37,6 +38,7 @@ impl Db {
         let actor_id = match actor {
             MutationActor::Person(user_id) => user_id.to_owned(),
             MutationActor::Agent(member_id) => format!("agent:{member_id}"),
+            MutationActor::MemoryProposals => "system:memory-proposals".to_owned(),
         };
         let mut transaction = self.begin().await?;
         sqlx::query!(

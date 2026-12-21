@@ -4,7 +4,7 @@ model {
     description 'Signs in on a phone or desktop browser. Admin, member or guest in each organization.'
   }
   agent_client = actor 'Outside agent' {
-    description 'Claude.ai, Codex, Twin or another MCP client, holding an OAuth token.'
+    description 'Claude.ai, Codex, Twin or another MCP client, using OAuth or an authorized personal token.'
   }
   shareholder = actor 'Summary recipient' {
     description 'Opens one shared summary by link, without an account.'
@@ -51,7 +51,7 @@ model {
     worker = service 'Worker' {
       #typescript, #moves_to_rust
       technology 'BullMQ on Node'
-      description 'Two scheduled jobs: personal daily digests and shareholder summaries.'
+      description 'Scheduled jobs include personal daily digests and shareholder summaries.'
       link ../apps/worker/src/index.ts
     }
     core = library 'Core' {
@@ -69,19 +69,19 @@ model {
     render = service 'Renderer' {
       #rust
       technology 'Rust'
-      description 'Stateless. Turns a snapshot into a watermarked PNG. The one Rust service in production.'
+      description 'Stateless. Turns a snapshot into a watermarked PNG. Used by export and summary flows.'
       link ../backend/crates/taff-render/src/main.rs
     }
     rust_domain = library 'Rust domain crates' {
       #rust
       technology 'Rust: taff-domain, taff-db, taff-core'
-      description 'A port of the permission function, calendar rules and time zones, tested against the TypeScript. Serves no request yet.'
+      description 'A port of the permission function, calendar rules and time zones, tested against the TypeScript. Handles new domain rules, reads and audited writes.'
       link ../backend/crates/taff-domain/src/lib.rs
     }
     rust_api = service 'Rust API' {
       #rust
       technology 'Axum'
-      description 'Axum on port 3003. Private Compose access for agent costs and loopback for local development.'
+      description 'Axum on port 3003. Handles migrated routes and the MCP front. Forwards legacy tools to Node.'
       link ../backend/crates/taff-api/src/main.rs
     }
     db = store 'PostgreSQL' {
@@ -97,8 +97,10 @@ model {
 
     edge -> web 'pages'
     edge -> api.rest '/api'
-    edge -> rust_api '/api/costs'
-    edge -> api.mcp '/mcp'
+    edge -> rust_api 'Rust routes and MCP'
+    rust_api -> api.mcp 'legacy tools and discovery'
+    rust_api -> rust_domain 'policy and mutations'
+    rust_api -> queue 'MCP rate limits'
     edge -> api.oauth '/api/oauth'
     web -> api.rest 'server render and browser calls'
     web -> api.realtime 'WebSocket'
@@ -116,7 +118,7 @@ model {
     worker -> render 'PNG request'
     core -> contract 'types from'
     core -> db 'reads and writes'
-    rust_api -> db 'reads active sessions'
+    rust_api -> db 'reads active sessions and records MCP calls'
     rust_api -> contract 'generates wire types from'
     rust_domain -> db 'runs audited transactions'
     db -> core 'change notification'

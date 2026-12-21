@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-import { rustRewrites } from "./rust-routes";
+import { mcpRewrites, rustRewrites } from "./rust-routes";
 
 // Changes with every build so installed service workers and cached locale
 // files refresh after a deploy.
@@ -67,7 +67,7 @@ const config: NextConfig = {
       // Rust-only paths first, as deploy/Caddyfile routes them (ADR 0032).
       ...rustRewrites(process.env.API_RS_INTERNAL_URL),
       { source: "/api/:path*", destination: `${api}/api/:path*` },
-      { source: "/mcp", destination: `${api}/mcp` },
+      ...mcpRewrites(api, process.env.API_RS_INTERNAL_URL),
       // OAuth discovery for MCP clients (ADR 0022); Caddy sends these here.
       {
         source: "/.well-known/oauth-protected-resource/:path*",

@@ -184,6 +184,10 @@ pub enum Action {
     WorkspaceJoin,
     #[serde(rename = "workspace:manage")]
     WorkspaceManage,
+    #[serde(rename = "scenario:read")]
+    ScenarioRead,
+    #[serde(rename = "scenario:manage")]
+    ScenarioManage,
     #[serde(rename = "project:manage")]
     ProjectManage,
     #[serde(rename = "project:stage")]
@@ -444,6 +448,16 @@ pub fn can_at(actor: Option<&Actor>, action: Action, resource: &Resource, now: i
         return false;
     }
 
+    if matches!(action, Action::ScenarioRead | Action::ScenarioManage) {
+        return if actor.kind == MemberKind::Agent {
+            action == Action::ScenarioRead
+                && can_at(Some(actor), Action::WorkspaceRead, resource, now)
+        } else {
+            actor.role == Role::Admin
+                || (actor.role != Role::Guest
+                    && resource.lead_id.as_deref() == Some(actor.id.as_str()))
+        };
+    }
     if action == Action::ProjectHealthPost {
         return actor.kind == MemberKind::Person
             && (actor.role == Role::Admin
@@ -722,10 +736,9 @@ pub fn can_at(actor: Option<&Actor>, action: Action, resource: &Resource, now: i
                 return false;
             }
             if action == Action::TaskFinish {
-                return actor.review_policy == ReviewPolicy::AskOnly
-                    && resource.requested_review == Some(false);
+                return false;
             }
-            if action == Action::RunRequestReview {
+            if matches!(action, Action::RunStart | Action::RunRequestReview) {
                 return has_scope(actor, Scope::InboxReview);
             }
             return true;

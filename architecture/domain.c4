@@ -97,8 +97,20 @@ model {
     member_capacity = concept "Capacity" {
       description "Planned in plan 0005, T6. The member's available hours per week."
     }
+    agent_policy = concept "Agent policy revision" {
+      description "An administrator drafts instructions, triggers, executor order, model consent, budgets and permissible handoffs."
+    }
+    model_registry = concept "Model registry" {
+      description "A system administrator registers models. Each organization separately approves data categories."
+    }
+    agent_run = concept "Agent run" {
+      description "An assigned Agent attaches evidence. A person must decide before work completes."
+    }
+    memory_candidate = concept "Proposed lesson" {
+      description "A source-linked lesson requires a separate supervisor or administrator decision before reuse."
+    }
     scenario = concept "Scenario" {
-      description "Planned in plan 0005, T7. An isolated set of plan changes compared with the live project plan."
+      description "An isolated set of plan changes compared with the live project plan."
     }
     document = concept "Document" {
       description "Planned in plan 0005, E1. Versioned Markdown in an organization or project, linked from tasks."
@@ -112,6 +124,12 @@ model {
 
     system -[contains]-> user 'has'
     system -[contains]-> org 'has'
+    system -[contains]-> model_registry 'controls'
+    org -[contains]-> agent_policy 'drafts'
+    agent_policy -> model_registry 'authorizes selected models'
+    task -[contains]-> agent_run 'records'
+    member -[holds_role]-> agent_run 'reviewer (a person)'
+    agent_run -> memory_candidate 'may suggest'
     user -[contains]-> member 'is, per organization'
     org -[contains]-> member 'has'
     org -[contains]-> project 'has'
@@ -142,7 +160,7 @@ model {
     project -[planned]-> appetite 'Plan 0005 · T4'
     project_phase -[planned]-> hill_point 'Plan 0005 · T5'
     member -[planned]-> member_capacity 'Plan 0005 · T6'
-    project -[planned]-> scenario 'Plan 0005 · T7'
+    project -[contains]-> scenario 'read or compare, with separate edit authority'
     org -[planned]-> document 'Plan 0005 · E1'
     org -[planned]-> multi_timeline 'Plan 0005 · T2'
     org -[planned]-> workload 'Plan 0005 · T6'

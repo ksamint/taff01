@@ -442,6 +442,41 @@
       "when": 1797815311277,
       "tag": "0062_scenarios",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797888981273,
+      "tag": "0063_agent_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797889236369,
+      "tag": "0064_agent_rehearsals",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797889882008,
+      "tag": "0065_memory_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797890146691,
+      "tag": "0066_task_execution_policy_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797890800140,
+      "tag": "0067_require_human_review",
+      "breakpoints": true
     }
   ]
 }

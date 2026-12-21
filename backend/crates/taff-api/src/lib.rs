@@ -1,4 +1,5 @@
 mod agent_memory;
+mod agent_operations;
 mod appetites;
 pub mod audit_map;
 mod collections;
@@ -17,8 +18,11 @@ mod project_actual;
 mod project_health;
 mod project_phases;
 mod rate_limit;
+mod rehearsal;
+mod run_reviews;
 mod scenarios;
 mod task_criteria;
+mod task_execution_policy;
 mod task_links;
 mod teams;
 mod time_tracking;
@@ -268,7 +272,25 @@ pub fn router() -> Router<AppState> {
             get(scenarios::get).patch(scenarios::edit),
         )
         .route("/api/scenarios/{id}/comparison", get(scenarios::comparison))
+        .route("/api/run-reviews", get(run_reviews::list))
+        .route(
+            "/api/run-reviews/{id}/completion-evidence",
+            get(run_reviews::get),
+        )
+        .route(
+            "/api/run-reviews/{id}/retrospectives",
+            post(run_reviews::decide),
+        )
         .route("/api/timelines", get(combined_timeline::read))
+        .route(
+            "/api/agent-operations",
+            get(agent_operations::read).put(agent_operations::save),
+        )
+        .route(
+            "/api/agent-operations/preview",
+            post(agent_operations::preview),
+        )
+        .route("/api/agent-operations/rehearsals", post(rehearsal::apply))
         .route("/api/capacity", get(member_capacity::read))
         .route(
             "/api/capacity/{member_id}/weeks/{week_start}",
@@ -326,6 +348,14 @@ pub fn router() -> Router<AppState> {
             get(agent_memory::list).post(agent_memory::propose),
         )
         .route(
+            "/api/agent-memory/proposals",
+            get(agent_memory::proposals).post(agent_memory::scan),
+        )
+        .route(
+            "/api/agent-memory/proposals/{id}/decision",
+            post(agent_memory::decide),
+        )
+        .route(
             "/api/agent-memory/{id}",
             patch(agent_memory::edit).delete(agent_memory::forget),
         )
@@ -369,6 +399,10 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/task-criteria",
             get(task_criteria::list).post(task_criteria::create),
+        )
+        .route(
+            "/api/tasks/{id}/execution-policy",
+            get(task_execution_policy::read).put(task_execution_policy::save),
         )
         .route("/api/task-criteria/reorder", post(task_criteria::reorder))
         .route("/api/task-criteria/{id}", patch(task_criteria::edit))

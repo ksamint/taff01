@@ -14,6 +14,7 @@ import { MODULES } from "./modules.ts";
 import { omv } from "./omv-model.ts";
 import { ontology } from "./ontology-model.ts";
 import { validate } from "./ontology-types.ts";
+import { authorities, authorityFor } from "./tool-authority.ts";
 
 // Spec docs/spec/architecture-tooling.md TT-9: the architecture model follows the code.
 const found = inventory();
@@ -451,4 +452,25 @@ test("every view is linked to the module that computes it", () => {
   expect(links.length).toBe(
     views.reduce((sum, view) => sum + (view.computedIn?.length ?? 0), 0),
   );
+});
+
+test("each MCP tool exposes its conditional authority once", () => {
+  expect(authorities.flatMap((a) => a.tools).sort()).toEqual(
+    found.tools.map((t) => t.name).sort(),
+  );
+  for (const { name } of found.tools) {
+    const row = authorityFor(name);
+    for (const field of [
+      row.actions,
+      row.scopes,
+      row.condition,
+      row.resource,
+      row.projection,
+    ])
+      expect(field.length).toBeGreaterThan(0);
+  }
+  expect(authorityFor("projects.scenarios.list").actions).toEqual([
+    "workspace:read",
+    "scenario:read",
+  ]);
 });

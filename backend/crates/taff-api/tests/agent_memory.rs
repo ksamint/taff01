@@ -98,6 +98,16 @@ async fn memory_notes_wait_for_the_supervisor_or_an_admin() {
         "members",
         "agent_profiles",
         "agent_memories",
+        "agent_memory_proposals",
+        "agent_policy_revisions",
+        "task_execution_policy_drafts",
+        "tasks",
+        "runs",
+        "run_artifacts",
+        "review_checks",
+        "review_items",
+        "inbox_items",
+        "run_retrospectives",
         "activity",
     ] {
         sqlx::query(&format!(
@@ -152,7 +162,38 @@ async fn memory_notes_wait_for_the_supervisor_or_an_admin() {
         .execute(&mut *fixture)
         .await
         .unwrap();
+    let [task, accepted, corrected, automatic] = std::array::from_fn(|_| Uuid::new_v4());
+    sqlx::raw_sql(&format!(r#"
+        CREATE TRIGGER runs_audit AFTER UPDATE ON runs FOR EACH ROW EXECUTE FUNCTION public.taff_audit_change();
+        CREATE TRIGGER proposal_audit AFTER INSERT OR UPDATE ON agent_memory_proposals
+          FOR EACH ROW EXECUTE FUNCTION public.taff_audit_change();
+        ALTER TABLE agent_memory_proposals ADD FOREIGN KEY (memory_id) REFERENCES agent_memories(id) ON DELETE SET NULL;
+        INSERT INTO tasks(workspace_id,id,number,title,owner_id,status)
+            VALUES ('{workspace}','{task}',1,'Document','{member}','done');
+        INSERT INTO runs(workspace_id,id,task_id,agent_id,status,summary)
+            SELECT '{workspace}',id,'{task}','{agent}','completed','Private summary'
+            FROM unnest(ARRAY['{accepted}','{automatic}','{corrected}']::uuid[]) id;
+        INSERT INTO run_artifacts(workspace_id,run_id,content,mime_type,name)
+            SELECT workspace_id,id,'Private content','text/plain','Draft' FROM runs;
+        INSERT INTO review_checks(workspace_id,id,matches_description,verifiable,within_permissions)
+            SELECT workspace_id,id,id<>'{automatic}',id<>'{automatic}',id<>'{automatic}' FROM runs;
+        INSERT INTO review_items(workspace_id,run_id,artifact_id,decision,reviewed_by)
+            SELECT workspace_id,run_id,id,'request_changes','{member}' FROM run_artifacts WHERE run_id='{corrected}';
+        SELECT set_config('taff.actor_id','member',true);
+        UPDATE runs SET version=2 WHERE id='{corrected}';
+    "#)).execute(&mut *fixture).await.unwrap();
     fixture.commit().await.unwrap();
+    sqlx::raw_sql(&format!(r#"
+        SET LOCAL search_path TO {schema};
+        SELECT set_config('taff.actor_id','member',true);
+        INSERT INTO review_items(workspace_id,run_id,artifact_id,decision,reviewed_by)
+            SELECT workspace_id,run_id,id,'approve','{member}' FROM run_artifacts WHERE run_id<>'{automatic}';
+        INSERT INTO inbox_items(workspace_id,member_id,title,kind,run_id)
+            VALUES ('{workspace}','{member}','Document','done','{automatic}');
+        UPDATE runs SET version=version+1;
+        INSERT INTO agent_policy_revisions (workspace_id,version,policy,created_by)
+          VALUES ('{workspace}',1,'{{"restricted":false}}','{member}');
+    "#)).execute(&pool).await.unwrap();
 
     let mut scoped: url::Url = database.parse().unwrap();
     scoped
@@ -381,6 +422,68 @@ async fn memory_notes_wait_for_the_supervisor_or_an_admin() {
         )
         .await;
 
+        // Event wakeup is replayable. A spoofed automatic run id cannot
+        // convert an old automatic completion into review evidence.
+        let queue = format!("{BASE}/proposals");
+        let query = format!("{queue}?agentId={agent}");
+        let scan = json!({"agentId":agent});
+        let db = Db::connect(scoped.as_str()).await.unwrap();
+        let listener = tokio::spawn(async move { db.listen_for_memory_proposals().await });
+        for _ in 0..100 {
+            sqlx::query("SELECT pg_notify('taff_changes',json_build_object('action','runs.update','resourceId',id)::text)
+                FROM unnest($1::uuid[]) id")
+                .bind(vec![automatic,accepted]).execute(&test_pool).await.unwrap();
+            if !request(&app,boss,Method::GET,&query,Value::Null,StatusCode::OK).await.as_array().unwrap().is_empty() {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+        listener.abort();
+        let rows = request(&app,boss,Method::GET,&query,Value::Null,StatusCode::OK).await;
+        assert_eq!(rows.as_array().unwrap().len(),1);
+        assert_eq!(rows[0]["runId"],json!(accepted));
+        assert_eq!(rows[0]["runVersion"],2);
+        assert_eq!(rows[0]["signal"],"accepted");
+        assert_eq!(rows[0]["status"],"pending");
+        let decision = format!("{queue}/{}/decision",rows[0]["id"].as_str().unwrap());
+        let approve = json!({"decision":"approve","body":"Check the deliverables."});
+        for identity in [person,guest,outsider] {
+            let denied = if identity == outsider { StatusCode::NOT_FOUND } else { StatusCode::FORBIDDEN };
+            request(&app,identity,Method::GET,&query,Value::Null,denied).await;
+            request(&app,identity,Method::POST,&queue,scan.clone(),denied).await;
+            request(&app,identity,Method::POST,&decision,approve.clone(),denied).await;
+        }
+        sqlx::query(&format!("INSERT INTO {test_schema}.task_execution_policy_drafts
+            (workspace_id,task_id,task_version,owner_id,agent_id,policy_version,registry_version,version,executor_ids)
+            VALUES ('{workspace}','{task}',1,'{member}','{agent}',1,0,1,ARRAY['local'])")).execute(&test_pool).await.unwrap();
+        assert_eq!(request(&app,boss,Method::POST,&queue,scan.clone(),StatusCode::OK).await,json!([]));
+        request(&app,boss,Method::POST,&decision,approve.clone(),StatusCode::CONFLICT).await;
+        sqlx::query(&format!("DELETE FROM {test_schema}.task_execution_policy_drafts WHERE task_id='{task}'")).execute(&test_pool).await.unwrap();
+        let rows = request(&app,boss,Method::POST,&queue,scan.clone(),StatusCode::OK).await;
+        assert_eq!(rows.as_array().unwrap().len(),2);
+        assert!(!rows.to_string().contains("Private"));
+        let amended = rows.as_array().unwrap().iter().find(|p| p["signal"]=="corrected").unwrap();
+        assert_eq!(amended["runId"],json!(corrected));
+        assert_eq!(amended["runVersion"],3);
+        let second = format!("{queue}/{}/decision",amended["id"].as_str().unwrap());
+        assert_eq!(request(&app,admin,Method::POST,&queue,scan.clone(),StatusCode::OK).await,rows);
+        for invalid in [json!({"decision":"approve","body":" "}),json!({"decision":"reject","body":"text"})] {
+            request(&app,boss,Method::POST,&decision,invalid,StatusCode::BAD_REQUEST).await;
+        }
+        let visible = request(&app,boss,Method::GET,&list,Value::Null,StatusCode::OK).await;
+        assert!(visible.as_array().unwrap().iter().all(|n| n["body"]!=rows[0]["body"] && n["body"]!=rows[1]["body"]));
+        sqlx::query(&format!("UPDATE {test_schema}.tasks SET archived_at=now()")).execute(&test_pool).await.unwrap();
+        assert_eq!(request(&app,admin,Method::GET,&query,Value::Null,StatusCode::OK).await,json!([]));
+        request(&app,admin,Method::POST,&decision,approve.clone(),StatusCode::CONFLICT).await;
+        sqlx::query(&format!("UPDATE {test_schema}.tasks SET archived_at=NULL")).execute(&test_pool).await.unwrap();
+        let approved = request(&app,boss,Method::POST,&decision,approve.clone(),StatusCode::OK).await;
+        assert_eq!(approved["status"],"approved");
+        assert_eq!(approved["duplicate"],false);
+        assert_eq!(approved["decidedBy"],json!(supervisor));
+        assert!(request(&app,boss,Method::GET,&list,Value::Null,StatusCode::OK).await
+            .as_array().unwrap().iter().any(|n| n["id"]==approved["memoryId"] && n["body"]==approve["body"]));
+        request(&app,boss,Method::POST,&decision,approve.clone(),StatusCode::CONFLICT).await;
+
         // A supervisor who loses the agent loses the authority.
         let later = request(
             &app,
@@ -399,6 +502,21 @@ async fn memory_notes_wait_for_the_supervisor_or_an_admin() {
         .await
         .unwrap();
         let later_approve = format!("{BASE}/{}/approve", later["id"].as_str().unwrap());
+        request(&app,boss,Method::GET,&query,Value::Null,StatusCode::FORBIDDEN).await;
+        request(&app,boss,Method::POST,&queue,scan,StatusCode::FORBIDDEN).await;
+        request(&app,boss,Method::POST,&second,approve.clone(),StatusCode::FORBIDDEN).await;
+        let reused = request(&app,admin,Method::POST,&second,approve,StatusCode::OK).await;
+        assert_eq!(reused["duplicate"],true);
+        assert_eq!(reused["memoryId"],approved["memoryId"]);
+        let forget = format!("{BASE}/{}",approved["memoryId"].as_str().unwrap());
+        request(&app,admin,Method::DELETE,&forget,Value::Null,StatusCode::NO_CONTENT).await;
+        let remaining = request(&app,admin,Method::GET,&query,Value::Null,StatusCode::OK).await;
+        assert!(remaining.as_array().unwrap().iter().all(|p| p["memoryId"].is_null()));
+        assert!(!remaining.to_string().contains("Check the deliverables."));
+        sqlx::query(&format!("INSERT INTO {test_schema}.agent_policy_revisions (workspace_id,version,policy,created_by)
+            VALUES ('{workspace}',2,'{{\"restricted\":true}}','{member}'),('{workspace}',3,'{{\"restricted\":false}}','{member}')"))
+            .execute(&test_pool).await.unwrap();
+        assert_eq!(request(&app,admin,Method::GET,&query,Value::Null,StatusCode::OK).await,json!([]));
         request(
             &app,
             boss,
@@ -428,6 +546,8 @@ async fn memory_notes_wait_for_the_supervisor_or_an_admin() {
         assert!(audit.contains(&"agent_memories.insert".to_owned()));
         assert!(audit.contains(&"agent_memories.update".to_owned()));
         assert!(audit.contains(&"agent_memories.delete".to_owned()));
+        assert_eq!(audit.iter().filter(|a| *a=="agent_memory_proposals.insert").count(),2);
+        assert!(audit.contains(&"agent_memory_proposals.update".to_owned()));
     })
     .await;
     sqlx::raw_sql(&format!("DROP SCHEMA {schema} CASCADE"))

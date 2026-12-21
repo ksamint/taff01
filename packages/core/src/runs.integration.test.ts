@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import {
   activity,
+  agentProfiles,
   connectDatabase,
   grants,
   inboxItems,
@@ -1410,7 +1411,7 @@ describe.skipIf(!databaseUrl)("M3 PostgreSQL", () => {
       decision: "allow",
     });
   });
-  it("only admins configure review policies; default review and explicit request both win", async () => {
+  it("even an admin cannot disable review and legacy profiles always require it", async () => {
     await expect(
       core.updateAgentProfile(member, agentId, {
         supervisorId: null,
@@ -1427,12 +1428,34 @@ describe.skipIf(!databaseUrl)("M3 PostgreSQL", () => {
         maxCostMicros: null,
       }),
     ).rejects.toMatchObject({ code: "invalid_input" });
-    await core.updateAgentProfile(person, agentId, {
-      supervisorId,
-      reviewPolicy: "ask_only",
-      maxDurationMs: null,
-      maxCostMicros: null,
+    await expect(
+      core.updateAgentProfile(person, agentId, {
+        supervisorId,
+        reviewPolicy: "ask_only",
+        maxDurationMs: null,
+        maxCostMicros: null,
+      }),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    await connection.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select set_config('taff.actor_id', 'system:test', true)`,
+      );
+      await tx
+        .insert(agentProfiles)
+        .values({
+          id: agentId,
+          workspaceId,
+          supervisorId,
+          reviewPolicy: "ask_only",
+        })
+        .onConflictDoUpdate({
+          target: agentProfiles.id,
+          set: { reviewPolicy: "ask_only" },
+        });
     });
+    expect((await core.getAgentProfile(person, agentId)).reviewPolicy).toBe(
+      "always_review",
+    );
     const one = await start();
     const attached = await attach(one);
     const done = await core.submitRun(agent, one.id, {
@@ -1440,8 +1463,10 @@ describe.skipIf(!databaseUrl)("M3 PostgreSQL", () => {
       summary: "Routine work",
       requestReview: false,
     });
-    expect(done.status).toBe("completed");
-    expect((await core.getTask(person, one.taskId)).status).toBe("done");
+    expect(done.status).toBe("needs_review");
+    expect((await core.getTask(person, one.taskId)).status).toBe(
+      "needs_review",
+    );
     const two = await start();
     const output = await attach(two);
     expect(

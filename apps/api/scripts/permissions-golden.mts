@@ -265,7 +265,7 @@ const cases: Case[] = [
     { ...task, workerId: "other" },
   ],
   [
-    "agent finishes own non-review task ask_only",
+    "agent cannot finish legacy ask_only task",
     { ...agent, reviewPolicy: "ask_only" },
     "task:finish",
     { ...task, workerId: "agent", requestedReview: false },

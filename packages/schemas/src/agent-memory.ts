@@ -1,12 +1,18 @@
 import {
   array,
+  boolean,
   enum as enumOf,
   type infer as Infer,
+  int,
   iso,
+  literal,
+  minimum,
   nullable,
+  optional,
   refine,
   strictObject,
   string,
+  union,
 } from "zod/mini";
 import { idSchema } from "./primitives";
 
@@ -35,3 +41,26 @@ export const agentMemoryListSchema = array(agentMemorySchema);
 export const agentMemoryInputSchema = strictObject({ agentId: idSchema, body });
 export const agentMemoryEditSchema = strictObject({ body });
 export type AgentMemory = Infer<typeof agentMemorySchema>;
+
+export const memoryProposalScanSchema = strictObject({ agentId: idSchema });
+export const memoryProposalDecisionSchema = union([
+  strictObject({ decision: literal("approve"), body: optional(body) }),
+  strictObject({ decision: literal("reject") }),
+]);
+export const memoryProposalSchema = strictObject({
+  id: idSchema,
+  workspaceId: idSchema,
+  agentId: idSchema,
+  runId: idSchema,
+  runVersion: int().check(minimum(1)),
+  signal: enumOf(["accepted", "corrected"]),
+  status: enumOf(["pending", "approved", "rejected"]),
+  memoryId: nullable(idSchema),
+  duplicate: boolean(),
+  body,
+  createdAt: iso.datetime(),
+  decidedAt: nullable(iso.datetime()),
+  decidedBy: nullable(idSchema),
+});
+export const memoryProposalListSchema = array(memoryProposalSchema);
+export type MemoryProposal = Infer<typeof memoryProposalSchema>;

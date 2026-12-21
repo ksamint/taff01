@@ -93,7 +93,7 @@ pub(crate) struct ProjectReader {
     pub(crate) workspace_id: Uuid,
     pub(crate) member_id: Uuid,
     pub(crate) actor: Actor,
-    lead_id: Option<Uuid>,
+    pub(crate) lead_id: Option<Uuid>,
     pub(crate) archived: bool,
 }
 

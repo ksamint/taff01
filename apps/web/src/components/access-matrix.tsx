@@ -7,7 +7,6 @@ import {
   integrationPermissionExplanationSchema,
   type AccessMatrix as Matrix,
   type Member,
-  type ReviewPolicy,
   systemAccessMatrixSchema,
   taskReference,
 } from "@taff/schemas";
@@ -18,10 +17,7 @@ import { notFound } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorKey, request } from "../lib/api";
-import {
-  useSaveAgentProfile,
-  useSetAgentPermission,
-} from "../lib/mutations/agents";
+import { useSetAgentPermission } from "../lib/mutations/agents";
 import { useChangeMemberRole } from "../lib/mutations/organizations";
 import { useTasks } from "../lib/queries";
 import { showToast } from "../lib/toast";
@@ -423,7 +419,6 @@ function AgentRow({
   const { confirmed } = useWorkspace();
   const client = useQueryClient();
   const permission = useSetAgentPermission(agent.member.id);
-  const profile = useSaveAgentProfile(agent.member.id);
   const refresh = () =>
     client.invalidateQueries({ queryKey: ["access-matrix"] });
   const error = (value: unknown) => showToast(t(errorKey(value)));
@@ -472,29 +467,7 @@ function AgentRow({
           </label>
         ))}
       </td>
-      <td>
-        <select
-          aria-label={t("agentProfile.policy")}
-          value={agent.reviewPolicy}
-          disabled={!confirmed || !agent.canManage || profile.isPending}
-          onChange={(event) =>
-            profile.mutate(
-              {
-                supervisorId: agent.supervisorId,
-                reviewPolicy: event.target.value as ReviewPolicy,
-                maxCostMicros: agent.maxCostMicros,
-                maxDurationMs: agent.maxDurationMs,
-              },
-              { onError: error, onSettled: refresh },
-            )
-          }
-        >
-          <option value="always_review">
-            {t("agentProfile.alwaysReview")}
-          </option>
-          <option value="ask_only">{t("agentProfile.askOnly")}</option>
-        </select>
-      </td>
+      <td>{t("agentProfile.alwaysReview")}</td>
       <td>
         {people.find((person) => person.id === agent.supervisorId)?.name ??
           t("agentProfile.noSupervisor")}
@@ -677,13 +650,7 @@ function PermissionExplanation({
             ))}
           </ul>
           {explanation.data.review_policy && (
-            <p>
-              {t(
-                explanation.data.review_policy === "always_review"
-                  ? "agentProfile.alwaysReview"
-                  : "agentProfile.askOnly",
-              )}
-            </p>
+            <p>{t("agentProfile.alwaysReview")}</p>
           )}
         </>
       )}

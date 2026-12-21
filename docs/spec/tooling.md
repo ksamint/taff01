@@ -166,7 +166,10 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   and the web app shall send it the paths in `apps/web/rust-routes.ts`, as
   `deploy/Caddyfile` sends them to api-rs in production. Without it the
   rewrites are unchanged. `pnpm mcp:smoke` shall use it as the MCP front when
-  `MCP_INTERNAL_URL` is unset.
+  `MCP_INTERNAL_URL` is unset. Local web requests to `/mcp` and its subpaths
+  use the same Rust front when configured. OAuth discovery stays on Node.
+  The OMV map associates each catalog tool with its conditional actions,
+  resource, token scopes, output projection and responsible module.
 - TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
   api-rs, or a route only the Rust API declares, is missing from that list, or
   when the list names a path Caddy does not send to api-rs.

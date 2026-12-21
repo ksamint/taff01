@@ -18,3 +18,4 @@ thiserror.workspace = true
 taff-contract = { path = "../taff-contract", default-features = false }
 taff-domain = { path = "../taff-domain" }
 tokio.workspace = true
+taff-worker = { path = "../taff-worker" }

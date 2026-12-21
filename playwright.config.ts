@@ -23,7 +23,8 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,
-  use: { baseURL: process.env.AUTH_URL, trace: "retain-on-failure" },
+  // Login and Agent workflows carry session material that must stay in memory.
+  use: { baseURL: process.env.AUTH_URL, trace: "off" },
   projects: [
     { name: "en", use: { ...devices["Pixel 7"], locale: "en-US" } },
     { name: "zh-CN", use: { ...devices["Pixel 7"], locale: "zh-CN" } },

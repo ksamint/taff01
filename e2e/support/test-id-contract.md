@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (683 distinct, 2685 uses)
+## Test ids (709 distinct, 2720 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -29,6 +29,15 @@ several do). “Also rendered by” lists the other files.
 | `access-permissions-baseline` | 1 |  | access.spec.ts |
 | `system-access-matrix` | 1 |  | delivery-visual.spec.ts |
 
+### agent-memory-proposals.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `memory-proposals` | 3 |  | agent-memory.spec.ts, agent-review.spec.ts |
+| `proposal-edit` | 1 | crm/contact-role-row.tsx | agent-review.spec.ts |
+| `proposal-save` | 1 |  | agent-review.spec.ts |
+| `proposal-scan` | 3 |  | agent-review.spec.ts |
+
 ### agent-memory.tsx
 
 | Test id | Uses | Also rendered by | Used in |
@@ -36,18 +45,41 @@ several do). “Also rendered by” lists the other files.
 | `agent-memory` | 2 |  | agent-memory.spec.ts |
 | `agent-memory-approve` | 2 |  | agent-memory.spec.ts |
 | `agent-memory-input` | 1 |  | agent-memory.spec.ts |
-| `agent-memory-note` | 2 |  | agent-memory.spec.ts |
+| `agent-memory-note` | 3 |  | agent-memory.spec.ts, agent-review.spec.ts |
 | `agent-memory-submit` | 1 |  | agent-memory.spec.ts |
+
+### agent-operations-view.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `agent-operations` | 2 |  | agent-operations.spec.ts |
+| `operations-add-executor` | 1 |  | agent-operations.spec.ts |
+| `operations-budget` | 1 |  | agent-operations.spec.ts |
+| `operations-define` | 1 |  | agent-operations.spec.ts |
+| `operations-event` | 1 |  | agent-operations.spec.ts |
+| `operations-executor-enabled` | 1 |  | agent-operations.spec.ts |
+| `operations-hold` | 1 |  | agent-operations.spec.ts |
+| `operations-instructions` | 1 |  | agent-operations.spec.ts |
+| `operations-nav-definitions` | 1 |  | agent-operations.spec.ts |
+| `operations-nav-executors` | 1 |  | agent-operations.spec.ts |
+| `operations-nav-preview` | 1 |  | agent-operations.spec.ts |
+| `operations-nav-rehearse` | 1 |  | agent-operations.spec.ts |
+| `operations-pin` | 1 |  | agent-operations.spec.ts |
+| `operations-preview` | 2 |  | agent-operations.spec.ts |
+| `operations-result` | 1 |  | agent-operations.spec.ts |
+| `operations-save` | 1 |  | agent-operations.spec.ts |
+| `operations-select-executor` | 1 |  | agent-operations.spec.ts |
+| `operations-worker-name` | 1 | summaries-admin.tsx | agent-operations.spec.ts |
 
 ### agent-profile-view.tsx
 
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `agent-change-history` | 2 |  | agent-review.spec.ts |
-| `agent-policy` | 7 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
+| `agent-duration` | 5 |  | live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
+| `agent-policy` | 5 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `agent-profile-heading` | 7 |  | agent-creation.spec.ts, agent-review.spec.ts, live/release/checklist.spec.ts, live/v021-feature-gaps.spec.ts, release/checklist.spec.ts, ui-v2.spec.ts, v021-feature-gaps.spec.ts |
 | `agent-request-details` | 1 |  | optimistic-m4.spec.ts |
-| `agent-run-history` | 2 |  | optimistic-m4.spec.ts |
 | `agent-save` | 6 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `agent-settings-details` | 6 |  | agent-creation.spec.ts, agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `agent-supervisor` | 4 |  | agent-creation.spec.ts, agent-review.spec.ts |
@@ -55,6 +87,13 @@ several do). “Also rendered by” lists the other files.
 | `grant-card` | 6 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `permission-web.search-*` | 8 | crm/contact-links.tsx, crm/contact-role-row.tsx, relations-view.tsx, summaries-admin.tsx | access.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `permission-web.search-ask` | 4 |  | agent-review.spec.ts, optimistic-m4.spec.ts |
+
+### agent-rehearsal.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `rehearsal-executor` | 1 |  | agent-operations.spec.ts |
+| `rehearsal-status` | 1 |  | agent-operations.spec.ts |
 
 ### ai-settings.tsx
 
@@ -603,6 +642,7 @@ several do). “Also rendered by” lists the other files.
 | `agent-name` | 6 | summaries-admin.tsx | agent-creation.spec.ts, release/support.ts |
 | `oauth-return-consent` | 1 |  | completion.spec.ts |
 | `open-access-matrix` | 1 |  | access.spec.ts |
+| `open-agent-operations` | 1 |  | agent-operations.spec.ts |
 | `open-audit-log` | 3 |  | audit.spec.ts, delivery-visual.spec.ts |
 | `open-capacity` | 1 |  | member-capacity.spec.ts |
 | `open-collections` | 1 |  | collections.spec.ts |
@@ -810,6 +850,12 @@ several do). “Also rendered by” lists the other files.
 | `review-readonly` | 10 |  | accessibility.spec.ts, agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `review-request-changes` | 4 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
 | `review-task-status` | 5 |  | agent-review.spec.ts, live/release/checklist.spec.ts, optimistic-m4.spec.ts, release/checklist.spec.ts |
+
+### run-completion.tsx
+
+| Test id | Uses | Also rendered by | Used in |
+| --- | ---: | --- | --- |
+| `agent-run-history` | 2 |  | optimistic-m4.spec.ts |
 
 ### run-panel.tsx
 
@@ -1116,6 +1162,8 @@ several do). “Also rendered by” lists the other files.
 | `button — name: m.access.confirm` | 1 | access.spec.ts |
 | `button — name: m.access.explain` | 2 | access.spec.ts, delivery-visual.spec.ts |
 | `button — name: m.actions.undo` | 6 | brief.spec.ts, live/brief.spec.ts, project-profile.spec.ts |
+| `button — name: m.agentOperations.rehearsal.actions.resume` | 1 | agent-operations.spec.ts |
+| `button — name: m.agentOperations.rehearsal.actions[command]` | 1 | agent-operations.spec.ts |
 | `button — name: m.mcp.cancel` | 3 | access.spec.ts, token-grants.spec.ts |
 | `button — name: m.mcp.confirmRevoke` | 1 | access.spec.ts |
 | `button — name: m.mcp.copyConfig` | 2 | live/release/checklist.spec.ts, release/checklist.spec.ts |
@@ -1143,6 +1191,7 @@ several do). “Also rendered by” lists the other files.
 | `button — name: m.taskCriteria.edit` | 2 | task-criteria.spec.ts |
 | `button — name: m.taskCriteria.moveUp` | 1 | task-criteria.spec.ts |
 | `button — name: m.taskCriteria.save` | 1 | task-criteria.spec.ts |
+| `button — name: m.taskExecution.save` | 1 | task-execution-policy.spec.ts |
 | `button — name: m.taskLinks.add` | 2 | task-links.spec.ts |
 | `button — name: m.timeline.addPhase` | 2 | project-phases.spec.ts |
 | `button — name: m.timeTracking.edit` | 1 | time-tracking.spec.ts |
@@ -1162,6 +1211,8 @@ several do). “Also rendered by” lists the other files.
 | `button — name: undo` | 1 | agent-review.spec.ts |
 | `checkbox` | 3 | dashboards.spec.ts, fields.spec.ts |
 | `checkbox — name: "summaries:read"` | 1 | access.spec.ts |
+| `checkbox — name: /Executor one/` | 1 | task-execution-policy.spec.ts |
+| `checkbox — name: /Executor two/` | 1 | task-execution-policy.spec.ts |
 | `checkbox — name: first` | 1 | task-criteria.spec.ts |
 | `checkbox — name: m.audience.includeFinance` | 1 | audience-editing.spec.ts |
 | `checkbox — name: m.audience.showPeople` | 1 | audience-editing.spec.ts |
@@ -1189,7 +1240,7 @@ several do). “Also rendered by” lists the other files.
 | `dialog — name: m.timeTracking.removeQuestion` | 1 | time-tracking.spec.ts |
 | `dialog — name: m.timeTracking.setRate` | 1 | time-tracking.spec.ts |
 | `dialog — name: title` | 1 | view-export.spec.ts |
-| `heading` | 8 | audit.spec.ts, board-access.spec.ts, live/release/checklist.spec.ts, mcp.spec.ts, release/checklist.spec.ts, summaries.spec.ts |
+| `heading` | 9 | agent-operations.spec.ts, audit.spec.ts, board-access.spec.ts, live/release/checklist.spec.ts, mcp.spec.ts, release/checklist.spec.ts, summaries.spec.ts |
 | `heading — name: heading` | 1 | font-loading.spec.ts |
 | `heading — name: m.agentProfile.permissions` | 1 | delivery-visual.spec.ts |
 | `heading — name: m.me.preferences` | 1 | planning.spec.ts |
@@ -1201,7 +1252,7 @@ several do). “Also rendered by” lists the other files.
 | `heading — name: messages[locale].notifications.title` | 1 | notifications.spec.ts |
 | `heading — name: messages[locale].pwa.offlineTitle` | 1 | persistence.spec.ts |
 | `heading — name: project.name` | 2 | persistence.spec.ts |
-| `link` | 4 | agent-creation.spec.ts, calendar.spec.ts, project-header.spec.ts, ui-v2.spec.ts |
+| `link` | 5 | agent-creation.spec.ts, agent-review.spec.ts, calendar.spec.ts, project-header.spec.ts, ui-v2.spec.ts |
 | `link — name: "Rejected task"` | 1 | today.spec.ts |
 | `link — name: "Today date fixture"` | 1 | today.spec.ts |
 | `link — name: "Undated fixture"` | 1 | today.spec.ts |
@@ -1258,6 +1309,7 @@ several do). “Also rendered by” lists the other files.
 | `tab — name: m.access.tokens` | 1 | access.spec.ts |
 | `tab — name: m.access[tab]` | 1 | delivery-visual.spec.ts |
 | `tabpanel` | 2 | brief.spec.ts, live/brief.spec.ts |
+| `textbox` | 1 | agent-review.spec.ts |
 
 ## Label locators
 
@@ -1407,6 +1459,7 @@ read (`data-event-id`, `data-date`).
 | `[data-kind="phase"]` | 1 | plan-hill.spec.ts |
 | `[data-role="admin"]` | 1 | access.spec.ts |
 | `[data-role="member"]` | 2 | access.spec.ts |
+| `[data-run="*"]` | 1 | agent-review.spec.ts |
 | `[data-source]` | 2 | brief.spec.ts, live/brief.spec.ts |
 | `[data-testid="access-permission-row"][data-action="workspace:manage"]` | 1 | access.spec.ts |
 | `[data-testid="appetite-task"][data-review="true"]` | 2 | plan-appetites.spec.ts |
@@ -1507,6 +1560,23 @@ Keys read from `apps/web/locales/*/common.json` through
 | `accountIdentifier` | 5 | sms-auth.spec.ts, username-auth.spec.ts |
 | `actions.undo` | 18 | brief.spec.ts, live/brief.spec.ts, project-profile.spec.ts, task-contacts.spec.ts |
 | `agent` | 6 | agent-creation.spec.ts, planning.spec.ts |
+| `agentOperations.eventMismatch` | 2 | agent-operations.spec.ts |
+| `agentOperations.managed` | 2 | agent-operations.spec.ts |
+| `agentOperations.ready` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.actions` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.actions.*` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.actions.resume` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.cancelled` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.completed` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.needsReview` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.paused` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.queued` | 4 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.reconcile` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.reportQueued` | 2 | agent-operations.spec.ts |
+| `agentOperations.rehearsal.states.reportReview` | 2 | agent-operations.spec.ts |
+| `agentOperations.restrictedLevel` | 3 | agent-operations.spec.ts, task-execution-policy.spec.ts |
+| `agentOperations.saved` | 2 | agent-operations.spec.ts |
+| `agentOperations.title` | 2 | agent-operations.spec.ts |
 | `agentProfile.back` | 2 | settings-header.spec.ts |
 | `agentProfile.noSupervisor` | 1 | agent-creation.spec.ts |
 | `agentProfile.permissions` | 1 | delivery-visual.spec.ts |
@@ -1711,6 +1781,11 @@ Keys read from `apps/web/locales/*/common.json` through
 | `taskDetail.moreFields` | 1 | task-detail.spec.ts |
 | `taskDetail.statusChanged` | 1 | optimistic-m4.spec.ts |
 | `taskDetail.unscheduled` | 1 | task-detail.spec.ts |
+| `taskExecution.preview` | 1 | task-execution-policy.spec.ts |
+| `taskExecution.save` | 1 | task-execution-policy.spec.ts |
+| `taskExecution.saved` | 1 | task-execution-policy.spec.ts |
+| `taskExecution.stale` | 1 | task-execution-policy.spec.ts |
+| `taskExecution.title` | 1 | task-execution-policy.spec.ts |
 | `taskLinks.add` | 3 | task-links.spec.ts |
 | `taskLinks.empty` | 2 | task-links.spec.ts |
 | `taskLinks.kind.duplicate` | 1 | task-links.spec.ts |

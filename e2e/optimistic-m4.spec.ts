@@ -168,17 +168,17 @@ test("rejected profile, capability, grants, tokens and language changes restore 
     await (await page.request.get(`/api/agents/${agent.id}`)).json(),
   );
   let denied = await rejectLater(page, `/api/agents/${agent.id}`, "PATCH");
-  const policy =
-    before.reviewPolicy === "always_review" ? "ask_only" : "always_review";
+  const duration = before.maxDurationMs === 120000 ? "240" : "120";
   await openDisclosure(page, "agent-settings-details");
-  await page.getByTestId("agent-policy").selectOption(policy);
+  await expect(page.getByTestId("agent-policy")).not.toBeEditable();
+  await page.getByTestId("agent-duration").fill(duration);
   await page.getByTestId("agent-save").click();
   await denied.seen;
-  await expect(page.getByTestId("agent-policy")).toHaveValue(policy);
+  await expect(page.getByTestId("agent-duration")).toHaveValue(duration);
   await denied.reject();
   await failure(page, locale);
-  await expect(page.getByTestId("agent-policy")).toHaveValue(
-    before.reviewPolicy,
+  await expect(page.getByTestId("agent-duration")).toHaveValue(
+    before.maxDurationMs === null ? "" : String(before.maxDurationMs / 1000),
   );
   const original = before.permissions.find(
     (item) => item.capability === "web.search",

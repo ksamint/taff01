@@ -108,6 +108,11 @@ export const MODULES: ModuleMap[] = [
       "An agent works a task as a run, records events and deliverables, and waits for a person to approve.",
     tables: [
       "agent_profiles",
+      "agent_policy_revisions",
+      "task_execution_policy_drafts",
+      "agent_rehearsals",
+      "model_registry_revisions",
+      "run_retrospectives",
       "agent_permissions",
       "runs",
       "run_events",
@@ -119,6 +124,7 @@ export const MODULES: ModuleMap[] = [
       "trusted_review_receipts",
       "approved_agent_receipts",
       "agent_memories",
+      "agent_memory_proposals",
     ],
     core: [
       "runs.ts",
@@ -129,12 +135,14 @@ export const MODULES: ModuleMap[] = [
     routes: [
       /^\/api\/runs/,
       /^\/api\/agents/,
+      /^\/api\/agent-operations(\/|$)/,
+      /^\/api\/run-reviews(\/|$)/,
       /^\/api\/grants/,
       /^\/api\/trusted-reviews/,
       // Planned, plan 0006 G1 and G2.
       /^\/api\/agent-memory(\/|$)/,
       /^\/api\/agent-triggers(\/|$)/,
-      /^\/api\/tasks\/:id\/(runs|review)$/,
+      /^\/api\/tasks\/:id\/(runs|review|execution-policy)$/,
     ],
     tools: [
       /^runs\./,
@@ -143,8 +151,30 @@ export const MODULES: ModuleMap[] = [
       /^files\./,
       /^agents\.memory\./,
     ],
-    pages: [/^\/agents\/:id$/, /^\/tasks\/:id\/review$/],
-    components: ["run-panel.tsx", "agent-memory.tsx"],
+    pages: [
+      /^\/orgs\/agent-operations$/,
+      /^\/agents\/:id$/,
+      /^\/tasks\/:id\/review$/,
+    ],
+    components: [
+      "agent-operations-view.tsx",
+      "agent-rehearsal.tsx",
+      "run-completion.tsx",
+      "run-panel.tsx",
+      "agent-memory.tsx",
+      "agent-memory-proposals.tsx",
+      "task-execution-policy.tsx",
+    ],
+    sources: [
+      "backend/crates/taff-db/src/agent_operations.rs",
+      "backend/crates/taff-db/src/rehearsal.rs",
+      "backend/crates/taff-db/src/run_reviews.rs",
+      "backend/crates/taff-db/src/agent_memory/proposals.rs",
+      "backend/crates/taff-db/src/task_execution_policy.rs",
+      "backend/crates/taff-worker/src/dispatch.rs",
+      "backend/crates/taff-worker/src/policy.rs",
+      "backend/crates/taff-worker/src/rehearsal.rs",
+    ],
   },
   {
     id: "access",

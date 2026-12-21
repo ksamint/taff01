@@ -181,7 +181,7 @@ export function render(assignment: Assignment): string {
     );
     const others = (module.sources ?? []).map(
       (file) =>
-        `        ${id(file.split("/").slice(-2).join("_"))} = code ${text(file.split("/").slice(-1)[0]!)} {\n          description ${text(file)}\n          ${link(file)}\n        }`,
+        `        ${id(file.split("/").slice(-3).join("_"))} = code ${text(file.split("/").slice(-1)[0]!)} {\n          description ${text(file)}\n          ${link(file)}\n        }`,
     );
     const hasRules = layer("rules", "Rules and code", "core", [
       ...core.map(

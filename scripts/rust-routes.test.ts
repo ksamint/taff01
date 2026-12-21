@@ -3,6 +3,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import {
   isRustPath,
+  mcpRewrites,
   RUST_PATH_PREFIXES,
   rustRewrites,
 } from "../apps/web/rust-routes.ts";
@@ -54,7 +55,7 @@ it("covers every route only the Rust API declares", () => {
     .filter((route) => route.file.startsWith("backend/"))
     .map((route) => ({ ...route, path: normalize(route.path) }))
     .filter((route) => !node.has(`${route.method} ${route.path}`))
-    // /mcp stays on Node locally; Caddy's /mcp front is tested by mcp:smoke.
+    // MCP is shared between both adapters and checked separately.
     .filter((route) => route.path.startsWith("/api/"));
   expect(rustOnly.length).toBeGreaterThan(0);
   for (const route of rustOnly)
@@ -72,6 +73,17 @@ it("rewrites the Rust-only paths only when a Rust API is configured", () => {
     source: "/api/costs/:path+",
     destination: "http://127.0.0.1:3003/api/costs/:path+",
   });
+  expect(rewrites).toContainEqual({
+    source: "/api/tasks/:id/execution-policy",
+    destination: "http://127.0.0.1:3003/api/tasks/:id/execution-policy",
+  });
+  expect(caddy).toContain(
+    "@taskExecutionPolicy path_regexp ^/api/tasks/[^/]+/execution-policy$",
+  );
+  expect(isRustPath("/api/tasks/a/execution-policy")).toBe(true);
+  expect(isRustPath("/api/tasks/a")).toBe(false);
+  expect(isRustPath("/api/tasks/a/review")).toBe(false);
+  expect(isRustPath("/api/tasks/a/execution-policy/private")).toBe(false);
   expect(isRustPath("/api/projects")).toBe(false);
   expect(isRustPath("/api/costsheet")).toBe(false);
 });
@@ -87,4 +99,17 @@ it("runs the Rust API on loopback only", () => {
   expect(() =>
     rustApiEnv("http://10.0.0.5:3003", "http://127.0.0.1:3001"),
   ).toThrow();
+});
+
+it("routes MCP and subpaths through Rust whenever configured", () => {
+  const api = "http://127.0.0.1:3001",
+    rust = "http://127.0.0.1:3003";
+  for (const base of [undefined, rust]) {
+    expect(mcpRewrites(api, base)).toEqual(
+      ["/mcp", "/mcp/:path+"].map((source) => ({
+        source,
+        destination: (base ?? api) + source,
+      })),
+    );
+  }
 });

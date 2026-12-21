@@ -678,6 +678,13 @@ describe("M3 permission decisions", () => {
     ],
     ["agent own run", scoped, "run:start", resource, true],
     [
+      "start needs review scope",
+      { ...scoped, scopes: ["tasks:write"] },
+      "run:start",
+      resource,
+      false,
+    ],
+    [
       "other worker run denied",
       scoped,
       "run:start",
@@ -716,11 +723,11 @@ describe("M3 permission decisions", () => {
       false,
     ],
     [
-      "ask only may complete",
+      "legacy ask only cannot finish",
       { ...scoped, reviewPolicy: "ask_only" },
       "task:finish",
       { ...resource, requestedReview: false },
-      true,
+      false,
     ],
     [
       "ask only respects explicit review",
@@ -1510,4 +1517,19 @@ it("summary scope permits only same-workspace agent reads", () => {
       workspaceId: "workspace",
     }),
   ).toBe(false);
+});
+
+it("limits scenario management to human editors and keeps Agent reads scoped", () => {
+  const resource = { workspaceId: person.workspaceId, leadId: person.id };
+  for (const action of ["scenario:read", "scenario:manage"] as const) {
+    expect(can(person, action, resource)).toBe(true);
+    expect(can({ ...person, role: "guest" }, action, resource)).toBe(false);
+    expect(can({ ...person, id: "other" }, action, resource)).toBe(false);
+    expect(
+      can({ ...person, id: "other", role: "admin" }, action, resource),
+    ).toBe(true);
+    expect(can({ ...agent, scopes: [] }, action, resource)).toBe(false);
+    expect(can(agent, action, resource)).toBe(action === "scenario:read");
+    expect(can(agent, action, { workspaceId: "foreign" })).toBe(false);
+  }
 });

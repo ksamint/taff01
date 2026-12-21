@@ -43,7 +43,7 @@ export const ACTION_RULES: [RegExp, string][] = [
   [/^task:schedule$/, "calendar"],
   [/^task:review$/, "agents"],
   [/^task:/, "tasks"],
-  [/^dependency:/, "planning"],
+  [/^(dependency|scenario):/, "planning"],
   [/^(project|finance):/, "projects"],
   [/^(run|grant|agent|files|review):/, "agents"],
   [/^(token|capability):/, "access"],
@@ -61,6 +61,7 @@ export const ACTION_RULES: [RegExp, string][] = [
 export const SPEC_MODULES: Record<string, string[]> = {
   "access-matrix.md": ["access"],
   "agent-access.md": ["access", "agents"],
+  "agent-operations.md": ["agents", "access"],
   "audit.md": ["audit"],
   "brief.md": ["assistant"],
   "client-navigation.md": [],

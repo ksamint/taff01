@@ -165,15 +165,15 @@ GET /api/scenarios/{id}/comparison'
         timeline_ts = code 'timeline.ts' {
           link ../../packages/core/src/timeline.ts
         }
-        lib_timeline_geometry_ts = code 'timeline-geometry.ts' {
+        src_lib_timeline_geometry_ts = code 'timeline-geometry.ts' {
           description 'apps/web/src/lib/timeline-geometry.ts'
           link ../../apps/web/src/lib/timeline-geometry.ts
         }
-        lib_appetites_ts = code 'appetites.ts' {
+        src_lib_appetites_ts = code 'appetites.ts' {
           description 'apps/web/src/lib/appetites.ts'
           link ../../apps/web/src/lib/appetites.ts
         }
-        src_timeline_rs = code 'timeline.rs' {
+        taff_render_src_timeline_rs = code 'timeline.rs' {
           description 'backend/crates/taff-render/src/timeline.rs'
           link ../../backend/crates/taff-render/src/timeline.rs
         }
@@ -242,7 +242,7 @@ PATCH /api/tasks/:id/schedule'
         calendar_ts = code 'calendar.ts' {
           link ../../packages/core/src/calendar.ts
         }
-        src_calendar_rs = code 'calendar.rs' {
+        taff_render_src_calendar_rs = code 'calendar.rs' {
           description 'backend/crates/taff-render/src/calendar.rs'
           link ../../backend/crates/taff-render/src/calendar.rs
         }
@@ -262,8 +262,20 @@ PATCH /api/tasks/:id/schedule'
         page_agents_id = screen '/agents/:id' {
           link ../../apps/web/app/agents/[id]/page.tsx
         }
+        page_orgs_agent_operations = screen '/orgs/agent-operations' {
+          link ../../apps/web/app/orgs/agent-operations/page.tsx
+        }
         page_tasks_id_review = screen '/tasks/:id/review' {
           link ../../apps/web/app/tasks/[id]/review/page.tsx
+        }
+        agent_operations_view = screen 'agent-operations-view.tsx' {
+          link ../../apps/web/src/components/agent-operations-view.tsx
+        }
+        agent_rehearsal = screen 'agent-rehearsal.tsx' {
+          link ../../apps/web/src/components/agent-rehearsal.tsx
+        }
+        run_completion = screen 'run-completion.tsx' {
+          link ../../apps/web/src/components/run-completion.tsx
         }
         run_panel = screen 'run-panel.tsx' {
           link ../../apps/web/src/components/run-panel.tsx
@@ -271,15 +283,31 @@ PATCH /api/tasks/:id/schedule'
         agent_memory = screen 'agent-memory.tsx' {
           link ../../apps/web/src/components/agent-memory.tsx
         }
+        agent_memory_proposals = screen 'agent-memory-proposals.tsx' {
+          link ../../apps/web/src/components/agent-memory-proposals.tsx
+        }
+        task_execution_policy = screen 'task-execution-policy.tsx' {
+          link ../../apps/web/src/components/task-execution-policy.tsx
+        }
       }
       rest = layer 'REST routes' {
         #api
-        api_agent_memory = routes '/api/agent-memory (5)' {
+        api_agent_memory = routes '/api/agent-memory (8)' {
           description 'GET /api/agent-memory
 POST /api/agent-memory
 DELETE /api/agent-memory/{id}
 PATCH /api/agent-memory/{id}
-POST /api/agent-memory/{id}/approve'
+POST /api/agent-memory/{id}/approve
+GET /api/agent-memory/proposals
+POST /api/agent-memory/proposals
+POST /api/agent-memory/proposals/{id}/decision'
+          link ../../backend/crates/taff-api/src/lib.rs
+        }
+        api_agent_operations = routes '/api/agent-operations (4)' {
+          description 'GET /api/agent-operations
+PUT /api/agent-operations
+POST /api/agent-operations/preview
+POST /api/agent-operations/rehearsals'
           link ../../backend/crates/taff-api/src/lib.rs
         }
         api_agents = routes '/api/agents (4)' {
@@ -292,6 +320,12 @@ PUT /api/agents/:id/permissions'
         api_grants = routes '/api/grants (1)' {
           description 'POST /api/grants/:id/decision'
           link ../../apps/api/src/app.ts
+        }
+        api_run_reviews = routes '/api/run-reviews (3)' {
+          description 'GET /api/run-reviews
+GET /api/run-reviews/{id}/completion-evidence
+POST /api/run-reviews/{id}/retrospectives'
+          link ../../backend/crates/taff-api/src/lib.rs
         }
         api_runs = routes '/api/runs (8)' {
           description 'GET /api/runs
@@ -368,20 +402,58 @@ POST /api/trusted-reviews/status'
         trusted_review_ts = code 'trusted-review.ts' {
           link ../../packages/core/src/trusted-review.ts
         }
+        taff_db_src_agent_operations_rs = code 'agent_operations.rs' {
+          description 'backend/crates/taff-db/src/agent_operations.rs'
+          link ../../backend/crates/taff-db/src/agent_operations.rs
+        }
+        taff_db_src_rehearsal_rs = code 'rehearsal.rs' {
+          description 'backend/crates/taff-db/src/rehearsal.rs'
+          link ../../backend/crates/taff-db/src/rehearsal.rs
+        }
+        taff_db_src_run_reviews_rs = code 'run_reviews.rs' {
+          description 'backend/crates/taff-db/src/run_reviews.rs'
+          link ../../backend/crates/taff-db/src/run_reviews.rs
+        }
+        src_agent_memory_proposals_rs = code 'proposals.rs' {
+          description 'backend/crates/taff-db/src/agent_memory/proposals.rs'
+          link ../../backend/crates/taff-db/src/agent_memory/proposals.rs
+        }
+        taff_db_src_task_execution_policy_rs = code 'task_execution_policy.rs' {
+          description 'backend/crates/taff-db/src/task_execution_policy.rs'
+          link ../../backend/crates/taff-db/src/task_execution_policy.rs
+        }
+        taff_worker_src_dispatch_rs = code 'dispatch.rs' {
+          description 'backend/crates/taff-worker/src/dispatch.rs'
+          link ../../backend/crates/taff-worker/src/dispatch.rs
+        }
+        taff_worker_src_policy_rs = code 'policy.rs' {
+          description 'backend/crates/taff-worker/src/policy.rs'
+          link ../../backend/crates/taff-worker/src/policy.rs
+        }
+        taff_worker_src_rehearsal_rs = code 'rehearsal.rs' {
+          description 'backend/crates/taff-worker/src/rehearsal.rs'
+          link ../../backend/crates/taff-worker/src/rehearsal.rs
+        }
       }
       data = layer 'Tables' {
         #db
         agent_memories = table 'agent_memories'
+        agent_memory_proposals = table 'agent_memory_proposals'
         agent_permissions = table 'agent_permissions'
+        agent_policy_revisions = table 'agent_policy_revisions'
         agent_profiles = table 'agent_profiles'
+        agent_rehearsals = table 'agent_rehearsals'
         approved_agent_receipts = table 'approved_agent_receipts'
         grants = table 'grants'
+        model_registry_revisions = table 'model_registry_revisions'
         review_checks = table 'review_checks'
         review_comments = table 'review_comments'
         review_items = table 'review_items'
         run_artifacts = table 'run_artifacts'
         run_events = table 'run_events'
+        run_retrospectives = table 'run_retrospectives'
         runs = table 'runs'
+        task_execution_policy_drafts = table 'task_execution_policy_drafts'
         trusted_review_receipts = table 'trusted_review_receipts'
       }
       ui -> rest 'calls'
@@ -483,7 +555,7 @@ ALL /mcp/{*path}'
         token_policy_ts = code 'token-policy.ts' {
           link ../../packages/core/src/token-policy.ts
         }
-        src_agent_access_rs = code 'agent_access.rs' {
+        taff_db_src_agent_access_rs = code 'agent_access.rs' {
           description 'backend/crates/taff-db/src/agent_access.rs'
           link ../../backend/crates/taff-db/src/agent_access.rs
         }
@@ -544,7 +616,7 @@ PATCH /api/me/notifications'
         notifications_ts = code 'notifications.ts' {
           link ../../packages/core/src/notifications.ts
         }
-        src_digests_ts = code 'digests.ts' {
+        worker_src_digests_ts = code 'digests.ts' {
           description 'apps/worker/src/digests.ts'
           link ../../apps/worker/src/digests.ts
         }
@@ -650,11 +722,11 @@ POST /api/workspaces/:id/audience-tags'
         summary_text_ts = code 'summary-text.ts' {
           link ../../packages/core/src/summary-text.ts
         }
-        src_summaries_ts = code 'summaries.ts' {
+        worker_src_summaries_ts = code 'summaries.ts' {
           description 'apps/worker/src/summaries.ts'
           link ../../apps/worker/src/summaries.ts
         }
-        src_designed_rs = code 'designed.rs' {
+        taff_render_src_designed_rs = code 'designed.rs' {
           description 'backend/crates/taff-render/src/designed.rs'
           link ../../backend/crates/taff-render/src/designed.rs
         }
@@ -785,7 +857,7 @@ GET /api/workspaces/:id/crm/search'
         relations_ts = code 'relations.ts' {
           link ../../packages/core/src/relations.ts
         }
-        src_graph_rs = code 'graph.rs' {
+        taff_render_src_graph_rs = code 'graph.rs' {
           description 'backend/crates/taff-render/src/graph.rs'
           link ../../backend/crates/taff-render/src/graph.rs
         }
@@ -845,11 +917,11 @@ POST /api/workspaces/:id/mind/sources'
       description 'Regroups tasks by six sector labels. A view over task labels; nothing is stored.'
       rules = layer 'Rules and code' {
         #core
-        src_operation_templates_ts = code 'operation-templates.ts' {
+        schemas_src_operation_templates_ts = code 'operation-templates.ts' {
           description 'packages/schemas/src/operation-templates.ts'
           link ../../packages/schemas/src/operation-templates.ts
         }
-        lib_xiding_setup_order_ts = code 'xiding-setup-order.ts' {
+        src_lib_xiding_setup_order_ts = code 'xiding-setup-order.ts' {
           description 'apps/web/src/lib/xiding-setup-order.ts'
           link ../../apps/web/src/lib/xiding-setup-order.ts
         }
@@ -967,7 +1039,7 @@ GET /api/workspaces/{id}/view-image'
         view_export_ts = code 'view-export.ts' {
           link ../../packages/core/src/view-export.ts
         }
-        src_main_rs = code 'main.rs' {
+        taff_render_src_main_rs = code 'main.rs' {
           description 'backend/crates/taff-render/src/main.rs'
           link ../../backend/crates/taff-render/src/main.rs
         }
@@ -1005,27 +1077,27 @@ GET /api/admin/audit/trace/:trace_id'
         integration_audit_ts = code 'integration-audit.ts' {
           link ../../packages/core/src/integration-audit.ts
         }
-        src_realtime_ts = code 'realtime.ts' {
+        api_src_realtime_ts = code 'realtime.ts' {
           description 'apps/api/src/realtime.ts'
           link ../../apps/api/src/realtime.ts
         }
-        lib_realtime_ts = code 'realtime.ts' {
+        src_lib_realtime_ts = code 'realtime.ts' {
           description 'apps/web/src/lib/realtime.ts'
           link ../../apps/web/src/lib/realtime.ts
         }
-        lib_audit_map_ts = code 'audit-map.ts' {
+        src_lib_audit_map_ts = code 'audit-map.ts' {
           description 'apps/web/src/lib/audit-map.ts'
           link ../../apps/web/src/lib/audit-map.ts
         }
-        lib_audit_command_ts = code 'audit-command.ts' {
+        src_lib_audit_command_ts = code 'audit-command.ts' {
           description 'apps/web/src/lib/audit-command.ts'
           link ../../apps/web/src/lib/audit-command.ts
         }
-        src_audit_map_rs = code 'audit_map.rs' {
+        taff_api_src_audit_map_rs = code 'audit_map.rs' {
           description 'backend/crates/taff-api/src/audit_map.rs'
           link ../../backend/crates/taff-api/src/audit_map.rs
         }
-        architecture_audit_map_ts = code 'audit-map.ts' {
+        scripts_architecture_audit_map_ts = code 'audit-map.ts' {
           description 'scripts/architecture/audit-map.ts'
           link ../../scripts/architecture/audit-map.ts
         }
@@ -1479,7 +1551,7 @@ POST /api/task-links
 DELETE /api/task-links/{id}'
           link ../../backend/crates/taff-api/src/lib.rs
         }
-        api_tasks = routes '/api/tasks (8)' {
+        api_tasks = routes '/api/tasks (10)' {
           description 'GET /api/tasks
 POST /api/tasks
 GET /api/tasks/:id
@@ -1487,7 +1559,9 @@ PATCH /api/tasks/:id
 PATCH /api/tasks/:id/assignment
 GET /api/tasks/:id/comments
 POST /api/tasks/:id/comments
-PATCH /api/tasks/:id/status'
+PATCH /api/tasks/:id/status
+GET /api/tasks/{id}/execution-policy
+PUT /api/tasks/{id}/execution-policy'
           link ../../apps/api/src/app.ts
         }
         api_time_entries = routes '/api/time-entries (4)' {

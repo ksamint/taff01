@@ -402,10 +402,6 @@ export function createCore(options: {
         effectiveScopes = grant.scopes;
       }
 
-      const [profile] = await query
-        .select()
-        .from(agentProfiles)
-        .where(eq(agentProfiles.id, member.id));
       const permissions = await query
         .select()
         .from(agentPermissions)
@@ -417,7 +413,7 @@ export function createCore(options: {
       return {
         ...member,
         scopes: effectiveScopes as Scope[],
-        reviewPolicy: profile?.reviewPolicy ?? "always_review",
+        reviewPolicy: "always_review",
         permissions: permissions as Actor["permissions"],
         grants: grantRows.map((row) => ({
           ...row,

@@ -6,6 +6,8 @@
 export const RUST_PATH_PREFIXES = [
   "/api/admin/audit-map",
   "/api/agent-memory",
+  "/api/agent-operations",
+  "/api/run-reviews",
   "/api/appetites",
   "/api/baselines",
   "/api/capacity",
@@ -30,6 +32,7 @@ export const RUST_PATH_PREFIXES = [
 ] as const;
 
 export function isRustPath(pathname: string): boolean {
+  if (/^\/api\/tasks\/[^/]+\/execution-policy$/.test(pathname)) return true;
   return RUST_PATH_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -41,8 +44,21 @@ export function rustRewrites(
 ): { source: string; destination: string }[] {
   if (!origin) return [];
   const base = new URL(origin).origin;
-  return RUST_PATH_PREFIXES.flatMap((prefix) => [
-    { source: prefix, destination: `${base}${prefix}` },
-    { source: `${prefix}/:path+`, destination: `${base}${prefix}/:path+` },
-  ]);
+  const taskPolicy = "/api/tasks/:id/execution-policy";
+  return [
+    { source: taskPolicy, destination: base + taskPolicy },
+    ...RUST_PATH_PREFIXES.flatMap((prefix) => [
+      { source: prefix, destination: `${base}${prefix}` },
+      { source: `${prefix}/:path+`, destination: `${base}${prefix}/:path+` },
+    ]),
+  ];
+}
+
+/** The Rust MCP front proxies existing tools to Node. Keep OAuth on Node. */
+export function mcpRewrites(api: string, rust: string | undefined) {
+  const base = new URL(rust || api).origin;
+  return ["/mcp", "/mcp/:path+"].map((source) => ({
+    source,
+    destination: base + source,
+  }));
 }

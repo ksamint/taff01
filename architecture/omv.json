@@ -135,7 +135,8 @@
     "from": [
      "product",
      "module",
-     "concept"
+     "concept",
+     "tool"
     ],
     "to": [
      "function"
@@ -448,7 +449,7 @@
     "attrs": {
      "tier": 1,
      "kind": "kind",
-     "dependents": 21,
+     "dependents": 24,
      "stored": [
       "workspaces",
       "workspace_invites"
@@ -463,7 +464,7 @@
     "attrs": {
      "tier": 1,
      "kind": "role",
-     "dependents": 24,
+     "dependents": 30,
      "stored": [
       "members"
      ]
@@ -489,7 +490,7 @@
     "id": "concept:agent",
     "type": "concept",
     "title": "Agent",
-    "summary": "A member of kind agent, with a supervisor and a review policy.",
+    "summary": "A member of kind agent, with a supervisor. A person must accept its work.",
     "attrs": {
      "tier": 1,
      "kind": "kind",
@@ -547,7 +548,7 @@
     "attrs": {
      "tier": 2,
      "kind": "kind",
-     "dependents": 18,
+     "dependents": 19,
      "stored": [
       "tasks"
      ]
@@ -770,7 +771,7 @@
     "attrs": {
      "tier": 3,
      "kind": "event",
-     "dependents": 6,
+     "dependents": 8,
      "stored": [
       "runs"
      ]
@@ -815,6 +816,7 @@
      "dependents": 0,
      "stored": [
       "review_checks",
+      "run_retrospectives",
       "review_comments",
       "review_items",
       "trusted_review_receipts",
@@ -1390,6 +1392,49 @@
     }
    },
    {
+    "id": "concept:agent-policy",
+    "type": "concept",
+    "title": "Agent policy revision",
+    "summary": "An administrative draft of instructions, allowed tools, executor order, handoffs, limits and provider approvals.",
+    "attrs": {
+     "tier": 3,
+     "kind": "rule",
+     "dependents": 0,
+     "stored": [
+      "agent_policy_revisions",
+      "task_execution_policy_drafts"
+     ]
+    }
+   },
+   {
+    "id": "concept:provider-registry",
+    "type": "concept",
+    "title": "Model provider registry",
+    "summary": "Central model metadata. Each organization separately authorizes models and data categories.",
+    "attrs": {
+     "tier": 4,
+     "kind": "rule",
+     "dependents": 0,
+     "stored": [
+      "model_registry_revisions"
+     ]
+    }
+   },
+   {
+    "id": "concept:agent-rehearsal",
+    "type": "concept",
+    "title": "Execution rehearsal",
+    "summary": "An isolated simulation that records progress and failures without access to live work.",
+    "attrs": {
+     "tier": 3,
+     "kind": "event",
+     "dependents": 0,
+     "stored": [
+      "agent_rehearsals"
+     ]
+    }
+   },
+   {
     "id": "concept:agent_memory",
     "type": "concept",
     "title": "Agent memory note",
@@ -1399,7 +1444,8 @@
      "kind": "kind",
      "dependents": 0,
      "stored": [
-      "agent_memories"
+      "agent_memories",
+      "agent_memory_proposals"
      ]
     }
    },
@@ -1782,6 +1828,22 @@
     "summary": "Start and duration per task, milestones and dependencies, and saved baselines and scenarios. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
     "attrs": {
      "lane": "Work"
+    }
+   },
+   {
+    "id": "function:scenario:read",
+    "type": "function",
+    "title": "scenario · read",
+    "attrs": {
+     "action": "scenario:read"
+    }
+   },
+   {
+    "id": "function:scenario:manage",
+    "type": "function",
+    "title": "scenario · manage",
+    "attrs": {
+     "action": "scenario:manage"
     }
    },
    {
@@ -2670,7 +2732,47 @@
     "type": "requirement",
     "title": "AA-5 Permission boundaries",
     "attrs": {
-     "statements": 8
+     "statements": 10
+    }
+   },
+   {
+    "id": "requirement:AMP-1",
+    "type": "requirement",
+    "title": "AMP-1 Lessons after a human review",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "spec:agent-operations.md",
+    "type": "spec",
+    "title": "Agent operations",
+    "attrs": {
+     "file": "docs/spec/agent-operations.md"
+    }
+   },
+   {
+    "id": "requirement:AO-1",
+    "type": "requirement",
+    "title": "AO-1 Versioned drafts",
+    "attrs": {
+     "statements": 4
+    }
+   },
+   {
+    "id": "requirement:AO-2",
+    "type": "requirement",
+    "title": "AO-2 Eligibility and rehearsal",
+    "attrs": {
+     "statements": 3
+    }
+   },
+   {
+    "id": "requirement:AO-3",
+    "type": "requirement",
+    "title": "AO-3 Task owner drafts",
+    "attrs": {
+     "statements": 4
     }
    },
    {
@@ -3858,7 +3960,13 @@
     "type": "tool",
     "title": "cycles.list",
     "attrs": {
-     "title": "Read a team's cycles"
+     "title": "Read a team's cycles",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Workspace-scoped records"
     }
    },
    {
@@ -3866,7 +3974,13 @@
     "type": "tool",
     "title": "dependencies.add",
     "attrs": {
-     "title": "Add dependency"
+     "title": "Add dependency",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "dependency",
+     "condition": "Worker of successor task",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -3874,7 +3988,13 @@
     "type": "tool",
     "title": "dependencies.remove",
     "attrs": {
-     "title": "Remove dependency"
+     "title": "Remove dependency",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "dependency",
+     "condition": "Worker of successor task",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -3882,7 +4002,13 @@
     "type": "tool",
     "title": "projects.appetites.list",
     "attrs": {
-     "title": "Read a project's appetites"
+     "title": "Read a project's appetites",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -3890,7 +4016,13 @@
     "type": "tool",
     "title": "projects.baselines.list",
     "attrs": {
-     "title": "Read a project's saved baselines"
+     "title": "Read a project's saved baselines",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -3898,7 +4030,13 @@
     "type": "tool",
     "title": "projects.hill.list",
     "attrs": {
-     "title": "Read a project's hill chart"
+     "title": "Read a project's hill chart",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -3906,7 +4044,13 @@
     "type": "tool",
     "title": "projects.scenarios.list",
     "attrs": {
-     "title": "Compare project scenarios"
+     "title": "Compare project scenarios",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "active project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Read-only comparison of visible tasks, no personal load"
     }
    },
    {
@@ -3914,7 +4058,14 @@
     "type": "tool",
     "title": "tasks.plan",
     "attrs": {
-     "title": "Plan task dates"
+     "title": "Plan task dates",
+     "scopes": [
+      "tasks:write for edits",
+      "calendar:write for scheduling"
+     ],
+     "resource": "task",
+     "condition": "Field-dependent edit and schedule checks",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -3922,7 +4073,13 @@
     "type": "tool",
     "title": "timeline.get",
     "attrs": {
-     "title": "Read project timeline"
+     "title": "Read project timeline",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "plan",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Visible tasks and their scheduling or relation data"
     }
    },
    {
@@ -3930,7 +4087,13 @@
     "type": "tool",
     "title": "timelines.read",
     "attrs": {
-     "title": "Read one timeline over several projects"
+     "title": "Read one timeline over several projects",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "plan",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Visible tasks and their scheduling or relation data"
     }
    },
    {
@@ -4111,7 +4274,13 @@
     "type": "tool",
     "title": "calendar.list",
     "attrs": {
-     "title": "Read calendar"
+     "title": "Read calendar",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "plan",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Visible tasks and their scheduling or relation data"
     }
    },
    {
@@ -4119,7 +4288,13 @@
     "type": "tool",
     "title": "calendar.schedule",
     "attrs": {
-     "title": "Schedule task"
+     "title": "Schedule task",
+     "scopes": [
+      "calendar:write"
+     ],
+     "resource": "task",
+     "condition": "calendar.schedule capability",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4127,7 +4302,13 @@
     "type": "tool",
     "title": "calendar.set",
     "attrs": {
-     "title": "Edit calendar schedule"
+     "title": "Edit calendar schedule",
+     "scopes": [
+      "calendar:write"
+     ],
+     "resource": "task",
+     "condition": "calendar.schedule capability",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4168,14 +4349,29 @@
     "title": "agent_memories"
    },
    {
+    "id": "table:agent_memory_proposals",
+    "type": "table",
+    "title": "agent_memory_proposals"
+   },
+   {
     "id": "table:agent_permissions",
     "type": "table",
     "title": "agent_permissions"
    },
    {
+    "id": "table:agent_policy_revisions",
+    "type": "table",
+    "title": "agent_policy_revisions"
+   },
+   {
     "id": "table:agent_profiles",
     "type": "table",
     "title": "agent_profiles"
+   },
+   {
+    "id": "table:agent_rehearsals",
+    "type": "table",
+    "title": "agent_rehearsals"
    },
    {
     "id": "table:approved_agent_receipts",
@@ -4186,6 +4382,11 @@
     "id": "table:grants",
     "type": "table",
     "title": "grants"
+   },
+   {
+    "id": "table:model_registry_revisions",
+    "type": "table",
+    "title": "model_registry_revisions"
    },
    {
     "id": "table:review_checks",
@@ -4213,9 +4414,19 @@
     "title": "run_events"
    },
    {
+    "id": "table:run_retrospectives",
+    "type": "table",
+    "title": "run_retrospectives"
+   },
+   {
     "id": "table:runs",
     "type": "table",
     "title": "runs"
+   },
+   {
+    "id": "table:task_execution_policy_drafts",
+    "type": "table",
+    "title": "task_execution_policy_drafts"
    },
    {
     "id": "table:trusted_review_receipts",
@@ -4263,6 +4474,62 @@
     }
    },
    {
+    "id": "route:GET /api/agent-memory/proposals",
+    "type": "route",
+    "title": "GET /api/agent-memory/proposals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-memory/proposals",
+    "type": "route",
+    "title": "POST /api/agent-memory/proposals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-memory/proposals/{id}/decision",
+    "type": "route",
+    "title": "POST /api/agent-memory/proposals/{id}/decision",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/agent-operations",
+    "type": "route",
+    "title": "GET /api/agent-operations",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/agent-operations",
+    "type": "route",
+    "title": "PUT /api/agent-operations",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-operations/preview",
+    "type": "route",
+    "title": "POST /api/agent-operations/preview",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/agent-operations/rehearsals",
+    "type": "route",
+    "title": "POST /api/agent-operations/rehearsals",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "route:GET /api/agents/:id",
     "type": "route",
     "title": "GET /api/agents/:id",
@@ -4300,6 +4567,30 @@
     "title": "POST /api/grants/:id/decision",
     "attrs": {
      "file": "apps/api/src/app.ts"
+    }
+   },
+   {
+    "id": "route:GET /api/run-reviews",
+    "type": "route",
+    "title": "GET /api/run-reviews",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:GET /api/run-reviews/{id}/completion-evidence",
+    "type": "route",
+    "title": "GET /api/run-reviews/{id}/completion-evidence",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:POST /api/run-reviews/{id}/retrospectives",
+    "type": "route",
+    "title": "POST /api/run-reviews/{id}/retrospectives",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
     }
    },
    {
@@ -4403,7 +4694,13 @@
     "type": "tool",
     "title": "agents.memory.list",
     "attrs": {
-     "title": "Read my approved memory notes"
+     "title": "Read my approved memory notes",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "Agent",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Calling Agent's approved, active notes only"
     }
    },
    {
@@ -4411,7 +4708,13 @@
     "type": "tool",
     "title": "files.attach",
     "attrs": {
-     "title": "Attach deliverable"
+     "title": "Attach deliverable",
+     "scopes": [
+      "files:write"
+     ],
+     "resource": "run",
+     "condition": "Assigned worker with files.attach",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4419,7 +4722,13 @@
     "type": "tool",
     "title": "grants.request",
     "attrs": {
-     "title": "Request permission"
+     "title": "Request permission",
+     "scopes": [
+      "scope of requested capability"
+     ],
+     "resource": "Agent",
+     "condition": "Own request only. Requires a human decision",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4427,7 +4736,14 @@
     "type": "tool",
     "title": "inbox.request_review",
     "attrs": {
-     "title": "Request review"
+     "title": "Request review",
+     "scopes": [
+      "tasks:write",
+      "inbox:review"
+     ],
+     "resource": "run",
+     "condition": "Assigned worker with attached evidence",
+     "projection": "Pending human review only"
     }
    },
    {
@@ -4435,7 +4751,13 @@
     "type": "tool",
     "title": "runs.control",
     "attrs": {
-     "title": "Control agent run"
+     "title": "Control agent run",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "run",
+     "condition": "Assigned worker and valid transition",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4443,7 +4765,13 @@
     "type": "tool",
     "title": "runs.event",
     "attrs": {
-     "title": "Record agent progress"
+     "title": "Record agent progress",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "run",
+     "condition": "Assigned worker and permitted event capability",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4451,7 +4779,13 @@
     "type": "tool",
     "title": "runs.get",
     "attrs": {
-     "title": "Read agent run"
+     "title": "Read agent run",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -4459,7 +4793,14 @@
     "type": "tool",
     "title": "runs.start",
     "attrs": {
-     "title": "Start agent run"
+     "title": "Start agent run",
+     "scopes": [
+      "tasks:write",
+      "inbox:review"
+     ],
+     "resource": "task",
+     "condition": "Assigned worker",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -4467,7 +4808,14 @@
     "type": "tool",
     "title": "runs.submit",
     "attrs": {
-     "title": "Submit agent run"
+     "title": "Submit agent run",
+     "scopes": [
+      "tasks:write",
+      "inbox:review"
+     ],
+     "resource": "run",
+     "condition": "Assigned worker with attached evidence",
+     "projection": "Pending human review only"
     }
    },
    {
@@ -4503,6 +4851,70 @@
     }
    },
    {
+    "id": "file:backend/crates/taff-db/src/agent_operations.rs",
+    "type": "file",
+    "title": "agent_operations.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/agent_operations.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-db/src/rehearsal.rs",
+    "type": "file",
+    "title": "rehearsal.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/rehearsal.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-db/src/run_reviews.rs",
+    "type": "file",
+    "title": "run_reviews.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/run_reviews.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-db/src/agent_memory/proposals.rs",
+    "type": "file",
+    "title": "proposals.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/agent_memory/proposals.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-db/src/task_execution_policy.rs",
+    "type": "file",
+    "title": "task_execution_policy.rs",
+    "attrs": {
+     "path": "backend/crates/taff-db/src/task_execution_policy.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-worker/src/dispatch.rs",
+    "type": "file",
+    "title": "dispatch.rs",
+    "attrs": {
+     "path": "backend/crates/taff-worker/src/dispatch.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-worker/src/policy.rs",
+    "type": "file",
+    "title": "policy.rs",
+    "attrs": {
+     "path": "backend/crates/taff-worker/src/policy.rs"
+    }
+   },
+   {
+    "id": "file:backend/crates/taff-worker/src/rehearsal.rs",
+    "type": "file",
+    "title": "rehearsal.rs",
+    "attrs": {
+     "path": "backend/crates/taff-worker/src/rehearsal.rs"
+    }
+   },
+   {
     "id": "screen:/agents/:id",
     "type": "screen",
     "title": "/agents/:id",
@@ -4511,11 +4923,43 @@
     }
    },
    {
+    "id": "screen:/orgs/agent-operations",
+    "type": "screen",
+    "title": "/orgs/agent-operations",
+    "attrs": {
+     "file": "apps/web/app/orgs/agent-operations/page.tsx"
+    }
+   },
+   {
     "id": "screen:/tasks/:id/review",
     "type": "screen",
     "title": "/tasks/:id/review",
     "attrs": {
      "file": "apps/web/app/tasks/[id]/review/page.tsx"
+    }
+   },
+   {
+    "id": "screen:agent-operations-view.tsx",
+    "type": "screen",
+    "title": "agent-operations-view.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/agent-operations-view.tsx"
+    }
+   },
+   {
+    "id": "screen:agent-rehearsal.tsx",
+    "type": "screen",
+    "title": "agent-rehearsal.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/agent-rehearsal.tsx"
+    }
+   },
+   {
+    "id": "screen:run-completion.tsx",
+    "type": "screen",
+    "title": "run-completion.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/run-completion.tsx"
     }
    },
    {
@@ -4532,6 +4976,22 @@
     "title": "agent-memory.tsx",
     "attrs": {
      "file": "apps/web/src/components/agent-memory.tsx"
+    }
+   },
+   {
+    "id": "screen:agent-memory-proposals.tsx",
+    "type": "screen",
+    "title": "agent-memory-proposals.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/agent-memory-proposals.tsx"
+    }
+   },
+   {
+    "id": "screen:task-execution-policy.tsx",
+    "type": "screen",
+    "title": "task-execution-policy.tsx",
+    "attrs": {
+     "file": "apps/web/src/components/task-execution-policy.tsx"
     }
    },
    {
@@ -4785,7 +5245,13 @@
     "type": "tool",
     "title": "context.get",
     "attrs": {
-     "title": "Read workspace context"
+     "title": "Read workspace context",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Caller-visible context or editable draft"
     }
    },
    {
@@ -5142,7 +5608,13 @@
     "type": "tool",
     "title": "summaries.get",
     "attrs": {
-     "title": "Read daily summary"
+     "title": "Read daily summary",
+     "scopes": [
+      "summaries:read"
+     ],
+     "resource": "summary",
+     "condition": "Current summary access",
+     "projection": "Permitted summary content or image"
     }
    },
    {
@@ -5150,7 +5622,13 @@
     "type": "tool",
     "title": "summaries.image",
     "attrs": {
-     "title": "Read daily summary image"
+     "title": "Read daily summary image",
+     "scopes": [
+      "summaries:read"
+     ],
+     "resource": "summary",
+     "condition": "Current summary access",
+     "projection": "Permitted summary content or image"
     }
    },
    {
@@ -5158,7 +5636,13 @@
     "type": "tool",
     "title": "summaries.list",
     "attrs": {
-     "title": "List daily summaries"
+     "title": "List daily summaries",
+     "scopes": [
+      "summaries:read"
+     ],
+     "resource": "summary",
+     "condition": "Current summary access",
+     "projection": "Permitted summary content or image"
     }
    },
    {
@@ -5404,7 +5888,13 @@
     "type": "tool",
     "title": "companies.list",
     "attrs": {
-     "title": "List companies"
+     "title": "List companies",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "CRM",
+     "condition": "crm.read, plus crm.contact_details for private fields",
+     "projection": "Contact details require separate authorization"
     }
    },
    {
@@ -5412,7 +5902,13 @@
     "type": "tool",
     "title": "contacts.get",
     "attrs": {
-     "title": "Read contact"
+     "title": "Read contact",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "CRM",
+     "condition": "crm.read, plus crm.contact_details for private fields",
+     "projection": "Contact details require separate authorization"
     }
    },
    {
@@ -5420,7 +5916,13 @@
     "type": "tool",
     "title": "contacts.list",
     "attrs": {
-     "title": "List contacts"
+     "title": "List contacts",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "CRM",
+     "condition": "crm.read, plus crm.contact_details for private fields",
+     "projection": "Contact details require separate authorization"
     }
    },
    {
@@ -5484,7 +5986,13 @@
     "type": "tool",
     "title": "relations.get",
     "attrs": {
-     "title": "Read relations graph"
+     "title": "Read relations graph",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "plan",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Visible tasks and their scheduling or relation data"
     }
    },
    {
@@ -5794,7 +6302,13 @@
     "type": "tool",
     "title": "brief.get",
     "attrs": {
-     "title": "Read the brief"
+     "title": "Read the brief",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Caller-visible context or editable draft"
     }
    },
    {
@@ -5802,7 +6316,13 @@
     "type": "tool",
     "title": "suggestions.create",
     "attrs": {
-     "title": "Propose a split or reschedule"
+     "title": "Propose a split or reschedule",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "task",
+     "condition": "Assigned worker proposes only",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -5890,7 +6410,14 @@
     "type": "tool",
     "title": "views.image",
     "attrs": {
-     "title": "Export live view image"
+     "title": "Export live view image",
+     "scopes": [
+      "tasks:read",
+      "summaries:read"
+     ],
+     "resource": "view",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Watermarked PNG with caller-visible data"
     }
    },
    {
@@ -6332,7 +6859,13 @@
     "type": "tool",
     "title": "workspaces.list",
     "attrs": {
-     "title": "List authorized workspaces"
+     "title": "List authorized workspaces",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "token",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Currently authorized workspace bindings only"
     }
    },
    {
@@ -6670,7 +7203,13 @@
     "type": "tool",
     "title": "collections.list",
     "attrs": {
-     "title": "Read the organization's collections"
+     "title": "Read the organization's collections",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Workspace-scoped records"
     }
    },
    {
@@ -6678,7 +7217,13 @@
     "type": "tool",
     "title": "goals.list",
     "attrs": {
-     "title": "Read the organization's goals"
+     "title": "Read the organization's goals",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Workspace-scoped records"
     }
    },
    {
@@ -6686,7 +7231,13 @@
     "type": "tool",
     "title": "teams.list",
     "attrs": {
-     "title": "Read the organization's teams"
+     "title": "Read the organization's teams",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Workspace-scoped records"
     }
    },
    {
@@ -6832,7 +7383,13 @@
     "type": "tool",
     "title": "projects.states.list",
     "attrs": {
-     "title": "Read a project's named states"
+     "title": "Read a project's named states",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -7025,7 +7582,13 @@
     "type": "tool",
     "title": "projects.create",
     "attrs": {
-     "title": "projects.create"
+     "title": "projects.create",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "project",
+     "condition": "Approved operation and projects.manage capability",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7033,7 +7596,13 @@
     "type": "tool",
     "title": "projects.edit",
     "attrs": {
-     "title": "projects.edit"
+     "title": "projects.edit",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "project",
+     "condition": "Approved operation and projects.manage capability",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7041,7 +7610,13 @@
     "type": "tool",
     "title": "projects.fields.list",
     "attrs": {
-     "title": "Read a project's custom fields"
+     "title": "Read a project's custom fields",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -7049,7 +7624,13 @@
     "type": "tool",
     "title": "projects.list",
     "attrs": {
-     "title": "Read projects"
+     "title": "Read projects",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -7057,7 +7638,13 @@
     "type": "tool",
     "title": "projects.phases.list",
     "attrs": {
-     "title": "Read project phases"
+     "title": "Read project phases",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -7065,7 +7652,13 @@
     "type": "tool",
     "title": "projects.updates.list",
     "attrs": {
-     "title": "Read project health updates"
+     "title": "Read project health updates",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "project",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound projects and visible work"
     }
    },
    {
@@ -7323,6 +7916,22 @@
     }
    },
    {
+    "id": "route:GET /api/tasks/{id}/execution-policy",
+    "type": "route",
+    "title": "GET /api/tasks/{id}/execution-policy",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
+    "id": "route:PUT /api/tasks/{id}/execution-policy",
+    "type": "route",
+    "title": "PUT /api/tasks/{id}/execution-policy",
+    "attrs": {
+     "file": "backend/crates/taff-api/src/lib.rs"
+    }
+   },
+   {
     "id": "route:GET /api/time-entries",
     "type": "route",
     "title": "GET /api/time-entries",
@@ -7359,7 +7968,13 @@
     "type": "tool",
     "title": "quickadd.parse",
     "attrs": {
-     "title": "Parse a task draft"
+     "title": "Parse a task draft",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Caller-visible context or editable draft"
     }
    },
    {
@@ -7367,7 +7982,13 @@
     "type": "tool",
     "title": "search.query",
     "attrs": {
-     "title": "Search tasks and comments"
+     "title": "Search tasks and comments",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "workspace",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Caller-visible context or editable draft"
     }
    },
    {
@@ -7375,7 +7996,13 @@
     "type": "tool",
     "title": "tasks.comments.add",
     "attrs": {
-     "title": "Comment on task"
+     "title": "Comment on task",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "task",
+     "condition": "Current worker",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7383,7 +8010,13 @@
     "type": "tool",
     "title": "tasks.comments.list",
     "attrs": {
-     "title": "Read task comments"
+     "title": "Read task comments",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -7391,7 +8024,13 @@
     "type": "tool",
     "title": "tasks.create",
     "attrs": {
-     "title": "Create task"
+     "title": "Create task",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "workspace",
+     "condition": "tasks.write capability and valid owner",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7399,7 +8038,13 @@
     "type": "tool",
     "title": "tasks.criteria.list",
     "attrs": {
-     "title": "Read task acceptance criteria"
+     "title": "Read task acceptance criteria",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -7407,7 +8052,13 @@
     "type": "tool",
     "title": "tasks.edit",
     "attrs": {
-     "title": "Edit task fields"
+     "title": "Edit task fields",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "task",
+     "condition": "Current worker and version",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7415,7 +8066,13 @@
     "type": "tool",
     "title": "tasks.fields.list",
     "attrs": {
-     "title": "Read a task's custom fields"
+     "title": "Read a task's custom fields",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -7423,7 +8080,13 @@
     "type": "tool",
     "title": "tasks.links.list",
     "attrs": {
-     "title": "Read task links"
+     "title": "Read task links",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -7431,7 +8094,13 @@
     "type": "tool",
     "title": "tasks.list",
     "attrs": {
-     "title": "List tasks"
+     "title": "List tasks",
+     "scopes": [
+      "tasks:read"
+     ],
+     "resource": "task",
+     "condition": "Current workspace binding and tasks.read capability",
+     "projection": "Bound task, run or related records"
     }
    },
    {
@@ -7439,7 +8108,13 @@
     "type": "tool",
     "title": "tasks.update",
     "attrs": {
-     "title": "Update task"
+     "title": "Update task",
+     "scopes": [
+      "tasks:write"
+     ],
+     "resource": "task",
+     "condition": "Worker assignment or allowed status only. Review also needs inbox:review",
+     "projection": "Authorized operation result in the bound workspace"
     }
    },
    {
@@ -7620,6 +8295,16 @@
     "type": "requires"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:audience",
     "to": "concept:organization",
     "type": "requires"
@@ -7670,6 +8355,11 @@
     "type": "requires"
    },
    {
+    "from": "concept:provider-registry",
+    "to": "concept:organization",
+    "type": "requires"
+   },
+   {
     "from": "concept:review",
     "to": "concept:organization",
     "type": "requires"
@@ -7716,6 +8406,16 @@
    },
    {
     "from": "concept:agent",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "concept:member",
     "type": "requires"
    },
@@ -7776,6 +8476,11 @@
    },
    {
     "from": "concept:project",
+    "to": "concept:member",
+    "type": "requires"
+   },
+   {
+    "from": "concept:provider-registry",
     "to": "concept:member",
     "type": "requires"
    },
@@ -7971,6 +8676,11 @@
    },
    {
     "from": "concept:acceptance-criterion",
+    "to": "concept:task",
+    "type": "requires"
+   },
+   {
+    "from": "concept:agent-policy",
     "to": "concept:task",
     "type": "requires"
    },
@@ -8203,6 +8913,11 @@
     "from": "concept:run",
     "to": "module:agents",
     "type": "kept_by"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "concept:run",
+    "type": "requires"
    },
    {
     "from": "concept:deliverable",
@@ -8698,6 +9413,36 @@
     "from": "concept:exported_image",
     "to": "concept:organization",
     "type": "part_of"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "concept:agent",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "module:agents",
+    "type": "kept_by"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "concept:system",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "module:agents",
+    "type": "kept_by"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "concept:organization",
+    "type": "part_of"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "module:agents",
+    "type": "kept_by"
    },
    {
     "from": "concept:agent_memory",
@@ -10283,6 +11028,141 @@
     "type": "part_of"
    },
    {
+    "from": "function:scenario:read",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "module:planning",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "product:taff",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:hill-point",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:member-capacity",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:scenario",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:plan",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
+    "from": "role:admin",
+    "to": "function:scenario:read",
+    "type": "may_do"
+   },
+   {
+    "from": "role:agent",
+    "to": "function:scenario:read",
+    "type": "may_do"
+   },
+   {
+    "from": "function:scenario:manage",
+    "to": "module:planning",
+    "type": "belongs_to"
+   },
+   {
+    "from": "module:planning",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "product:taff",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:plan-baseline",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:cycle",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:appetite",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:hill-point",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:member-capacity",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:scenario",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:plan",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:dependency",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:milestone",
+    "to": "function:scenario:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "role:admin",
+    "to": "function:scenario:manage",
+    "type": "may_do"
+   },
+   {
     "from": "function:dependency:edit",
     "to": "module:planning",
     "type": "belongs_to"
@@ -10960,6 +11840,21 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "function:task:review",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:task:review",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "function:task:review",
+    "type": "has_function"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "function:task:review",
     "type": "has_function"
@@ -11016,6 +11911,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:run:start",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "function:run:start",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:run:start",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "function:run:start",
     "type": "has_function"
    },
@@ -11085,6 +11995,21 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "function:run:control",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:run:control",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "function:run:control",
+    "type": "has_function"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "function:run:control",
     "type": "has_function"
@@ -11146,6 +12071,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "function:run:submit",
     "type": "has_function"
    },
@@ -11215,6 +12155,21 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "function:run:request_review",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:run:request_review",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "function:run:request_review",
+    "type": "has_function"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "function:run:request_review",
     "type": "has_function"
@@ -11276,6 +12231,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:files:attach",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "function:files:attach",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:files:attach",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "function:files:attach",
     "type": "has_function"
    },
@@ -11345,6 +12315,21 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "function:agent:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:agent:manage",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "function:agent:manage",
+    "type": "has_function"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "function:agent:manage",
     "type": "has_function"
@@ -11401,6 +12386,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:grant:request",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "function:grant:request",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:grant:request",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "function:grant:request",
     "type": "has_function"
    },
@@ -11470,6 +12470,21 @@
     "type": "has_function"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "function:grant:decide",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:grant:decide",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "function:grant:decide",
+    "type": "has_function"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "function:grant:decide",
     "type": "has_function"
@@ -11526,6 +12541,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "function:review:comment",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "function:review:comment",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "function:review:comment",
+    "type": "has_function"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "function:review:comment",
     "type": "has_function"
    },
@@ -11625,6 +12655,21 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "requirement:AA-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AA-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AA-1",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "requirement:AA-1",
     "type": "must_satisfy"
@@ -11670,6 +12715,21 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "requirement:AA-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AA-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AA-2",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "requirement:AA-2",
     "type": "must_satisfy"
@@ -11715,6 +12775,21 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "requirement:AA-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AA-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AA-3",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "requirement:AA-3",
     "type": "must_satisfy"
@@ -11760,6 +12835,21 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "requirement:AA-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AA-4",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AA-4",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "requirement:AA-4",
     "type": "must_satisfy"
@@ -11805,8 +12895,268 @@
     "type": "must_satisfy"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:agents",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run_event",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:deliverable",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:review",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:grant",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:capability",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:agents",
+    "to": "spec:agent-operations.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:agents",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run_event",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:deliverable",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:review",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:grant",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:capability",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:agents",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run_event",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:deliverable",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:review",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:grant",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:capability",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:agents",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:run_event",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:deliverable",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:review",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:grant",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:capability",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "requirement:AO-3",
     "type": "must_satisfy"
    },
    {
@@ -12175,6 +13525,71 @@
    {
     "from": "concept:tool_call",
     "to": "requirement:AA-5",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:access",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:token",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:tool_call",
+    "to": "requirement:AMP-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:access",
+    "to": "spec:agent-operations.md",
+    "type": "specified_by"
+   },
+   {
+    "from": "module:access",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:token",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:tool_call",
+    "to": "requirement:AO-1",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:access",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:token",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:tool_call",
+    "to": "requirement:AO-2",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "module:access",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:token",
+    "to": "requirement:AO-3",
+    "type": "must_satisfy"
+   },
+   {
+    "from": "concept:tool_call",
+    "to": "requirement:AO-3",
     "type": "must_satisfy"
    },
    {
@@ -14397,6 +15812,26 @@
     "type": "stated_in"
    },
    {
+    "from": "requirement:AMP-1",
+    "to": "spec:agent-access.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:AO-1",
+    "to": "spec:agent-operations.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:AO-2",
+    "to": "spec:agent-operations.md",
+    "type": "stated_in"
+   },
+   {
+    "from": "requirement:AO-3",
+    "to": "spec:agent-operations.md",
+    "type": "stated_in"
+   },
+   {
     "from": "requirement:AM-1",
     "to": "spec:access-matrix.md",
     "type": "stated_in"
@@ -14843,6 +16278,21 @@
    },
    {
     "from": "concept:capability",
+    "to": "flow:handoff",
+    "type": "in_flow"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "flow:handoff",
+    "type": "in_flow"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "flow:handoff",
+    "type": "in_flow"
+   },
+   {
+    "from": "concept:agent-rehearsal",
     "to": "flow:handoff",
     "type": "in_flow"
    },
@@ -15707,9 +17157,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:cycles.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:dependencies.add",
     "to": "module:planning",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:dependencies.add",
+    "to": "function:dependency:edit",
+    "type": "has_function"
    },
    {
     "from": "tool:dependencies.remove",
@@ -15717,9 +17177,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:dependencies.remove",
+    "to": "function:dependency:edit",
+    "type": "has_function"
+   },
+   {
     "from": "tool:projects.appetites.list",
     "to": "module:planning",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.appetites.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:projects.baselines.list",
@@ -15727,9 +17197,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.baselines.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:projects.hill.list",
     "to": "module:planning",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.hill.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:projects.scenarios.list",
@@ -15737,9 +17217,29 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.scenarios.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:projects.scenarios.list",
+    "to": "function:scenario:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.plan",
     "to": "module:planning",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.plan",
+    "to": "function:task:edit",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:tasks.plan",
+    "to": "function:task:schedule",
+    "type": "has_function"
    },
    {
     "from": "tool:timeline.get",
@@ -15747,9 +17247,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:timeline.get",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:timelines.read",
     "to": "module:planning",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:timelines.read",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/plan-model.ts",
@@ -15867,14 +17377,29 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:calendar.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:calendar.schedule",
     "to": "module:calendar",
     "type": "belongs_to"
    },
    {
+    "from": "tool:calendar.schedule",
+    "to": "function:task:schedule",
+    "type": "has_function"
+   },
+   {
     "from": "tool:calendar.set",
     "to": "module:calendar",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:calendar.set",
+    "to": "function:task:schedule",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/calendar-recurrence.ts",
@@ -15902,12 +17427,27 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:agent_memory_proposals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:agent_permissions",
     "to": "module:agents",
     "type": "belongs_to"
    },
    {
+    "from": "table:agent_policy_revisions",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:agent_profiles",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:agent_rehearsals",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -15918,6 +17458,11 @@
    },
    {
     "from": "table:grants",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:model_registry_revisions",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -15947,7 +17492,17 @@
     "type": "belongs_to"
    },
    {
+    "from": "table:run_retrospectives",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "table:runs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "table:task_execution_policy_drafts",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -15982,6 +17537,41 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/agent-memory/proposals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-memory/proposals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-memory/proposals/{id}/decision",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/agent-operations",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/agent-operations",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-operations/preview",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/agent-operations/rehearsals",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "route:GET /api/agents/:id",
     "to": "module:agents",
     "type": "belongs_to"
@@ -16003,6 +17593,21 @@
    },
    {
     "from": "route:POST /api/grants/:id/decision",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/run-reviews",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:GET /api/run-reviews/{id}/completion-evidence",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:POST /api/run-reviews/{id}/retrospectives",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -16072,9 +17677,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:agents.memory.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:files.attach",
     "to": "module:agents",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:files.attach",
+    "to": "function:files:attach",
+    "type": "has_function"
    },
    {
     "from": "tool:grants.request",
@@ -16082,9 +17697,24 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:grants.request",
+    "to": "function:grant:request",
+    "type": "has_function"
+   },
+   {
     "from": "tool:inbox.request_review",
     "to": "module:agents",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:inbox.request_review",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:inbox.request_review",
+    "to": "function:run:request_review",
+    "type": "has_function"
    },
    {
     "from": "tool:runs.control",
@@ -16092,9 +17722,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:runs.control",
+    "to": "function:run:control",
+    "type": "has_function"
+   },
+   {
     "from": "tool:runs.event",
     "to": "module:agents",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:runs.event",
+    "to": "function:run:submit",
+    "type": "has_function"
    },
    {
     "from": "tool:runs.get",
@@ -16102,14 +17742,34 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:runs.get",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:runs.start",
     "to": "module:agents",
     "type": "belongs_to"
    },
    {
+    "from": "tool:runs.start",
+    "to": "function:run:start",
+    "type": "has_function"
+   },
+   {
     "from": "tool:runs.submit",
     "to": "module:agents",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:runs.submit",
+    "to": "function:run:submit",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:runs.submit",
+    "to": "function:run:request_review",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/approved-agent-operation.ts",
@@ -16132,12 +17792,72 @@
     "type": "belongs_to"
    },
    {
+    "from": "file:backend/crates/taff-db/src/agent_operations.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-db/src/rehearsal.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-db/src/run_reviews.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-db/src/agent_memory/proposals.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-db/src/task_execution_policy.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-worker/src/dispatch.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-worker/src/policy.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "file:backend/crates/taff-worker/src/rehearsal.rs",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:/agents/:id",
     "to": "module:agents",
     "type": "belongs_to"
    },
    {
+    "from": "screen:/orgs/agent-operations",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
     "from": "screen:/tasks/:id/review",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:agent-operations-view.tsx",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:agent-rehearsal.tsx",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:run-completion.tsx",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -16148,6 +17868,16 @@
    },
    {
     "from": "screen:agent-memory.tsx",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:agent-memory-proposals.tsx",
+    "to": "module:agents",
+    "type": "belongs_to"
+   },
+   {
+    "from": "screen:task-execution-policy.tsx",
     "to": "module:agents",
     "type": "belongs_to"
    },
@@ -16320,6 +18050,11 @@
     "from": "tool:context.get",
     "to": "module:access",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:context.get",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/access-matrix.ts",
@@ -16562,14 +18297,29 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:summaries.get",
+    "to": "function:summary:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:summaries.image",
     "to": "module:summaries",
     "type": "belongs_to"
    },
    {
+    "from": "tool:summaries.image",
+    "to": "function:summary:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:summaries.list",
     "to": "module:summaries",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:summaries.list",
+    "to": "function:summary:read",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/summaries.ts",
@@ -16737,14 +18487,44 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:companies.list",
+    "to": "function:contact:read",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:companies.list",
+    "to": "function:contact:details",
+    "type": "has_function"
+   },
+   {
     "from": "tool:contacts.get",
     "to": "module:crm",
     "type": "belongs_to"
    },
    {
+    "from": "tool:contacts.get",
+    "to": "function:contact:read",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:contacts.get",
+    "to": "function:contact:details",
+    "type": "has_function"
+   },
+   {
     "from": "tool:contacts.list",
     "to": "module:crm",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:contacts.list",
+    "to": "function:contact:read",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:contacts.list",
+    "to": "function:contact:details",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/crm.ts",
@@ -16785,6 +18565,11 @@
     "from": "tool:relations.get",
     "to": "module:relations",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:relations.get",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/relation-graph.ts",
@@ -16992,9 +18777,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:brief.get",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:suggestions.create",
     "to": "module:assistant",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:suggestions.create",
+    "to": "function:suggestion:create",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/ai-provider.ts",
@@ -17050,6 +18845,11 @@
     "from": "tool:views.image",
     "to": "module:export",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:views.image",
+    "to": "function:view:export",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/view-export.ts",
@@ -17347,6 +19147,11 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:workspaces.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "file:packages/core/src/administration.ts",
     "to": "module:orgs",
     "type": "belongs_to"
@@ -17577,14 +19382,29 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:collections.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:goals.list",
     "to": "module:structure",
     "type": "belongs_to"
    },
    {
+    "from": "tool:goals.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:teams.list",
     "to": "module:structure",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:teams.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "screen:/orgs/collections",
@@ -17680,6 +19500,11 @@
     "from": "tool:projects.states.list",
     "to": "module:workflow",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.states.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "screen:/orgs/states",
@@ -17812,9 +19637,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.create",
+    "to": "function:project:manage",
+    "type": "has_function"
+   },
+   {
     "from": "tool:projects.edit",
     "to": "module:projects",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.edit",
+    "to": "function:project:manage",
+    "type": "has_function"
    },
    {
     "from": "tool:projects.fields.list",
@@ -17822,9 +19657,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.fields.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:projects.list",
     "to": "module:projects",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:projects.phases.list",
@@ -17832,9 +19677,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:projects.phases.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:projects.updates.list",
     "to": "module:projects",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:projects.updates.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/planning.ts",
@@ -18007,6 +19862,16 @@
     "type": "belongs_to"
    },
    {
+    "from": "route:GET /api/tasks/{id}/execution-policy",
+    "to": "module:tasks",
+    "type": "belongs_to"
+   },
+   {
+    "from": "route:PUT /api/tasks/{id}/execution-policy",
+    "to": "module:tasks",
+    "type": "belongs_to"
+   },
+   {
     "from": "route:GET /api/time-entries",
     "to": "module:tasks",
     "type": "belongs_to"
@@ -18032,9 +19897,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:quickadd.parse",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:search.query",
     "to": "module:tasks",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:search.query",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:tasks.comments.add",
@@ -18042,9 +19917,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.comments.add",
+    "to": "function:task:comment",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.comments.list",
     "to": "module:tasks",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.comments.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:tasks.create",
@@ -18052,9 +19937,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.create",
+    "to": "function:task:create",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.criteria.list",
     "to": "module:tasks",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.criteria.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:tasks.edit",
@@ -18062,9 +19957,19 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.edit",
+    "to": "function:task:edit",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.fields.list",
     "to": "module:tasks",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.fields.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
    },
    {
     "from": "tool:tasks.links.list",
@@ -18072,14 +19977,34 @@
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.links.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.list",
     "to": "module:tasks",
     "type": "belongs_to"
    },
    {
+    "from": "tool:tasks.list",
+    "to": "function:workspace:read",
+    "type": "has_function"
+   },
+   {
     "from": "tool:tasks.update",
     "to": "module:tasks",
     "type": "belongs_to"
+   },
+   {
+    "from": "tool:tasks.update",
+    "to": "function:task:assign",
+    "type": "has_function"
+   },
+   {
+    "from": "tool:tasks.update",
+    "to": "function:task:status",
+    "type": "has_function"
    },
    {
     "from": "file:packages/core/src/quick-add.ts",
@@ -19152,17 +21077,52 @@
     "type": "refers_to"
    },
    {
+    "from": "table:agent_memory_proposals",
+    "to": "table:agent_memories",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:agent_memory_proposals",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:agent_memory_proposals",
+    "to": "table:runs",
+    "type": "refers_to"
+   },
+   {
     "from": "table:agent_permissions",
     "to": "table:members",
     "type": "refers_to"
    },
    {
+    "from": "table:agent_policy_revisions",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:agent_policy_revisions",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
     "from": "table:agent_profiles",
     "to": "table:members",
     "type": "refers_to"
    },
    {
     "from": "table:agent_profiles",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:agent_rehearsals",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:agent_rehearsals",
     "to": "table:workspaces",
     "type": "refers_to"
    },
@@ -19467,6 +21427,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:model_registry_revisions",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:model_registry_revisions",
+    "to": "table:workspaces",
+    "type": "refers_to"
+   },
+   {
     "from": "table:notification_preferences",
     "to": "table:users",
     "type": "refers_to"
@@ -19612,6 +21582,16 @@
     "type": "refers_to"
    },
    {
+    "from": "table:run_retrospectives",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:run_retrospectives",
+    "to": "table:runs",
+    "type": "refers_to"
+   },
+   {
     "from": "table:runs",
     "to": "table:members",
     "type": "refers_to"
@@ -19698,6 +21678,16 @@
    },
    {
     "from": "table:task_dependencies",
+    "to": "table:tasks",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:task_execution_policy_drafts",
+    "to": "table:members",
+    "type": "refers_to"
+   },
+   {
+    "from": "table:task_execution_policy_drafts",
     "to": "table:tasks",
     "type": "refers_to"
    },
@@ -19973,6 +21963,11 @@
    },
    {
     "from": "concept:review",
+    "to": "table:run_retrospectives",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:review",
     "to": "table:review_comments",
     "type": "stored_in"
    },
@@ -20227,8 +22222,33 @@
     "type": "stored_in"
    },
    {
+    "from": "concept:agent-policy",
+    "to": "table:agent_policy_revisions",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:agent-policy",
+    "to": "table:task_execution_policy_drafts",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:provider-registry",
+    "to": "table:model_registry_revisions",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:agent-rehearsal",
+    "to": "table:agent_rehearsals",
+    "type": "stored_in"
+   },
+   {
     "from": "concept:agent_memory",
     "to": "table:agent_memories",
+    "type": "stored_in"
+   },
+   {
+    "from": "concept:agent_memory",
+    "to": "table:agent_memory_proposals",
     "type": "stored_in"
    },
    {

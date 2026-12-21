@@ -23,7 +23,7 @@ async fn main() -> Result<()> {
         .context("missing AUTH_URL")?
         .parse()
         .map_err(|_| anyhow::anyhow!("AUTH_URL is invalid"))?;
-    let mut state = AppState::new(db, auth_secret, &auth_url)?;
+    let mut state = AppState::new(db.clone(), auth_secret, &auth_url)?;
     if let Ok(url) = env::var("REDIS_URL") {
         state = state.with_redis(&url)?;
     }
@@ -39,6 +39,12 @@ async fn main() -> Result<()> {
         state = state.with_mcp_reads(pepper, rate_limit)?;
     }
     let listener = TcpListener::bind((host, port)).await?;
+    tokio::spawn(async move {
+        while db.listen_for_memory_proposals().await.is_err() {
+            eprintln!("Agent memory listener disconnected. Retrying in five seconds.");
+            tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+        }
+    });
     let mut terminate = signal::unix::signal(signal::unix::SignalKind::terminate())?;
     axum::serve(listener, router().with_state(state))
         .with_graceful_shutdown(async move {

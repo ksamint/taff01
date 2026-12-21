@@ -11,6 +11,8 @@ Baseline: actors share a workspace; people are unrelated to the task owner; the 
 | workspace:create | Yes | Yes | Yes | No |
 | workspace:join | Yes | Yes | Yes | No |
 | workspace:manage | Yes | No | No | No |
+| scenario:read | Yes | No | No | Yes |
+| scenario:manage | Yes | No | No | No |
 | project:manage | Yes | No | No | No |
 | project:stage | Yes | No | No | No |
 | project:health:post | Yes | No | No | No |
