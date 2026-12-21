@@ -13,7 +13,7 @@ the CSS locators and the message keys, or change the suites in the same PR.
 on `today-heading` and the `auth-*` ids; the visual suite
 (`e2e/ui-v2.spec.ts`) is listed with the rest.
 
-## Test ids (671 distinct, 2668 uses)
+## Test ids (671 distinct, 2670 uses)
 
 Grouped by the component file that renders the id today (first match when
 several do). “Also rendered by” lists the other files.
@@ -185,12 +185,12 @@ several do). “Also rendered by” lists the other files.
 | Test id | Uses | Also rendered by | Used in |
 | --- | ---: | --- | --- |
 | `capacity-cell` | 1 |  | member-capacity.spec.ts |
-| `capacity-hours` | 2 |  | member-capacity.spec.ts |
+| `capacity-hours` | 3 |  | member-capacity.spec.ts |
 | `capacity-later` | 1 |  | member-capacity.spec.ts |
 | `capacity-logged` | 2 |  | member-capacity.spec.ts |
 | `capacity-person` | 1 |  | member-capacity.spec.ts |
 | `capacity-planned` | 1 |  | member-capacity.spec.ts |
-| `capacity-save` | 2 |  | member-capacity.spec.ts |
+| `capacity-save` | 3 |  | member-capacity.spec.ts |
 | `capacity-this-week` | 1 |  | member-capacity.spec.ts |
 | `capacity-units` | 1 |  | member-capacity.spec.ts |
 
