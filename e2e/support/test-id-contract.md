@@ -1196,7 +1196,7 @@ several do). “Also rendered by” lists the other files.
 | `button — name: m.taskLinks.add` | 2 | task-links.spec.ts |
 | `button — name: m.timeline.addPhase` | 2 | project-phases.spec.ts |
 | `button — name: m.timeTracking.edit` | 1 | time-tracking.spec.ts |
-| `button — name: m.timeTracking.log` | 1 | time-tracking.spec.ts |
+| `button — name: m.timeTracking.log` | 2 | task-execution-policy.spec.ts, time-tracking.spec.ts |
 | `button — name: m.timeTracking.remove` | 2 | time-tracking.spec.ts |
 | `button — name: m.timeTracking.setRate` | 1 | time-tracking.spec.ts |
 | `button — name: messages[info.project.name as TestLocale].signOut` | 1 | organization-default.spec.ts |
@@ -1292,7 +1292,7 @@ several do). “Also rendered by” lists the other files.
 | `region — name: m.signIn` | 1 | sms-auth.spec.ts |
 | `region — name: m.sms.title` | 4 | sms-auth.spec.ts |
 | `region — name: m.taskCriteria.title` | 1 | task-criteria.spec.ts |
-| `region — name: m.taskLinks.title` | 1 | task-links.spec.ts |
+| `region — name: m.taskLinks.title` | 2 | task-execution-policy.spec.ts, task-links.spec.ts |
 | `region — name: m.timeTracking.ownRate` | 1 | time-tracking.spec.ts |
 | `region — name: messages[locale].todayDue` | 3 | today.spec.ts, ui-v2.spec.ts |
 | `region — name: text.workspaceGrants` | 1 | mcp.spec.ts |
@@ -1793,7 +1793,7 @@ Keys read from `apps/web/locales/*/common.json` through
 | `taskLinks.kind.duplicate` | 1 | task-links.spec.ts |
 | `taskLinks.kindLabel` | 1 | task-links.spec.ts |
 | `taskLinks.task` | 1 | task-links.spec.ts |
-| `taskLinks.title` | 1 | task-links.spec.ts |
+| `taskLinks.title` | 2 | task-execution-policy.spec.ts, task-links.spec.ts |
 | `timeline.addPhase` | 3 | project-phases.spec.ts |
 | `timeline.cycle` | 7 | live/timeline.spec.ts, timeline.spec.ts |
 | `timeline.depAdded` | 21 | live/timeline.spec.ts, timeline.spec.ts |
@@ -1809,7 +1809,7 @@ Keys read from `apps/web/locales/*/common.json` through
 | `timeTracking.day` | 1 | time-tracking.spec.ts |
 | `timeTracking.edit` | 2 | time-tracking.spec.ts |
 | `timeTracking.empty` | 1 | time-tracking.spec.ts |
-| `timeTracking.log` | 2 | time-tracking.spec.ts |
+| `timeTracking.log` | 3 | task-execution-policy.spec.ts, time-tracking.spec.ts |
 | `timeTracking.minutes` | 2 | time-tracking.spec.ts |
 | `timeTracking.note` | 2 | time-tracking.spec.ts |
 | `timeTracking.ownRate` | 1 | time-tracking.spec.ts |

@@ -95,6 +95,14 @@ test("a task owner previews a restricted executor draft and must reselect after 
     exact: true,
   });
   await expect(first).toBeChecked();
+  // The independent access and assignment reads must leave one copy of
+  // each sibling panel after the task owner's policy becomes available.
+  await expect(
+    page.getByRole("region", { name: m.taskLinks.title, exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: m.timeTracking.log, exact: true }),
+  ).toHaveCount(1);
   await expect(second).toBeChecked();
   await second.uncheck();
   await expect(

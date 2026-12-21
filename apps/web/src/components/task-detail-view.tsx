@@ -315,16 +315,21 @@ export function TaskDetailView({
                     entry.id === workspaceId &&
                     entry.role !== "guest" &&
                     entry.memberId === task.data.ownerId,
-                ) && <TaskExecutionPolicy key={taskId} task={task.data} />}
+                ) && (
+                  <TaskExecutionPolicy
+                    key={`execution-policy-${taskId}`}
+                    task={task.data}
+                  />
+                )}
               {confirmed && (
                 <TaskTime
-                  key={taskId}
+                  key={`time-${taskId}`}
                   taskId={taskId}
                   workspaceId={workspaceId}
                 />
               )}
               {confirmed && access.isSuccess && access.data.canEdit && (
-                <TaskLinks key={taskId} task={task.data} />
+                <TaskLinks key={`links-${taskId}`} task={task.data} />
               )}
               {confirmed && workspace.role !== "guest" && (
                 <TaskStatePicker
@@ -360,7 +365,11 @@ export function TaskDetailView({
                 <ReviewView taskId={taskId} embedded />
               ) : (
                 access.data?.canEdit && (
-                  <TaskCriteria key={taskId} taskId={taskId} canEdit />
+                  <TaskCriteria
+                    key={`criteria-${taskId}`}
+                    taskId={taskId}
+                    canEdit
+                  />
                 )
               )}
             </>

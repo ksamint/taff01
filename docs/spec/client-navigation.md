@@ -130,6 +130,10 @@ is implemented for v0.2.26, not yet deployed.
 - CN-12.2 The sheet shall collapse schedule, priority, project and labels
   beneath a More disclosure and show their set values in its closed summary. The existing permissions apply to all task editors.
 
+- CN-12.3 Each authorized task panel shall occur once even when the session,
+  Agent assignment and edit rights resolve at different times. Changing
+  tasks resets local panel state.
+
 ### Search keyboard hint (CN-13)
 
 - CN-13.1 On a primary touch input without hover, Search shall hide its keyboard
@@ -192,7 +196,7 @@ is implemented for v0.2.26, not yet deployed.
 | CN-9 | `e2e/calendar.spec.ts`, overnight events, short events before a following event and native target size in three locales |
 | CN-10 | e2e/agent-review.spec.ts standalone 390×844 gutters, overflow and desktop grid in all three locales |
 | CN-11 | `e2e/today.spec.ts` in en, zh-CN, and zh-HK, and `apps/web/src/lib/today.test.ts` |
-| CN-12 | e2e/task-detail.spec.ts, e2e/task-contacts.spec.ts and e2e/calendar.spec.ts in all three locales |
+| CN-12 | e2e/task-detail.spec.ts, e2e/task-contacts.spec.ts, e2e/calendar.spec.ts and e2e/task-execution-policy.spec.ts in all three locales |
 | CN-13 | `e2e/search-hint.spec.ts`, touch and desktop in three locales |
 | CN-14 | `e2e/mind.spec.ts`, centre label bounds on the phone |
 | CN-15 | `backend/crates/taff-api/tests/task_links.rs` and `e2e/task-links.spec.ts` |
