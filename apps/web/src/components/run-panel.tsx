@@ -24,6 +24,7 @@ import { useControlRun } from "../lib/mutations/review";
 import { m3MutationKey } from "../lib/optimistic-m3";
 import { useWorkspace } from "./app-shell";
 import { GrantActions } from "./grant-actions";
+import { RunCompletion } from "./run-completion";
 import { Button } from "./ui/button";
 import { SheetDialog } from "./ui/sheet-dialog";
 
@@ -108,6 +109,7 @@ export function RunPanel({
             </span>
           )}
         </div>
+        {run.status === "completed" && <RunCompletion runId={run.id} />}
         {steps.length > 0 && (
           <ol className="run-source-steps">
             {steps.slice(-4).map((event) => (

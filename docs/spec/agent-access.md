@@ -3,7 +3,7 @@
 Living product specification for agent credentials, workspace grants and organization
 policy (ADR 0022, 0023, 0028). Change this file with the behavior it describes.
 
-Status: shipped in v0.2.20, deployed source `596272a`; final local and native acceptance are recorded in [milestone 104](../milestones/104-v0.2.20.md).
+Status: agent grants shipped in v0.2.20 ([milestone 104](../milestones/104-v0.2.20.md)). Mandatory review and historical evidence are in local validation.
 
 ## Users and roles
 
@@ -18,7 +18,6 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 ## Requirements
 
 ### Tokens (AA-1)
-
 - AA-1.1 Issuing a personal token shall reveal its raw value once and store only
   its peppered hash. Revocation shall immediately refuse subsequent calls.
 - AA-1.2 Personal tokens shall retain their home workspace and existing raw
@@ -28,11 +27,9 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 - AA-1.4 Bearer authentication shall refuse unknown, expired and revoked
   tokens and tokens from archived home workspaces. Workspace resolution shall
   separately verify the requested workspace and its current binding.
-
 - AA-1.5 The Rust front shall forward `/mcp` and its subpaths to Node,
   preserving the request, status, response headers and stream. Node shall
   continue to authenticate each request, count it and record its call log once.
-
 - AA-1.6 The Rust front shall list four additional read tools. Each shall
   accept an optional workspaceId and require the active agent's tasks:read
   scope and WorkspaceRead permission. Project phase and health reads use
@@ -45,7 +42,6 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   challenge. Lost workspace access and foreign resource ids shall be refused.
 
 ### Workspace grants (AA-2)
-
 - AA-2.1 A personal token shall reach another workspace only through an active
   materialized grant; OAuth grants shall remain workspace-bound.
 - AA-2.2 Grant reads shall expose origin and revoking identity without exposing
@@ -58,7 +54,6 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   context.get shall include their identifiers and names.
 
 ### Organization policy (AA-3)
-
 - AA-3.1 Only a system administrator shall change a token's explicit or
   all_organizations policy, with an optimistic version check.
 - AA-3.2 all_organizations shall enroll active organization workspaces using
@@ -78,7 +73,6 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   the person making the scope or policy change.
 
 ### OAuth roles (AA-4)
-
 - AA-4.1 Admins shall approve organization agents; members shall approve only
   supervised agents within the member scope ceiling; guests and agents shall
   never approve.
@@ -96,16 +90,13 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 - AA-4.6 Approval, exchange, refresh and member restore shall hold supervision
   stable through their authorization decision and write. Agent mutations and
   permission writers shall serialize on the agent's authority row.
-
 - AA-4.8 Refresh shall reject unknown or expanded requested scopes, narrow only access scopes and retain the original refresh ceiling across rotation. Omitted/empty scope restores the ceiling. Approval displays and restore authority use the ceiling; current access uses access scopes. Legacy null refresh_scopes falls back to scopes.
-
 - AA-4.7 When consent has no eligible agent, the browser shall link to
   organization management and offer a return to the same validated consent
   request, retaining client, redirect, PKCE, state and requested scopes.
   The return link shall never accept an external or unrelated destination.
 
 ### Permission boundaries (AA-5)
-
 - AA-5.1 Every management operation shall enforce can() in core. Management
   REST routes shall require a human session and refuse agent bearers.
 - AA-5.2 Authenticated application HTML shall carry private, no-store cache
@@ -118,23 +109,27 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 - AA-5.5 Workspace discovery shall query only the token's active materialized
   grants, or its single OAuth workspace, and recheck current authority before
   returning each workspace's kind, effective scopes and grant origin.
-
 - AA-5.6 When identity is retried or a workspace live connection opens, the
   browser shall read current session authority without reusing a speculative
   preload's earlier role or error response.
-
 - AA-5.7 Both Twin signed receipt formats shall accept an optional UUID
   `controller_identity_id`, retain it in signature/hash verification and audit,
   and reject malformed values or unsigned changes. Archived receipts without
   the field remain valid. This identity claim shall not select a Taff principal
   or grant access: the existing controller/workspace mapping, current verifier,
   membership, token scopes and capabilities remain authoritative.
-
 - AA-5.8 Task editors shall create, edit and reorder task acceptance criteria.
   A checked criterion can be edited after a reviewer unchecks it. Only an
   authorized human reviewer of the active run may check or uncheck a criterion.
   Agents cannot accept their own work. The review decision keeps its three
   fixed checks.
+- AA-5.9 Every Agent run shall require a person to approve all artifacts and
+  all three checks. The effective policy shall always be `always_review`.
+  Agent start and submission require `tasks:write` and `inbox:review`.
+- AA-5.10 Completed runs shall distinguish human approval, automatic completion
+  and unknown evidence. Only an authorized human reviewer shall record a
+  separate, audited review of an automatic completion, once per run version.
+  This shall preserve the original decision, task state and history.
 
 ### Agent memory (AM-1, plan 0006 G1)
 
@@ -154,6 +149,24 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
   WorkspaceRead checks. It shall never return proposals or another agent's
   notes. An agent has no write path to memory.
 
+### Lessons after a human review (AMP-1)
+
+- AMP-1.1 A Rust listener shall check committed run completions. A current
+  human acceptance with supporting artifact decisions can suggest a
+  verification checklist. A prior request for changes can instead suggest
+  a correction checklist. Use fixed templates and no run content. A
+  retrospective or an unsupported historical completion cannot qualify.
+- AMP-1.2 Store at most one proposal per Agent and signal and one per run
+  version. Never use a source with an execution draft or a workspace that
+  was Restricted during or since the run. Recheck eligibility on listing
+  and decision. Restriction of existing manually approved notes is separate.
+- AMP-1.3 The current supervisor or an administrator can list proposals with
+  GET `/api/agent-memory/proposals` or rescan the latest 100 completed runs
+  with POST. POST `/api/agent-memory/proposals/{id}/decision` rejects or
+  publishes a reviewed, optionally revised note with the AM-1 length limit.
+  Reuse an identical approved note. Neither a proposal nor a rejection shall
+  appear in the MCP projection. Later withdrawal follows AM-1.
+
 ## Non-functional
 
 - Mutations use one transaction, actor audit and PostgreSQL change notification.
@@ -169,6 +182,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 
 | Requirement | Evidence |
 | --- | --- |
+| AMP-1 | backend/crates/taff-api/tests/agent_memory.rs, e2e/agent-review.spec.ts, e2e/agent-memory.spec.ts |
 | AM-1 | backend/crates/taff-api/tests/agent_memory.rs (roles, withdraw, supervisor loss, audit); e2e/agent-memory.spec.ts (screen, and an agent token reading only approved notes through the Rust MCP front) |
 | AA-1.5 | Local MCP wire replay, legacy and modern smoke through the Rust front |
 | AA-1.6–1.7 | MCP smoke catalog and Rust read authority replay |
@@ -186,6 +200,7 @@ Status: shipped in v0.2.20, deployed source `596272a`; final local and native ac
 | AA-5.5 | workspace-discovery.integration.test.ts; token-policy.integration.test.ts |
 | AA-5.8 | task_criteria.rs integration tests; e2e/task-criteria.spec.ts |
 | AA-5.7 | trusted-review.test.ts; approved-agent-operation.test.ts; integration-audit.test.ts; authorization.integration.test.ts |
+| AA-5.9–10 | [Run contract](../agent-runs.md), [run tests](../../packages/core/src/runs.integration.test.ts), [MCP review smoke](../../apps/api/scripts/mcp-review-smoke.mts), [evidence tests](../../backend/crates/taff-db/src/run_reviews/tests.rs) |
 | Three-locale management | e2e/token-grants.spec.ts; full 318-case browser gate and 32-case production checklist passed; [milestone 104](../milestones/104-v0.2.20.md) |
 
 ## Open decisions

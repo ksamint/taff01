@@ -2,10 +2,10 @@
  "version": 1,
  "counts": {
   "modules": 21,
-  "functions": 60,
-  "things": 85,
+  "functions": 62,
+  "things": 88,
   "flows": 5,
-  "pages": 38
+  "pages": 39
  },
  "groups": [
   {
@@ -133,7 +133,7 @@
     "tasks",
     "time_entries"
    ],
-   "routes": 28,
+   "routes": 30,
    "tools": 11,
    "specs": [
     "time-tracking.md"
@@ -336,6 +336,19 @@
    "summary": "Start and duration per task, milestones and dependencies, and saved baselines and scenarios. Computes the critical path, forecast, project risk and baseline variance on read, one timeline over several projects, each team's cycles, appetites read against the forecast, the hill chart of phases and parent tasks, and each person's weekly capacity beside their planned and logged work.",
    "group": "work",
    "functions": [
+    {
+     "action": "scenario:read",
+     "roles": [
+      "admin",
+      "agent"
+     ]
+    },
+    {
+     "action": "scenario:manage",
+     "roles": [
+      "admin"
+     ]
+    },
     {
      "action": "dependency:edit",
      "roles": [
@@ -560,30 +573,43 @@
    ],
    "pages": [
     "/agents/:id",
+    "/orgs/agent-operations",
     "/tasks/:id/review"
    ],
    "screens": [
+    "agent-operations-view.tsx",
+    "agent-rehearsal.tsx",
+    "run-completion.tsx",
     "run-panel.tsx",
-    "agent-memory.tsx"
+    "agent-memory.tsx",
+    "agent-memory-proposals.tsx",
+    "task-execution-policy.tsx"
    ],
    "tables": [
     "agent_memories",
+    "agent_memory_proposals",
     "agent_permissions",
+    "agent_policy_revisions",
     "agent_profiles",
+    "agent_rehearsals",
     "approved_agent_receipts",
     "grants",
+    "model_registry_revisions",
     "review_checks",
     "review_comments",
     "review_items",
     "run_artifacts",
     "run_events",
+    "run_retrospectives",
     "runs",
+    "task_execution_policy_drafts",
     "trusted_review_receipts"
    ],
-   "routes": 22,
+   "routes": 34,
    "tools": 9,
    "specs": [
-    "agent-access.md"
+    "agent-access.md",
+    "agent-operations.md"
    ],
    "uses": [
     {
@@ -715,6 +741,7 @@
    "specs": [
     "access-matrix.md",
     "agent-access.md",
+    "agent-operations.md",
     "permissions-matrix.md"
    ],
    "uses": [
@@ -1672,7 +1699,7 @@
    "title": "Agent",
    "tier": 1,
    "kind": "kind",
-   "summary": "A member of kind agent, with a supervisor and a review policy.",
+   "summary": "A member of kind agent, with a supervisor. A person must accept its work.",
    "modules": [
     "agents"
    ],
@@ -2412,6 +2439,42 @@
    "kind": "output",
    "summary": "A watermarked PNG of a view. Not stored; each export is audited.",
    "modules": [],
+   "partOf": "organization",
+   "state": "stored"
+  },
+  {
+   "id": "agent-policy",
+   "title": "Agent policy revision",
+   "tier": 3,
+   "kind": "rule",
+   "summary": "An administrative draft of instructions, allowed tools, executor order, handoffs, limits and provider approvals.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "agent",
+   "state": "stored"
+  },
+  {
+   "id": "provider-registry",
+   "title": "Model provider registry",
+   "tier": 4,
+   "kind": "rule",
+   "summary": "Central model metadata. Each organization separately authorizes models and data categories.",
+   "modules": [
+    "agents"
+   ],
+   "partOf": "system",
+   "state": "stored"
+  },
+  {
+   "id": "agent-rehearsal",
+   "title": "Execution rehearsal",
+   "tier": 3,
+   "kind": "event",
+   "summary": "An isolated simulation that records progress and failures without access to live work.",
+   "modules": [
+    "agents"
+   ],
    "partOf": "organization",
    "state": "stored"
   },

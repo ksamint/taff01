@@ -1225,12 +1225,12 @@ test("[item 7] Settings", async ({ page }, info) => {
   await permission.click();
   expect((await permissionAck).status()).toBe(200);
   await expect(permission).toHaveAttribute("aria-pressed", "true");
-  const policy =
-    profile.reviewPolicy === "always_review" ? "ask_only" : "always_review";
+  expect(profile.reviewPolicy).toBe("always_review");
   const details = page.getByTestId("agent-settings-details");
   if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open)))
     await details.locator("summary").first().click();
-  await page.getByTestId("agent-policy").selectOption(policy);
+  await expect(page.getByTestId("agent-policy")).not.toBeEditable();
+  await page.getByTestId("agent-duration").fill("120");
   const saved = waitForApi(page, "PATCH", `/api/agents/${agent.id}`);
   await page.getByTestId("agent-save").click();
   expect((await saved).status()).toBe(200);
@@ -1241,7 +1241,8 @@ test("[item 7] Settings", async ({ page }, info) => {
   const stored = agentProfileSchema.parse(
     await (await page.request.get(`/api/agents/${agent.id}`)).json(),
   );
-  expect(stored.reviewPolicy).toBe(policy);
+  expect(stored.reviewPolicy).toBe("always_review");
+  expect(stored.maxDurationMs).toBe(120000);
   expect(
     stored.permissions.find((item) => item.capability === "web.search")
       ?.decision,

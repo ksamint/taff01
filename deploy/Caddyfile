@@ -26,6 +26,10 @@
 	handle @taskLinks {
 		reverse_proxy taff-api-rs:3003
 	}
+	@taskExecutionPolicy path_regexp ^/api/tasks/[^/]+/execution-policy$
+	handle @taskExecutionPolicy {
+		reverse_proxy taff-api-rs:3003
+	}
 	@taskCriteria path /api/task-criteria /api/task-criteria/*
 	handle @taskCriteria {
 		reverse_proxy taff-api-rs:3003
@@ -77,6 +81,10 @@
 	}
 	@hill_points path /api/hill-points
 	handle @hill_points {
+		reverse_proxy taff-api-rs:3003
+	}
+	@agent_ops path /api/agent-operations /api/agent-operations/* /api/run-reviews /api/run-reviews/*
+	handle @agent_ops {
 		reverse_proxy taff-api-rs:3003
 	}
 	@scenarios path /api/scenarios /api/scenarios/*

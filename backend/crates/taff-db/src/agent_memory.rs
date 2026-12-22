@@ -12,6 +12,8 @@ use taff_contract::{AgentMemory, AgentMemoryInput, AgentMemoryStatus};
 use taff_domain::{Action, Actor, CoreError, ResolvedAgent, Resource, Result, Role, can};
 use uuid::Uuid;
 
+pub mod proposals;
+
 const COLUMNS: &str =
     "id, workspace_id, agent_id, body, status, proposed_by, approved_by, approved_at, created_at";
 
@@ -82,10 +84,24 @@ async fn agent_scope(
         if lock { " FOR SHARE OF members" } else { "" }
     ))
     .bind(agent_id)
-    .fetch_optional(connection)
+    .fetch_optional(&mut *connection)
     .await
     .map_err(database_error)?;
-    let (workspace_id, supervisor_id) = row.ok_or(CoreError::NotFound)?;
+    let (workspace_id, mut supervisor_id) = row.ok_or(CoreError::NotFound)?;
+    if lock {
+        // The nullable side of a LEFT JOIN cannot be row locked. Re-read
+        // the assignment under lock before a supervisor issues a decision.
+        supervisor_id = sqlx::query_scalar::<_, Option<Uuid>>(
+            "SELECT supervisor_id FROM agent_profiles
+             WHERE workspace_id=$1 AND id=$2 FOR SHARE",
+        )
+        .bind(workspace_id)
+        .bind(agent_id)
+        .fetch_optional(&mut *connection)
+        .await
+        .map_err(database_error)?
+        .flatten();
+    }
     Ok(AgentScope {
         workspace_id,
         agent_id,

@@ -134,7 +134,7 @@ describe.skipIf(!url)(
         workspaceId: w,
         memberId: agentId,
         name: "M17 full",
-        scopes: ["tasks:read", "tasks:write", "calendar:write"],
+        scopes: ["tasks:read", "tasks:write", "calendar:write", "inbox:review"],
       });
       agent = (await core.authenticateAgentToken(token.token))!;
       const readOnly = await core.createAgentToken(alice, {

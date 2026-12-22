@@ -233,7 +233,10 @@ export function createRunOperations({
       artifacts: artifacts.map(toArtifact),
       canControl:
         ACTIVE.includes(run.status) && can(actor, "run:control", resource),
-      canSubmit: run.status === "running" && can(actor, "run:submit", resource),
+      canSubmit:
+        run.status === "running" &&
+        can(actor, "run:submit", resource) &&
+        can(actor, "run:request_review", resource),
     };
   }
   async function lockedRun(
@@ -586,22 +589,9 @@ export function createRunOperations({
         .select()
         .from(agentProfiles)
         .where(eq(agentProfiles.id, run.agentId));
-      const agentActor: Actor = {
-        ...actor,
-        kind: "agent",
-        id: run.agentId,
-        reviewPolicy: profile?.reviewPolicy ?? "always_review",
-        scopes: ["tasks:write"],
-        permissions: [],
-        grants: [],
-      };
-      const maySkip = can(agentActor, "task:finish", {
-        ...resource,
-        requestedReview: body.requestReview,
-      });
-      if (!maySkip && !can(actor, "run:request_review", resource))
+      // Legacy clients may opt out in their payload. A person still has to review.
+      if (!can(actor, "run:request_review", resource))
         throw new CoreError("forbidden", 403);
-      const status = maySkip ? "completed" : "needs_review";
       await tx
         .insert(reviewChecks)
         .values({
@@ -621,14 +611,14 @@ export function createRunOperations({
           },
         });
       const updated = await bump(tx, run, {
-        status,
+        status: "needs_review",
         summary: body.summary,
-        finishedAt: maySkip ? new Date() : null,
+        finishedAt: null,
       });
       await tx
         .update(tasks)
         .set({
-          status: maySkip ? "done" : "needs_review",
+          status: "needs_review",
           updatedAt: new Date(),
         })
         .where(eq(tasks.id, task.id));
@@ -636,26 +626,15 @@ export function createRunOperations({
         .update(inboxItems)
         .set({ resolvedAt: new Date(), updatedAt: new Date() })
         .where(and(eq(inboxItems.runId, runId), isNull(inboxItems.grantId)));
-      if (maySkip)
-        await notifyPeople(
-          tx,
-          task,
-          run,
-          "done",
-          task.title,
-          null,
-          profile?.supervisorId ?? null,
-        );
-      else
-        await notifyPeople(
-          tx,
-          task,
-          run,
-          "review",
-          task.title,
-          null,
-          profile?.supervisorId ?? null,
-        );
+      await notifyPeople(
+        tx,
+        task,
+        run,
+        "review",
+        task.title,
+        null,
+        profile?.supervisorId ?? null,
+      );
       return toRun(updated);
     });
   }
@@ -918,7 +897,7 @@ export function createRunOperations({
     return {
       member,
       supervisorId: profile?.supervisorId ?? null,
-      reviewPolicy: profile?.reviewPolicy ?? "always_review",
+      reviewPolicy: "always_review",
       maxDurationMs: profile?.maxDurationMs ?? null,
       maxCostMicros: profile?.maxCostMicros ?? null,
       permissions: capabilitySchema.options.map((capability) => ({
@@ -969,6 +948,7 @@ export function createRunOperations({
         .for("no key update");
       const member = await agentMember(tx, agentId);
       await requireMember(tx, principal, member.workspaceId, "agent:manage");
+      if (body.reviewPolicy !== "always_review") invalid();
       if (body.supervisorId) {
         const [supervisor] = await tx
           .select()

@@ -25,6 +25,8 @@ const FAMILIES = [
   "time-entries",
   "member-rates",
   "task-criteria",
+  "task-execution-policy",
+  "run-reviews",
   "agent-memory",
   // Dashboards (plan 0006 G5): the list and each dashboard's figures.
   "dashboards",

@@ -112,7 +112,6 @@ async fn resolve_agent_workspace_in<'e>(
                      AND (t.oauth_client_id IS NULL OR t.workspace_id::text = $3)
                )
                SELECT m.id, m.name, m.role::text AS "role!", access.scopes AS "scopes!",
-                      coalesce(p.review_policy::text, 'always_review') AS "review_policy!",
                       coalesce((SELECT jsonb_agg(jsonb_build_array(capability, decision) ORDER BY capability)
                                 FROM agent_permissions WHERE agent_id = m.id), '[]'::jsonb) AS "permissions!",
                       coalesce((SELECT jsonb_agg(jsonb_build_object(
@@ -121,8 +120,7 @@ async fn resolve_agent_workspace_in<'e>(
                                     'expiresAtMs', floor(extract(epoch FROM expires_at) * 1000)::bigint
                                 ) ORDER BY id) FROM grants WHERE agent_id = m.id), '[]'::jsonb) AS "grants!"
                FROM access
-               JOIN members m ON m.id = access.member_id AND m.workspace_id = $2 AND m.kind = 'agent'
-               LEFT JOIN agent_profiles p ON p.id = m.id"#,
+               JOIN members m ON m.id = access.member_id AND m.workspace_id = $2 AND m.kind = 'agent'"#,
             bearer.token_id,
             workspace_id,
             raw_workspace,
@@ -140,7 +138,7 @@ async fn resolve_agent_workspace_in<'e>(
         scopes: decode(json!(row.scopes))?,
         permissions: decode(row.permissions)?,
         grants: decode(row.grants)?,
-        review_policy: decode(json!(row.review_policy))?,
+        review_policy: taff_domain::ReviewPolicy::AlwaysReview,
         ..Actor::default()
     };
     Ok(ResolvedAgent {

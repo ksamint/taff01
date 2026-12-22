@@ -16,7 +16,7 @@ a browser. This is the place to start. It is built by the OMV engine
 (`scripts/omv/`, method in `scripts/omv/THEORY.md`) from
 `architecture/omv.json`:
 
-- **O** defines 14 object types and 19 relation types, each with a meaning.
+- **O** defines 14 object types and 20 relation types, each with a meaning.
 - **M** is one typed graph, from ranked current and planned concepts down to
   every mapped table, route, tool and file.
 - **V** is a function. Pick a centre on the left (any object, concepts ranked
@@ -101,6 +101,12 @@ and `moves_to_rust` name the language and its future; `not_modelled` marks a
 level the data does not have.
 
 ## Agents
+
+Select a tool in the OMV map to see the action checks, scopes, resource
+and output limits maintained in `scripts/architecture/tool-authority.ts`.
+Those links document possible checks. The permission evaluators consider
+the current binding, capabilities, grants, ownership and requested change.
+The baseline role view alone cannot authorize a call.
 
 `pnpm dlx likec4@1.60.0 mcp architecture` starts LikeC4's own MCP server over
 this model, so a coding agent can ask what a module owns or what depends on a

@@ -72,6 +72,7 @@ export * from "./operation-templates";
 export * from "./plan";
 export * from "./project-read";
 export * from "./run-read";
+export * from "./run-review";
 export * from "./summaries";
 export * from "./today-bootstrap";
 export * from "./workspace-read";
@@ -1018,6 +1019,7 @@ export const mcpSummariesImageArgs = strictObject({
 
 export { type AgentCost, agentCostSchema } from "./agent-cost";
 export * from "./agent-memory";
+export * from "./agent-operations";
 export * from "./appetite";
 export * from "./calendar-image";
 export * from "./capacity";
@@ -1035,10 +1037,12 @@ export * from "./project-actual";
 export * from "./project-health";
 export * from "./project-margin";
 export * from "./project-phase";
+export * from "./rehearsal";
 export * from "./scenarios";
 export * from "./summary-image";
 export * from "./summary-layout";
 export * from "./task-criteria";
+export * from "./task-execution-policy";
 export * from "./task-link";
 export * from "./team";
 export * from "./time-tracking";

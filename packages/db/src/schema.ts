@@ -3070,3 +3070,216 @@ export const scenarioChanges = pgTable(
     ),
   ],
 );
+
+// Append-only decisions. A retrospective never changes the original run.
+export const runRetrospectives = pgTable(
+  "run_retrospectives",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    runId: uuid("run_id").notNull(),
+    reviewerId: uuid("reviewer_id").notNull(),
+    runVersion: integer("run_version").notNull(),
+    decision: text("decision").notNull(),
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("run_retrospective_version").on(
+      t.workspaceId,
+      t.runId,
+      t.runVersion,
+    ),
+    foreignKey({
+      name: "run_retrospective_run_fk",
+      columns: [t.workspaceId, t.runId],
+      foreignColumns: [runs.workspaceId, runs.id],
+    }),
+    foreignKey({
+      name: "run_retrospective_reviewer_fk",
+      columns: [t.workspaceId, t.reviewerId],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    check(
+      "run_retrospective_decision",
+      sql`${t.decision} IN ('approve','request_changes')`,
+    ),
+  ],
+);
+
+// Store the entire validated draft per revision. Provider metadata contains
+// names and model identifiers only. No credentials or runtime endpoints.
+export const agentPolicyRevisions = pgTable(
+  "agent_policy_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    version: integer("version").notNull(),
+    policy: jsonb("policy").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("agent_policy_rev").on(t.workspaceId, t.version),
+    foreignKey({
+      name: "agent_policy_author_fk",
+      columns: [t.workspaceId, t.createdBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+  ],
+);
+export const modelRegistryRevisions = pgTable(
+  "model_registry_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    version: integer("version").notNull().unique(),
+    providers: jsonb("providers").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "model_registry_author_fk",
+      columns: [t.workspaceId, t.createdBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+  ],
+);
+export const agentRehearsals = pgTable(
+  "agent_rehearsals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id),
+    createdBy: uuid("created_by").notNull(),
+    state: jsonb("state").notNull(),
+    version: integer("version").notNull().default(1),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "agent_rehearsal_author_fk",
+      columns: [t.workspaceId, t.createdBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+  ],
+);
+
+// Metadata-only lessons. An approved revision lives in agent_memories only,
+// so forgetting an approved note also forgets any human-edited text.
+export const agentMemoryProposals = pgTable(
+  "agent_memory_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    agentId: uuid("agent_id").notNull(),
+    runId: uuid("run_id").notNull(),
+    runVersion: integer("run_version").notNull(),
+    signal: text("signal").notNull(),
+    status: text("status").notNull().default("pending"),
+    memoryId: uuid("memory_id").references(() => agentMemories.id, {
+      onDelete: "set null",
+    }),
+    duplicate: boolean("duplicate").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    decidedBy: uuid("decided_by"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [
+    unique("memory_proposal_version").on(t.workspaceId, t.runId, t.runVersion),
+    unique("memory_proposal_lesson").on(t.workspaceId, t.agentId, t.signal),
+    foreignKey({
+      name: "memory_proposal_run_fk",
+      columns: [t.workspaceId, t.runId],
+      foreignColumns: [runs.workspaceId, runs.id],
+    }),
+    foreignKey({
+      name: "memory_proposal_agent_fk",
+      columns: [t.workspaceId, t.agentId],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    foreignKey({
+      name: "memory_proposal_reviewer_fk",
+      columns: [t.workspaceId, t.decidedBy],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    check(
+      "memory_proposal_signal",
+      sql`${t.signal} IN ('accepted','corrected') AND ${t.runVersion} > 0`,
+    ),
+    check(
+      "memory_proposal_decision",
+      sql`
+       (${t.status}='pending' AND ${t.decidedBy} IS NULL AND ${t.decidedAt} IS NULL OR
+        ${t.status} IN ('approved','rejected') AND ${t.decidedBy} IS NOT NULL AND ${t.decidedAt} IS NOT NULL)
+       AND (${t.status}='approved' OR (${t.memoryId} IS NULL AND NOT ${t.duplicate}))`,
+    ),
+  ],
+);
+
+// Draft only. Prior revisions remain tied to the original task assignment
+// and both policy snapshots, even when an executor identifier is reused.
+export const taskExecutionPolicyDrafts = pgTable(
+  "task_execution_policy_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull(),
+    taskId: uuid("task_id").notNull(),
+    taskVersion: integer("task_version").notNull(),
+    agentId: uuid("agent_id").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    policyVersion: integer("policy_version").notNull(),
+    registryVersion: integer("registry_version").notNull(),
+    version: integer("version").notNull(),
+    executorIds: text("executor_ids").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    unique("task_execution_rev").on(t.workspaceId, t.taskId, t.version),
+    foreignKey({
+      name: "task_execution_task_fk",
+      columns: [t.workspaceId, t.taskId],
+      foreignColumns: [tasks.workspaceId, tasks.id],
+    }),
+    foreignKey({
+      name: "task_execution_agent_fk",
+      columns: [t.workspaceId, t.agentId],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    foreignKey({
+      name: "task_execution_owner_fk",
+      columns: [t.workspaceId, t.ownerId],
+      foreignColumns: [members.workspaceId, members.id],
+    }),
+    foreignKey({
+      name: "task_execution_policy_fk",
+      columns: [t.workspaceId, t.policyVersion],
+      foreignColumns: [
+        agentPolicyRevisions.workspaceId,
+        agentPolicyRevisions.version,
+      ],
+    }),
+    check(
+      "task_execution_selection",
+      sql`cardinality(${t.executorIds}) > 0 AND ${t.version} > 0 AND ${t.taskVersion} > 0 AND ${t.registryVersion} >= 0`,
+    ),
+  ],
+);

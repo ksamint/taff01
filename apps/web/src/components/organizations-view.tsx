@@ -386,6 +386,15 @@ export function OrganizationsView() {
       {workspace.role === "admin" && (
         <Link
           className="button button-quiet"
+          href="/orgs/agent-operations"
+          data-testid="open-agent-operations"
+        >
+          {t("agentOperations.title")}
+        </Link>
+      )}
+      {workspace.role === "admin" && (
+        <Link
+          className="button button-quiet"
           href="/orgs/audit"
           data-testid="open-audit-log"
         >

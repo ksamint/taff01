@@ -101,3 +101,48 @@ pub(crate) async fn forget(
         .map_err(ApiError)?;
     Ok(StatusCode::NO_CONTENT)
 }
+
+pub(crate) async fn proposals(
+    State(state): State<AppState>,
+    AuthenticatedSession(session): AuthenticatedSession,
+    query: Result<Query<AgentQuery>, QueryRejection>,
+) -> Result<impl IntoResponse, ApiError> {
+    let Query(query) = query.map_err(|_| ApiError(CoreError::InvalidInput))?;
+    let rows = state
+        .db
+        .memory_proposals(&session.user_id, query.agent_id)
+        .await
+        .map_err(ApiError)?;
+    Ok(([(header::CACHE_CONTROL, "private, no-store")], Json(rows)))
+}
+
+pub(crate) async fn scan(
+    State(state): State<AppState>,
+    _: SameOrigin,
+    AuthenticatedSession(session): AuthenticatedSession,
+    input: Result<Json<AgentQuery>, JsonRejection>,
+) -> Result<impl IntoResponse, ApiError> {
+    let Json(input) = input.map_err(|_| ApiError(CoreError::InvalidInput))?;
+    let rows = state
+        .db
+        .scan_memory_proposals(&session.user_id, input.agent_id)
+        .await
+        .map_err(ApiError)?;
+    Ok(([(header::CACHE_CONTROL, "private, no-store")], Json(rows)))
+}
+
+pub(crate) async fn decide(
+    State(state): State<AppState>,
+    _: SameOrigin,
+    AuthenticatedSession(session): AuthenticatedSession,
+    path: Result<Path<Uuid>, PathRejection>,
+    input: Result<Json<taff_db::proposals::Decision>, JsonRejection>,
+) -> Result<impl IntoResponse, ApiError> {
+    let Json(input) = input.map_err(|_| ApiError(CoreError::InvalidInput))?;
+    let row = state
+        .db
+        .decide_memory_proposal(&session.user_id, note_id(path)?, input)
+        .await
+        .map_err(ApiError)?;
+    Ok(([(header::CACHE_CONTROL, "private, no-store")], Json(row)))
+}

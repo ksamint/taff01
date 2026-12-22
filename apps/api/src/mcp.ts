@@ -672,7 +672,7 @@ export function createMcpServer(
     {
       title: "Submit agent run",
       description:
-        "Submit this run for human review using its current version. Requires at least one artifact already attached with files.attach; a runs.event progress message is not an artifact. When the user only reports progress, attach an accurately attributed text progress note, never invented report content, then submit with the updated run version. Only the configured review policy can allow completion without review.",
+        "Submit this run for human review using its current version. Requires at least one artifact already attached with files.attach; a runs.event progress message is not an artifact. When the user only reports progress, attach an accurately attributed text progress note, never invented report content, then submit with the updated run version. A person must approve every deliverable before completion.",
       inputSchema: toolSchema(mcpRunsSubmitArgs),
       annotations: UPDATE,
     },

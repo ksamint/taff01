@@ -2572,6 +2572,7 @@ dependencies = [
  "sqlx",
  "taff-contract",
  "taff-domain",
+ "taff-worker",
  "thiserror",
  "tokio",
  "uuid",
@@ -2612,6 +2613,16 @@ dependencies = [
  "tokio",
  "tower",
  "usvg",
+]
+
+[[package]]
+name = "taff-worker"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "uuid",
 ]
 
 [[package]]

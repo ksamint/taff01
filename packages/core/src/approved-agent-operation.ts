@@ -250,14 +250,7 @@ export function createApprovedAgentOperation(deps: {
           break;
         case "runs.submit":
           allowed("run:submit");
-          if (
-            !can(actor, "task:finish", {
-              ...resource,
-              requestedReview:
-                "requestReview" in args ? args.requestReview : undefined,
-            })
-          )
-            allowed("run:request_review");
+          allowed("run:request_review");
           break;
       }
       const [prior] = await tx

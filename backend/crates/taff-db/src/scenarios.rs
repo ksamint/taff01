@@ -3,7 +3,7 @@ use crate::{
     Db, MutationActor,
     agent_access::require_current_agent_reader,
     collections::admin,
-    plan_baselines::{ProjectReader, reader, saves},
+    plan_baselines::{ProjectReader, reader},
     scenario_engine::{Change, Comparison, Link, Task, compare},
     write::database_error,
 };
@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::{PgConnection, types::Json};
 use std::collections::HashSet;
-use taff_domain::{CoreError, ResolvedAgent, Result};
+use taff_domain::{Action, CoreError, ResolvedAgent, Resource, Result, can};
 use uuid::Uuid;
 
 #[derive(Deserialize)]
@@ -48,9 +48,24 @@ async fn project_of(conn: &mut PgConnection, id: Uuid) -> Result<Uuid> {
         .ok_or(CoreError::NotFound)
 }
 
-async fn editor(conn: &mut PgConnection, user: &str, project: Uuid) -> Result<ProjectReader> {
+async fn editor(
+    conn: &mut PgConnection,
+    user: &str,
+    project: Uuid,
+    action: Action,
+) -> Result<ProjectReader> {
     let who = reader(conn, user, project).await?;
-    if !saves(&who) {
+    if who.archived
+        || !can(
+            Some(&who.actor),
+            action,
+            &Resource {
+                workspace_id: Some(who.workspace_id.to_string()),
+                lead_id: who.lead_id.map(|id| id.to_string()),
+                ..Resource::default()
+            },
+        )
+    {
         return Err(CoreError::Forbidden);
     }
     Ok(who)
@@ -141,7 +156,7 @@ impl Db {
         let mut tx = self
             .start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ")
             .await?;
-        let who = editor(&mut tx, user, project).await?;
+        let who = editor(&mut tx, user, project, Action::ScenarioRead).await?;
         let plan = Plan::load(&mut tx, who.workspace_id, project, Some(&who)).await?;
         let scenarios = saved(&mut tx, project, None).await?;
         tx.commit().await.map_err(database_error)?;
@@ -154,7 +169,7 @@ impl Db {
             .start_transaction("BEGIN ISOLATION LEVEL REPEATABLE READ")
             .await?;
         let project = project_of(&mut tx, id).await?;
-        let who = editor(&mut tx, user, project).await?;
+        let who = editor(&mut tx, user, project, Action::ScenarioRead).await?;
         let scenario = saved(&mut tx, project, Some(id))
             .await?
             .pop()
@@ -179,7 +194,14 @@ impl Db {
                 .await
                 .map_err(database_error)?
                 .ok_or(CoreError::Forbidden)?;
-        if actor.workspace_id != workspace.to_string() {
+        if !can(
+            Some(&actor),
+            Action::ScenarioRead,
+            &Resource {
+                workspace_id: Some(workspace.to_string()),
+                ..Resource::default()
+            },
+        ) {
             return Err(CoreError::Forbidden);
         }
         let plan = Plan::load(&mut tx, workspace, project, None).await?;
@@ -222,7 +244,7 @@ async fn save(
             Some((id, input.version)),
         ),
     };
-    let who = editor(conn, user, project).await?;
+    let who = editor(conn, user, project, Action::ScenarioManage).await?;
     let name = name.trim();
     if name.is_empty()
         || name.chars().count() > 80

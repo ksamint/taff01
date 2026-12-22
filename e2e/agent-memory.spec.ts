@@ -113,12 +113,14 @@ test("a member's memory note reaches the agent only after its supervisor approve
       .filter({ hasText: text });
     await expect(note).toHaveAttribute("data-status", "proposed");
     await expect(note.getByTestId("agent-memory-approve")).toHaveCount(0);
+    await expect(memberPage.getByTestId("memory-proposals")).toHaveCount(0);
 
     // The agent does not see a proposal.
     expect(await memoryTool(token.token)).toEqual([]);
 
     // The organization's admin approves; the agent now reads the note.
     await page.goto(`/agents/${agent.id}`);
+    await expect(page.getByTestId("memory-proposals")).toBeVisible();
     const adminNote = page
       .getByTestId("agent-memory")
       .getByTestId("agent-memory-note")

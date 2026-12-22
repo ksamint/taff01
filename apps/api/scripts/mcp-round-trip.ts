@@ -352,25 +352,48 @@ export async function runMcpRoundTrip(options: McpRoundTripOptions) {
           fetch: send,
         }),
       );
-      for (const name of mcpRustReadNames) {
-        // Agent- and organization-scoped reads (plan 0006 G1, plan 0005 W1)
-        // take only the organization.
-        const arguments_ =
-          name.startsWith("agents.") || name.startsWith("teams.")
-            ? { workspaceId: workspace.id }
-            : name.startsWith("tasks.")
-              ? { taskId, workspaceId: workspace.id }
-              : { projectId: project.id, workspaceId: workspace.id };
+      // Discover a real team before exercising the team-scoped cycle read.
+      // A project ID is not a team ID. Empty organizations must hide absent teams.
+      let teamId: string | undefined;
+      const reads = [...mcpRustReadNames].sort(
+        (a, b) => Number(b === "teams.list") - Number(a === "teams.list"),
+      );
+      for (const name of reads) {
+        const arguments_ = mcpRustReads[name].args.parse({
+          workspaceId: workspace.id,
+          ...(name === "cycles.list"
+            ? { teamId: teamId ?? "00000000-0000-4000-8000-000000000000" }
+            : name === "timelines.read"
+              ? { projectIds: [project.id] }
+              : name.startsWith("tasks.")
+                ? { taskId }
+                : name.startsWith("projects.")
+                  ? { projectId: project.id }
+                  : {}),
+        });
         const reply = await readClient.callTool({
           name,
           arguments: arguments_,
         });
+        if (name === "cycles.list" && !teamId) {
+          check(
+            "cycles.list hides an absent team",
+            reply.isError === true &&
+              reply.content.some(
+                (block) => block.type === "text" && block.text === "not_found",
+              ),
+          );
+          continue;
+        }
+        if (reply.isError)
+          throw new Error(`Unexpected tool failure for ${name}`);
         const raw = text(reply);
+        if (name === "teams.list")
+          teamId = mcpRustReads[name].result.parse(raw)[0]?.id;
         const structured = reply.structuredContent;
         check(
           `${name} returns the REST read shape`,
-          reply.isError !== true &&
-            mcpRustReads[name].result.safeParse(raw).success &&
+          mcpRustReads[name].result.safeParse(raw).success &&
             !!structured &&
             typeof structured === "object" &&
             "result" in structured &&

@@ -26,6 +26,7 @@ import {
 } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
+import { matchesWebRewrites } from "../apps/web/rust-routes.ts";
 import { rustApiBinary, rustApiBuild, rustApiEnv } from "./rust-api.ts";
 
 const args = new Set(process.argv.slice(2));
@@ -58,18 +59,19 @@ const manifest = resolve(root, "apps/web/.next/routes-manifest.json");
 const apiBundle = resolve(root, "dist/runtime/api/api.mjs");
 if (!existsSync(manifest) || !existsSync(apiBundle))
   throw new Error("No production build; rerun with --build");
-const rewrites = JSON.stringify(JSON.parse(readFileSync(manifest, "utf8")));
-if (!rewrites.includes(`${apiUrl}/mcp`))
-  throw new Error(
-    `The web build rewrites /api and /mcp to another API; rebuild with API_INTERNAL_URL=${apiUrl} (--build)`,
-  );
 // The Rust API serves apps/web/rust-routes.ts paths, as api-rs does behind Caddy.
 const rustUrl = process.env.API_RS_INTERNAL_URL;
 const backendDir = resolve(root, "backend");
 const rustBinary = rustApiBinary(backendDir);
-if (rustUrl && !rewrites.includes(new URL(rustUrl).origin))
+if (
+  !matchesWebRewrites(
+    JSON.parse(readFileSync(manifest, "utf8")),
+    apiUrl,
+    rustUrl,
+  )
+)
   throw new Error(
-    `The web build does not send Rust-only paths to ${rustUrl}; rebuild with API_RS_INTERNAL_URL set (--build)`,
+    "The web build does not match the configured API, MCP and OAuth routes. Rebuild with --build.",
   );
 if (rustUrl && (args.has("--build") || !existsSync(rustBinary)))
   run("cargo", rustApiBuild, { cwd: backendDir, env });

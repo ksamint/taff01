@@ -144,6 +144,10 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   fixtures shall round-trip byte-for-byte after canonical JSON ordering. The
   standalone Rust API build shall compile only the generated routes it serves.
   The default contract crate and workspace checks retain the full catalog.
+- TT-10.4 Publish Agent operations, completion evidence, lesson proposals
+  and task execution drafts in `agent-operations.json`. Match the Axum
+  route inventory. For a GET the input describes query parameters. Use
+  null when only path parameters are required.
 
 ### Local wire replay (TT-11)
 
@@ -166,7 +170,14 @@ Status: T0–T3 shipped in v0.2.20, source `596272a`; complete exact-source rele
   and the web app shall send it the paths in `apps/web/rust-routes.ts`, as
   `deploy/Caddyfile` sends them to api-rs in production. Without it the
   rewrites are unchanged. `pnpm mcp:smoke` shall use it as the MCP front when
-  `MCP_INTERNAL_URL` is unset.
+  `MCP_INTERNAL_URL` is unset. Local web requests to `/mcp` and its subpaths
+  use the same Rust front when configured. OAuth discovery stays on Node.
+  The OMV map associates each catalog tool with its conditional actions,
+  resource, token scopes, output projection and responsible module.
+  The release stack shall verify both service origins and the order of
+  the production rewrite rules against the same definitions as Next.
+  The local checklist shall expect the Rust tools when the Rust front
+  is configured, unless an explicit `MCP_CATALOG` selects a comparison.
 - TT-12.2 The unit tests shall fail when a plain `/api` path Caddy sends to
   api-rs, or a route only the Rust API declares, is missing from that list, or
   when the list names a path Caddy does not send to api-rs.

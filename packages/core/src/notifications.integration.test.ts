@@ -413,7 +413,7 @@ describe.skipIf(!url)(
           .success,
       ).toBe(true);
     });
-    it("genuine auto-approved completion produces done Inbox even with foreground category off", async () => {
+    it("submit without requesting review produces review Inbox even with foreground category off", async () => {
       const f = await fixture();
       let agentId: string = "";
       await connection.db.transaction(async (tx) => {
@@ -422,7 +422,7 @@ describe.skipIf(!url)(
           .insert(members)
           .values({
             workspaceId: f.w,
-            name: "Auto-approved agent",
+            name: "Reviewed agent",
             kind: "agent",
           })
           .returning();
@@ -430,7 +430,7 @@ describe.skipIf(!url)(
       });
       await core.updateAgentProfile(f.p, agentId, {
         supervisorId: f.memberId,
-        reviewPolicy: "ask_only",
+        reviewPolicy: "always_review",
         maxDurationMs: null,
         maxCostMicros: null,
       });
@@ -459,11 +459,11 @@ describe.skipIf(!url)(
         summary: "Actual completion",
         requestReview: false,
       });
-      expect(run.status).toBe("completed");
+      expect(run.status).toBe("needs_review");
       const items = (await core.listInbox(f.p, f.w, { tab: "all" })).items;
       expect(items).toContainEqual(
         expect.objectContaining({
-          kind: "done",
+          kind: "review",
           taskId: task.id,
           runId: run.id,
           digestId: null,
@@ -476,7 +476,7 @@ describe.skipIf(!url)(
       ).toContainEqual(
         expect.objectContaining({
           runId: run.id,
-          status: "completed",
+          status: "needs_review",
           eventCount: 0,
           durationMs: 0,
           costMicros: 0,

@@ -943,7 +943,7 @@
     "result": false
   },
   {
-    "name": "agent finishes own non-review task ask_only",
+    "name": "agent cannot finish legacy ask_only task",
     "now": 1793923200000,
     "actor": {
       "id": "agent",
@@ -968,7 +968,7 @@
       "workerId": "agent",
       "requestedReview": false
     },
-    "result": true
+    "result": false
   },
   {
     "name": "agent cannot finish always_review",
@@ -2028,6 +2028,292 @@
     "now": 1793923200000,
     "actor": null,
     "action": "workspace:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "admin: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "admin"
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": true
+  },
+  {
+    "name": "member: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member"
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "guest: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "guest"
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "agent: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "agent",
+      "workspaceId": "ws",
+      "userId": "agent",
+      "name": "Agent",
+      "kind": "agent",
+      "role": "member",
+      "scopes": [
+        "tasks:read",
+        "tasks:write",
+        "calendar:write",
+        "inbox:review",
+        "files:write",
+        "summaries:read"
+      ],
+      "reviewPolicy": "always_review"
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": true
+  },
+  {
+    "name": "system administrator: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member",
+      "systemAdmin": true
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "outsider: scenario:read",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "other",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member"
+    },
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "anonymous: scenario:read",
+    "now": 1793923200000,
+    "actor": null,
+    "action": "scenario:read",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "admin: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "admin"
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": true
+  },
+  {
+    "name": "member: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member"
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "guest: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "guest"
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "agent: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "agent",
+      "workspaceId": "ws",
+      "userId": "agent",
+      "name": "Agent",
+      "kind": "agent",
+      "role": "member",
+      "scopes": [
+        "tasks:read",
+        "tasks:write",
+        "calendar:write",
+        "inbox:review",
+        "files:write",
+        "summaries:read"
+      ],
+      "reviewPolicy": "always_review"
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "system administrator: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "ws",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member",
+      "systemAdmin": true
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "outsider: scenario:manage",
+    "now": 1793923200000,
+    "actor": {
+      "id": "person",
+      "workspaceId": "other",
+      "userId": "person",
+      "name": "Person",
+      "kind": "person",
+      "role": "member"
+    },
+    "action": "scenario:manage",
+    "resource": {
+      "workspaceId": "ws",
+      "ownerId": "person",
+      "workerId": "agent",
+      "userId": "person"
+    },
+    "result": false
+  },
+  {
+    "name": "anonymous: scenario:manage",
+    "now": 1793923200000,
+    "actor": null,
+    "action": "scenario:manage",
     "resource": {
       "workspaceId": "ws",
       "ownerId": "person",
