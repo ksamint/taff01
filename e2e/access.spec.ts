@@ -474,7 +474,19 @@ test("system access matrix shares the token policy confirmation and shows organi
     await policy.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(organization.name);
-    await dialog.getByTestId("grant-confirm").click();
+    // The transaction enrolls or revokes grants across the entire test database.
+    async function confirmPolicyChange() {
+      const saved = page.waitForResponse(
+        (response) =>
+          response.request().method() === "PUT" &&
+          new URL(response.url()).pathname ===
+            `/api/agent-tokens/${token.id}/organization-policy`,
+      );
+      await dialog.getByTestId("grant-confirm").click();
+      expect((await saved).status()).toBe(200);
+      await expect(dialog).toBeHidden();
+    }
+    await confirmPolicyChange();
     await expect(policy).toBeChecked();
     await expect(row).toContainText(m.mcp.grantActive);
     await page.goto("/me/mcp");
@@ -494,7 +506,7 @@ test("system access matrix shares the token policy confirmation and shows organi
       editor.locator(`[data-workspace-id="${home.id}"]`),
     ).toContainText("summaries:read");
     await card.getByTestId("token-policy-switch").click();
-    await dialog.getByTestId("grant-confirm").click();
+    await confirmPolicyChange();
     await expect(card.getByTestId("token-policy-switch")).not.toBeChecked();
     await page.goto("/admin/access");
     await expect(policy).not.toBeChecked();
