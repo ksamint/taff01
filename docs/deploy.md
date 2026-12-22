@@ -3343,3 +3343,16 @@ with conflict. Phone login offers "Use password instead" after a mobile number.
   v0.2.33 rollback includes its recovered Taff Caddyfile.
 - The private receipt and independent probe capture native lock closeout.
   Account-only checks follow [Owner checks](owner-checks.md).
+
+### Planning scenarios and Agent review v0.2.35 checkpoint
+
+- Source `ea3a32a6f52b008854e9c2a01a30bdd9d41ff93c`, tree
+  `edbfd08bf253d837081a14bdc04ca0de265bce0d`. All 19 local checks passed on
+  the clean merged commit. The annotated tag `v0.2.35` resolves to it.
+- The [milestone](milestones/235-v0.2.35.md) and
+  [deploy report](../deploy/reports/20261222T041847Z-edbfd08bf253.md) record the five
+  verified images, journal 53 → 68, Taff's private upstream aliases and
+  read-only acceptance. Keep v0.2.34 for rollback.
+- Execution settings are previews. Rehearsals do not dispatch work.
+  The private receipt and independent probe record lock closeout.
+  The [owner checks](owner-checks.md) remain pending after unlock.
